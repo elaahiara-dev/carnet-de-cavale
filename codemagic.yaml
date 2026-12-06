@@ -88,6 +88,30 @@ workflows:
           fi
           PLIST=ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST" || /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$PLIST"
+
+          # iOS 15 minimum : les Xcode recents refusent les projets qui visent iOS 14.
+          perl -pi -e 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
+          if [ -f ios/App/Podfile ]; then
+            ruby - <<'RUBY'
+          f = 'ios/App/Podfile'
+          s = File.read(f)
+          s.gsub!(/platform :ios, '1[0-4]\.0'/, "platform :ios, '15.0'")
+          fix = "  installer.pods_project.build_configurations.each { |c| c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0' }\n" +
+                "  installer.pods_project.targets.each { |t| t.build_configurations.each { |c| c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0' } }\n"
+          unless s.include?("IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'")
+            if s =~ /^\s*assertDeploymentTarget\(installer\)\s*$/
+              s.sub!(/^(\s*assertDeploymentTarget\(installer\)[^\n]*\n)/) { $1 + fix }
+            elsif s =~ /post_install do \|installer\|[^\n]*\n/
+              s.sub!(/(post_install do \|installer\|[^\n]*\n)/) { $1 + fix }
+            else
+              s << "\npost_install do |installer|\n" + fix + "end\n"
+            end
+          end
+          File.write(f, s)
+          puts s
+          RUBY
+          fi
+          grep -h "IPHONEOS_DEPLOYMENT_TARGET" ios/App/App.xcodeproj/project.pbxproj | sort -u
           npx cap sync ios
 
       - name: Manifeste de confidentialité Apple
