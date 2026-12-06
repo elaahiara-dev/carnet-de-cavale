@@ -166,9 +166,9 @@ guide,soluce,missions,fins,secrets,tenues,looks,checklist,progression,astuces,co
 
 **Catégories :** principale **Référence**, secondaire **Divertissement**.
 
-**URL d'assistance :** l'adresse de ton dépôt GitHub, par exemple `https://github.com/TON-PSEUDO/carnet-de-cavale`
+**URL d'assistance :** l'adresse de ton dépôt GitHub, par exemple `https://github.com/elaahiara-dev/carnet-de-cavale`
 
-**URL de politique de confidentialité :** `https://github.com/TON-PSEUDO/carnet-de-cavale/blob/main/PRIVACY.md`
+**URL de politique de confidentialité :** `https://github.com/elaahiara-dev/carnet-de-cavale/blob/main/PRIVACY.md`
 
 **Copyright :** `2026 Ton Nom`
 
