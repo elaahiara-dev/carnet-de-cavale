@@ -1,0 +1,11 @@
+{
+  "appId": "com.elaahiara.carnetcavale",
+  "appName": "Carnet de Cavale",
+  "webDir": "www",
+  "backgroundColor": "#ff5470",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#ff5470",
+    "scrollEnabled": true
+  }
+}

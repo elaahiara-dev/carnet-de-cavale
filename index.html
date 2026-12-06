@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff5470">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carnet de Cavale">
+<title>Carnet de Cavale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: complice, rapide, un pote qui connaît le jeu par cœur ; jamais de pavé.
+   IDEA: le carnet de bord d'un couple en cavale à Leonida — tickets, check-lists, plans de fuite.
+   PICTURE: un coucher de soleil sur les Keys (soleil rayé, palmiers, mer) qui porte l'anneau de progression.
+   COLOUR and TYPE: rose flamant dominant, bleu lagon en soutien, jaune soleil en accent ; Righteous pour les titres, Inter pour le texte.
+   LAYOUT: appli mobile — barre du haut, une vue à la fois, barre d'onglets en bas ; colonne de 760px max sur grand écran. */
+:root{color-scheme:light dark;--pink:#ff5470;--sun:#ffb81c;--bg:#fff6f0;--card:#ffffff;--ink:#13282a;--mute:#5d6d6e;--line:#f1dccf;--pinkd:#e23a58;--teal:#0f8f88;--chip:#fff0e8;--sh:0 1px 0 #f1dccf,0 6px 18px #e9c9b833}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b2023;--card:#112d2f;--ink:#fbeee6;--mute:#a7bcba;--line:#1f4543;--pinkd:#ff7088;--teal:#2cc3b9;--chip:#173a3b;--sh:0 1px 0 #1f4543,0 6px 18px #00000040}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b2023;--card:#112d2f;--ink:#fbeee6;--mute:#a7bcba;--line:#1f4543;--pinkd:#ff7088;--teal:#2cc3b9;--chip:#173a3b;--sh:0 1px 0 #1f4543,0 6px 18px #00000040}:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Righteous,Inter,system-ui,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,6vw,34px)}h3{font-size:20px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.mute{color:var(--mute)}.small{font-size:13px}
+.sp{filter:blur(6px);cursor:pointer;border-radius:4px;transition:filter .25s;user-select:none;-webkit-user-select:none}.sp.on,body.reveal .sp{filter:none;user-select:text}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--pink);color:#fff;padding:env(safe-area-inset-top) 0 0}
+.top .wrap{display:flex;align-items:center;gap:12px;height:58px}
+.logo{display:flex;align-items:center;gap:10px;font-family:Righteous,sans-serif;font-size:22px;letter-spacing:.2px;flex:1}
+.logo svg{flex:none}
+.logo small{display:block;font:500 12px/1.2 Inter,sans-serif;opacity:.9}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:#ffffff26;display:grid;place-items:center;cursor:pointer;flex:none}
+.ib:active{background:#ffffff40}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="logo">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#ffb81c"/><rect x="1" y="19" width="32" height="2.4" fill="#ff5470"/><rect x="1" y="24" width="32" height="2" fill="#ff5470"/><rect x="1" y="28.5" width="32" height="1.6" fill="#ff5470"/><path d="M10 31c1-6 2-10 5-14M15 17c-3-1-6 0-8 2M15 17c-1-3-4-4-6-4M15 17c2-2 5-2 7-1M15 17c3 0 5 2 6 4" stroke="#12403e" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <div>Carnet de Cavale<small>Guide de fan non officiel</small></div>
+    </div>
+    <button class="ib" id="openSearch" aria-label="Rechercher">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== ACCUEIL ===================== -->
+<style>
+.hero{position:relative;background:var(--pink);color:#fff;overflow:hidden}
+.hero svg.scene{display:block;width:100%;height:auto;max-height:300px}
+.hero .over{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px max(16px,calc(50% - 364px))}
+.hero h1{font-size:clamp(30px,8vw,46px);text-shadow:0 2px 0 #c2304b}
+.hero p{margin:6px 0 0;font-weight:500;max-width:22ch;text-shadow:0 1px 0 #c2304b}
+.ring{flex:none;width:clamp(104px,28vw,138px);aspect-ratio:1;position:relative;filter:drop-shadow(0 3px 0 #c2304b)}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:400 clamp(26px,7vw,34px)/1 Righteous,sans-serif}
+.ring b small{font:600 12px/1.3 Inter,sans-serif;opacity:.95}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:-26px 0 0;position:relative}
+.stat{background:var(--card);border-radius:14px;padding:10px 8px;text-align:center;box-shadow:var(--sh)}
+.stat b{display:block;font:400 22px/1.1 Righteous,sans-serif;color:var(--pinkd)}
+.stat span{font-size:12.5px;color:var(--mute)}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh);margin:14px 0}
+.card h3{margin-bottom:8px}
+.next{display:flex;gap:12px;align-items:center}
+.next .num{flex:none;width:52px;height:52px;border-radius:14px;background:var(--teal);color:#fff;display:grid;place-items:center;font:400 22px Righteous,sans-serif}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--pink);color:#fff;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.alt{background:var(--chip);color:var(--ink)}
+.btn.teal{background:var(--teal)}
+.warn{list-style:none;padding:0;margin:0}
+.warn li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.warn li:first-child{border-top:0}
+.warn i{width:24px;height:24px;border-radius:50%;background:var(--sun);color:#13282a;display:grid;place-items:center;font:700 14px Inter;font-style:normal}
+.cnt{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.cnt:first-of-type{border-top:0}
+.cnt .bar{grid-column:1/-1;height:6px;border-radius:6px;background:var(--chip);overflow:hidden}
+.cnt .bar i{display:block;height:100%;background:var(--teal);border-radius:6px}
+.cnt .bar i.full{background:var(--sun)}
+.stp{display:flex;align-items:center;gap:4px}
+.stp button{width:40px;height:40px;border-radius:10px;border:0;background:var(--chip);cursor:pointer;font-weight:700}
+.stp output{min-width:76px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.set:first-of-type{border-top:0}
+.sw{position:relative;width:52px;height:32px;border-radius:20px;border:0;background:var(--line);cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.sw[aria-pressed=true]{background:var(--teal)}.sw[aria-pressed=true]::after{transform:translateX(20px)}
+</style>
+<section class="view" id="v-accueil" data-v="accueil">
+  <div class="hero">
+    <svg class="scene" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5470"/><stop offset=".62" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ffc04a"/></linearGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1bb3a8"/><stop offset="1" stop-color="#0c6c69"/></linearGradient>
+        <clipPath id="sunc"><circle cx="268" cy="150" r="62"/></clipPath>
+        <g id="palm"><path d="M0 0c3-30 4-58 14-86" stroke="#123b3a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M14-86c-14-10-34-8-46 4 16-4 30-2 42 2M14-86c-6-16-24-24-40-20 14 4 26 10 36 22M14-86c10-14 30-16 44-8-16 0-28 4-40 12M14-86c16-4 34 6 40 22-12-10-26-14-38-16M14-86c2-18 14-28 28-30-8 8-14 18-24 34" fill="#123b3a"/></g>
+      </defs>
+      <rect width="400" height="230" fill="url(#sky)"/>
+      <g clip-path="url(#sunc)"><rect x="200" y="80" width="140" height="140" fill="#ffd34d"/><rect x="200" y="152" width="140" height="7" fill="#ff8a5c"/><rect x="200" y="166" width="140" height="6" fill="#ff8a5c"/><rect x="200" y="178" width="140" height="5" fill="#ff8a5c"/><rect x="200" y="188" width="140" height="4" fill="#ff8a5c"/></g>
+      <rect y="186" width="400" height="44" fill="url(#sea)"/>
+      <path d="M0 196h400M40 205h90M190 207h120M60 216h70M250 219h110" stroke="#9ff0e6" stroke-opacity=".55" stroke-width="2"/>
+      <path d="M-10 190c40-14 90-16 140-6 26 5 50 4 70 0v10H-10z" fill="#0f4a48"/>
+      <use href="#palm" transform="translate(26 194) scale(.52)"/>
+      <use href="#palm" transform="translate(62 196) scale(.4)"/>
+      <use href="#palm" transform="translate(318 192) scale(-.72 .72)"/>
+      <use href="#palm" transform="translate(372 196) scale(-.95 .95)"/>
+    </svg>
+    <div class="over">
+      <div><h1>Bonne cavale.</h1><p id="heroLine">Ta cavale, mission par mission.</p></div>
+      <div class="ring" role="img" id="ringBox" aria-label="Progression de l'histoire">
+        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#13282acc" stroke="#ffffff33" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#ffd34d" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 400"/></svg>
+        <b><span id="ringPct">0 %</span><small>histoire</small></b>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="stats" id="stats"></div>
+
+    <div class="card">
+      <h3>Prochaine mission</h3>
+      <div class="next" id="nextBox"></div>
+    </div>
+
+    <div class="card">
+      <h3>Avant de foncer</h3>
+      <ul class="warn">
+        <li><i>!</i><div><b>Tourist Trap</b> (chap. 1) est un point de non-retour : tu perds l'accès à la maison de Jason et le cash en poche. Dépose ton argent sur BuckMe avant.</div></li>
+        <li><i>!</i><div><b>Checking Out</b> (chap. 2) ferme le motel pour de bon. Sauvegarde avant, idéalement avec 15 000 $ ou plus.</div></li>
+        <li><i>!</i><div>Avant <b>Protective Custody</b> (chap. 5), fais une sauvegarde manuelle : c'est là que se joue ta fin.</div></li>
+        <li><i>♥</i><div>La fin dépend de la relation Jason/Lucia, de leurs profils criminels et de l'épargne familiale. Prépare-les dès le chapitre 1 (onglet <a href="#fins">Fins</a>).</div></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Objectif 100 %</h3>
+      <p class="small mute" style="margin:0 0 4px">Ce que la liste du jeu exige (Progression › Collections). Le trophée « A Long Road » tombe à 100 %. Les codes de triche ne marchent qu'après l'histoire.</p>
+      <div id="counters"></div>
+    </div>
+
+    <div class="card">
+      <h3>Réglages</h3>
+      <div class="set"><div><b>Afficher tous les spoilers</b><div class="small mute">Sinon, touche un texte flouté pour le lire.</div></div><button class="sw" id="swReveal" aria-pressed="false" aria-label="Afficher tous les spoilers"></button></div>
+      <div class="set"><div><b>Masquer les missions terminées</b></div><button class="sw" id="swHide" aria-pressed="false" aria-label="Masquer les missions terminées"></button></div>
+      <div class="set"><div><b>Sauvegarde</b><div class="small mute" id="syncLine">Enregistrée sur cet appareil.</div></div></div>
+      <p class="small mute" style="margin:0 0 10px">Pour changer d'appareil ou réinstaller l'appli, copie ton code de sauvegarde et garde-le dans tes Notes.</p>
+      <div class="row" style="margin:0 0 8px"><button class="btn teal" id="bkCopy">Copier ma sauvegarde</button><button class="btn alt" id="bkRestore">Restaurer</button></div>
+      <div class="set"><div><b>Tout effacer</b><div class="small mute">Missions, compteurs, fins et looks.</div></div><button class="btn alt" id="resetBtn">Remettre à zéro</button></div>
+    </div>
+
+    <div class="card" id="about">
+      <h3>À propos</h3>
+      <p class="small" style="margin:0 0 8px">Carnet de Cavale est une appli de fan non officielle, sans lien avec Rockstar Games ni Take-Two Interactive. Les noms de lieux, de personnages, de missions, de marques et de boutiques cités appartiennent à leurs propriétaires. Les textes sont écrits pour l'appli à partir d'informations publiques, et l'appli ne contient aucune image ni aucun logo du jeu.</p>
+      <p class="small mute" style="margin:0 0 8px">Informations recoupées dans les guides publiés depuis la sortie du jeu, le 19 novembre 2026. Certaines conditions sont encore discutées et marquées « à confirmer ».</p>
+      <p class="small mute" style="margin:0"><b>Logiciels libres :</b> polices Inter et Righteous (SIL Open Font License 1.1) et Capacitor (licence MIT). Les textes complets des licences sont fournis avec l'appli iOS.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MISSIONS ===================== -->
+<style>
+.vh{padding:20px 0 6px}
+.vh p{margin:6px 0 0;color:var(--mute)}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none;position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:10;background:var(--bg)}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details.chap{background:var(--card);border-radius:18px;box-shadow:var(--sh);margin:12px 0;overflow:hidden}
+details.chap>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+details.chap>summary::-webkit-details-marker{display:none}
+.chap .k{font:600 13px Inter;color:var(--pinkd)}
+.chap .nm{font:400 20px/1.15 Righteous,sans-serif}
+.chap .pc{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chap .bar{grid-column:1/-1;height:6px;border-radius:6px;background:var(--chip);overflow:hidden}
+.chap .bar i{display:block;height:100%;background:var(--pink)}
+ul.ml{list-style:none;margin:0;padding:0 8px 8px}
+.ml li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 8px;border-top:1px solid var(--line);border-radius:10px}
+.ml li.flash{animation:fl 1.6s}
+@keyframes fl{0%,40%{background:#ffb81c55}100%{background:transparent}}
+.ck{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center}
+.ck svg{opacity:0}
+.ck[aria-pressed=true]{background:var(--teal);border-color:var(--teal)}
+.ck[aria-pressed=true] svg{opacity:1}
+.mt{font-weight:600;line-height:1.3}
+.mt .n{color:var(--mute);font-variant-numeric:tabular-nums;margin-right:4px}
+.who{display:inline-block;font:700 11.5px/1 Inter;padding:4px 6px;border-radius:6px;margin-left:6px;vertical-align:2px;background:var(--chip)}
+.who.J{color:var(--teal)}.who.L{color:var(--pinkd)}
+.ml p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--chip)}
+.tag.n{background:#ff547022;color:var(--pinkd)}.tag.c{background:#ffb81c33}.tag.u{background:#12a39b22;color:var(--teal)}.tag.m{border:1.5px dashed var(--pinkd);color:var(--pinkd);background:transparent}
+body.hidedone .ml li.done{display:none}
+.codes{font:600 14px ui-monospace,Menlo,monospace;background:var(--chip);padding:2px 6px;border-radius:6px;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.note{font-size:14px;color:var(--mute);margin:8px 4px}
+.where{font-weight:700;color:var(--ink)}
+</style>
+<section class="view" id="v-missions" data-v="missions" hidden>
+  <div class="wrap">
+    <div class="vh"><h2>Missions</h2><p>91 missions d'histoire, les missions secondaires et les missions cachées. Coche au fur et à mesure.</p></div>
+    <div class="seg" role="group" aria-label="Type de missions">
+      <button data-seg="missions:story" aria-pressed="true">Histoire</button>
+      <button data-seg="missions:side" aria-pressed="false">Secondaires</button>
+      <button data-seg="missions:hidden" aria-pressed="false">Cachées &amp; secrets</button>
+    </div>
+    <div data-pane="missions:story" id="storyPane"></div>
+    <div data-pane="missions:side" id="sidePane" hidden></div>
+    <div data-pane="missions:hidden" id="hiddenPane" hidden></div>
+  </div>
+</section>
+
+<!-- ===================== FINS ===================== -->
+<style>
+.sim .q{display:block;font-weight:700;margin:14px 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:14.5px}
+.opts button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.res{margin-top:16px;border-radius:16px;padding:16px;background:var(--ink);color:var(--bg)}
+.res .g{display:inline-block;font:700 12.5px Inter;padding:4px 8px;border-radius:8px;background:var(--sun);color:#13282a}
+.res .g.bad{background:var(--pink);color:#fff}
+.res h3{font-size:clamp(24px,6vw,30px);margin:10px 0 6px}
+.res p{margin:0}
+.res .tip{margin-top:10px;font-size:14.5px;opacity:.9}
+.res .sp{filter:blur(8px)}.res .sp.on,body.reveal .res .sp{filter:none}
+.best li{margin:6px 0}
+.endl{list-style:none;padding:0;margin:0}
+.endl li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.endl li:first-child{border-top:0}
+.endl h4{margin:0;font:400 18px Righteous,sans-serif}
+.endl ul{margin:6px 0 0;padding-left:18px;font-size:14.5px;color:var(--mute)}
+.lvl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.lvl div{background:var(--chip);border-radius:10px;padding:8px 6px;text-align:center;font-size:13px;font-weight:600}
+.lvl div b{display:block;font:400 18px Righteous,sans-serif;color:var(--pinkd)}
+.prof{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0}
+.prof div{border-radius:8px;padding:8px 2px;text-align:center;font-size:12.5px;font-weight:700;color:#13282a}
+</style>
+<section class="view" id="v-fins" data-v="fins" hidden>
+  <div class="wrap">
+    <div class="vh"><h2>Fins &amp; simulateur</h2><p>Règle tes paramètres, l'appli te dit quelle fin t'attend. Le résultat reste flouté tant que tu ne touches pas.</p></div>
+
+    <div class="card sim" id="sim">
+      <h3>Quelle fin vais-je avoir ?</h3>
+      <div class="q">Relation Jason / Lucia</div>
+      <div class="opts" data-f="rel"></div>
+      <div class="q">Ils se sont séparés avant la mission finale ?</div>
+      <div class="opts" data-f="broke"></div>
+      <div class="two">
+        <div><label class="q" for="pj">Profil de Jason</label><select id="pj" data-f="pj"></select></div>
+        <div><label class="q" for="pl">Profil de Lucia</label><select id="pl" data-f="pl"></select></div>
+      </div>
+      <div class="q">Épargne familiale BuckMe</div>
+      <div class="opts" data-f="sav"></div>
+      <div class="q">À la fin de <i>Protective Custody</i></div>
+      <div class="opts" data-f="mendez"></div>
+      <div id="finalQ"></div>
+      <div class="res" id="simRes" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h3>Check-list de la meilleure fin</h3>
+      <ol class="best">
+        <li>Relation au maximum : <b>4/4 Hot Together</b> au début de <i>Protective Custody</i>.</li>
+        <li>Profil <b>Professionnel</b> (ou au pire Endurci) pour Jason <u>et</u> Lucia.</li>
+        <li><b>2 000 000 $</b> déposés sur l'épargne familiale BuckMe avant <i>Protective Custody</i>.</li>
+        <li>Tirer sur Mendez quand le choix apparaît.</li>
+        <li>Sur le pont : « Nage qui peut » (<i>Swim for it</i>), puis appuyer sur <b>Sortir</b> à temps.</li>
+        <li class="mute">Conseillé par certains guides : avoir donné de l'argent à la tante de Lucia pour Tomás.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>Les 8 fins</h3>
+      <p class="small mute" style="margin:0 0 6px">Coche celles que tu as vues. Noms et dénouements floutés.</p>
+      <ul class="endl" id="endList"></ul>
+    </div>
+
+    <div class="card">
+      <h3>La relation</h3>
+      <div class="lvl"><div><b>1/4</b>Running on Empty</div><div><b>2/4</b>Partners in Crime</div><div><b>3/4</b>Crazy in Love</div><div><b>4/4</b>Hot Together</div></div>
+      <p class="small mute" style="margin:0 0 6px">Le niveau 2 apparaît aussi sous le nom « Not So Hot » selon les guides. Pour voir le niveau, maintiens la flèche droite de la croix directionnelle.</p>
+      <ul>
+        <li>Passe du temps ensemble <b>hors missions</b> : sorties, danse, activités en duo, braquages à deux.</li>
+        <li>Petits gestes : bisous, partager un repas. Un cœur rose s'affiche quand ça monte.</li>
+        <li>Réponds aux appels et messages, et fais tôt les missions optionnelles du couple (fleurs, collier, courses…).</li>
+        <li>Négliger l'autre fait baisser le niveau.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Le profil criminel</h3>
+      <div class="prof"><div style="background:#ffd34d">Pro</div><div style="background:#ffa23a">Endurci</div><div style="background:#ff7a59">Violent</div><div style="background:#ff5470;color:#fff">Psycho</div><div style="background:#13282a;color:#fff">Irrécup.</div></div>
+      <ul>
+        <li>Jason et Lucia ont chacun <b>leur propre profil</b>.</li>
+        <li>Pro et Endurci : le Focus se recharge avec les neutralisations non létales et les bonnes actions.</li>
+        <li>Violent et Psycho : le Focus se recharge avec les tirs à la tête. En Psycho, la police n'accepte plus ta reddition.</li>
+        <li>Rester Psycho trop longtemps te bloque en <b>Irrécupérable</b> pour toute la partie, sans bonus.</li>
+        <li>Pour rester Pro : épargne civils, animaux et policiers, neutralise plutôt que tuer, joue discret.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TENUES ===================== -->
+<style>
+.gen .opts button:not([aria-pressed=true]){background:var(--card)}
+.look{margin-top:14px;border-radius:16px;border:2px solid var(--ink);overflow:hidden}
+.look header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:var(--ink);color:var(--bg)}
+.look header b{font:400 20px Righteous,sans-serif}
+.pal{display:flex;gap:4px}.pal i{width:22px;height:22px;border-radius:50%;border:2px solid #fff8}
+.pcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line)}
+.pcs div{background:var(--card);padding:10px 12px}
+.pcs small{display:block;color:var(--mute);font-size:12.5px;font-weight:600}
+.pcs em{display:block;font-style:normal;font-size:13.5px;color:var(--teal);font-weight:600}
+.who2{padding:8px 14px;font-weight:700;background:var(--chip)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.favs{list-style:none;margin:0;padding:0}
+.favs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.favs li:first-child{border-top:0}
+.favs button{width:44px;height:44px;border-radius:12px;border:0;background:var(--chip);cursor:pointer}
+.ll{list-style:none;margin:0;padding:0}
+.ll li{padding:12px 0;border-top:1px solid var(--line)}
+.ll li:first-child{border-top:0}
+.ll b{font-weight:700}
+.price{white-space:nowrap;font-weight:700;color:var(--pinkd)}
+</style>
+<section class="view" id="v-tenues" data-v="tenues" hidden>
+  <div class="wrap">
+    <div class="vh"><h2>Tenues</h2><p>Un générateur de looks pour Lucia, Jason ou le duo, avec la boutique où chercher chaque pièce.</p></div>
+    <div class="card gen">
+      <h3>Générateur</h3>
+      <div class="q" style="font-weight:700;margin:10px 0 6px">Pour qui ?</div>
+      <div class="opts" id="gWho"></div>
+      <div class="q" style="font-weight:700;margin:14px 0 6px">Style</div>
+      <div class="opts" id="gSty"></div>
+      <div class="q" style="font-weight:700;margin:14px 0 6px">Budget</div>
+      <div class="opts" id="gBud"></div>
+      <div class="row"><button class="btn" id="gGo">Générer un look</button><button class="btn alt" id="gSave" disabled>Garder ce look</button></div>
+      <div id="gOut"></div>
+      <p class="small mute" style="margin:10px 0 0">Les pièces sont des idées de style : la boutique indiquée est celle dont le rayon correspond. Les noms exacts des vêtements varient en jeu.</p>
+    </div>
+    <div class="card">
+      <h3>Mes looks gardés</h3>
+      <ul class="favs" id="favList"></ul>
+    </div>
+    <div class="card">
+      <h3>Tenues repérées en boutique</h3>
+      <ul class="ll" id="lookList"></ul>
+      <p class="small mute" style="margin:8px 0 0">Prix relevés en jeu par la communauté ; ils peuvent varier.</p>
+    </div>
+    <div class="card">
+      <h3>Astuces de style</h3>
+      <ul>
+        <li>Pendant un braquage, la police retient ta tenue : garde une tenue de rechange dans le coffre.</li>
+        <li>Les maillots de bain de Lucia se composent pièce par pièce chez <b>De'luge Swimwear</b> (Ocean Beach, à l'étage).</li>
+        <li>18 salons de coiffure et 3 salons de tatouage : The Inked Mermaid (Key Lento), Cross My Heart Tattoos (Vice City) et Electric Fang (Stockyard, Édition Ultimate).</li>
+        <li>Les magazines de tatouages et les montres de luxe se scannent avec WAiNK et débloquent des styles (70 sur 79 pour le 100 %).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BOUTIQUES ===================== -->
+<style>
+.find{width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:0 14px;margin:4px 0 6px}
+.grp h4{margin:16px 4px 6px;font:700 13px Inter;color:var(--pinkd)}
+.sl{list-style:none;margin:0;padding:0;background:var(--card);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
+.sl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}
+.sl li:first-child{border-top:0}
+.sl li.flash{animation:fl 1.6s}
+.sl .a{grid-column:1;font-size:14px;color:var(--mute)}
+.sl .r{grid-row:1/3;grid-column:2;text-align:right;font-size:13px;font-weight:600;white-space:nowrap}
+.tier{display:inline-block;padding:3px 8px;border-radius:8px;font-size:12.5px;font-weight:700;background:var(--chip)}
+.tier.Expanded{background:#ff547022;color:var(--pinkd)}.tier.Hunting{background:#12a39b22;color:var(--teal)}.tier.Limited{background:#ffb81c33}
+.sl li.buy{grid-template-columns:44px minmax(0,1fr) auto}
+.sl li.buy .ck{grid-row:1/3}.sl li.buy .a{grid-column:2}.sl li.buy .r{grid-column:3}
+.facts{margin:4px 0;padding-left:18px}
+</style>
+<section class="view" id="v-boutiques" data-v="boutiques" hidden>
+  <div class="wrap">
+    <div class="vh"><h2>Boutiques &amp; lieux</h2><p>Toutes les boutiques de Leonida, rangées par comté.</p></div>
+    <div class="seg" role="group" aria-label="Catégorie de boutiques">
+      <button data-seg="boutiques:clo" aria-pressed="true">Vêtements</button>
+      <button data-seg="boutiques:sho" aria-pressed="false">Chaussures</button>
+      <button data-seg="boutiques:gun" aria-pressed="false">Armes</button>
+      <button data-seg="boutiques:car" aria-pressed="false">Garages &amp; mods</button>
+    </div>
+    <input class="find" id="shopFind" type="search" placeholder="Filtrer : Nola, Ocean Beach, Capri…" aria-label="Filtrer les boutiques">
+    <div data-pane="boutiques:clo" id="cloPane"></div>
+    <div data-pane="boutiques:sho" id="shoPane" hidden></div>
+    <div data-pane="boutiques:gun" id="gunPane" hidden></div>
+    <div data-pane="boutiques:car" id="carPane" hidden></div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================== NAV ===================== -->
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600}
+.tabs a svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{color:var(--pinkd)}
+.tabs a[aria-current=page] svg{stroke-width:2.6}
+</style>
+<nav class="tabs" aria-label="Sections">
+  <div class="in">
+    <a href="#accueil" data-tab="accueil"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Accueil</a>
+    <a href="#missions" data-tab="missions"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>Missions</a>
+    <a href="#fins" data-tab="fins"><svg viewBox="0 0 24 24"><path d="M12 21V12M12 12 6 5M12 12l6-7M4 5h4M16 5h4"/></svg>Fins</a>
+    <a href="#tenues" data-tab="tenues"><svg viewBox="0 0 24 24"><path d="M12 6a2 2 0 1 1 2-2M12 6v2L3 15a1.5 1.5 0 0 0 1 3h16a1.5 1.5 0 0 0 1-3l-9-7"/></svg>Tenues</a>
+    <a href="#boutiques" data-tab="boutiques"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Boutiques</a>
+  </div>
+</nav>
+
+<!-- ===================== RECHERCHE & DIALOGUE ===================== -->
+<style>
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.sheet[hidden]{display:none}
+.sheet .bar{display:flex;gap:8px;align-items:center;padding:10px 16px;max-width:760px;width:100%;margin:0 auto}
+.sheet input{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--pink);background:var(--card);color:var(--ink);font:inherit;font-size:17px;padding:0 14px}
+.sheet .x{min-height:48px;border:0;background:transparent;color:var(--pinkd);font-weight:700;cursor:pointer;padding:0 6px}
+.sres{flex:1;overflow-y:auto;list-style:none;margin:0 auto;padding:0 16px calc(20px + env(safe-area-inset-bottom));max-width:760px;width:100%}
+.sres li button{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:14px;padding:12px 14px;margin:6px 0;cursor:pointer;box-shadow:var(--sh)}
+.sres small{display:block;font-size:12.5px;font-weight:700;color:var(--pinkd)}
+.sres span{display:block;font-size:14px;color:var(--mute)}
+.dlg{position:fixed;inset:0;z-index:60;background:#0008;display:grid;place-items:center;padding:20px}
+.dlg[hidden]{display:none}
+.dlg>div{background:var(--card);border-radius:18px;padding:20px;max-width:360px;width:100%}
+.dlg p{margin:8px 0 16px}
+.dlg .row{justify-content:flex-end}
+#bkTxt{width:100%;min-height:120px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;resize:vertical;word-break:break-all}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:70;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:600;max-width:min(92vw,420px);text-align:center;box-shadow:0 6px 20px #0004}
+</style>
+<div class="sheet" id="search" hidden role="dialog" aria-label="Recherche">
+  <div class="bar"><input id="q" type="search" placeholder="Mission, boutique, secret, code…" aria-label="Rechercher dans l'appli" autocomplete="off"><button class="x" id="closeSearch">Fermer</button></div>
+  <ul class="sres" id="sres"></ul>
+</div>
+<div class="dlg" id="dlg" hidden role="alertdialog" aria-labelledby="dlgT">
+  <div><h3 id="dlgT">Tout remettre à zéro ?</h3><p>Missions cochées, compteurs, fins vues et looks gardés seront effacés. Impossible d'annuler.</p><div class="row"><button class="btn alt" id="dlgNo">Annuler</button><button class="btn" id="dlgYes">Effacer</button></div></div>
+</div>
+<div class="dlg" id="bk" hidden role="dialog" aria-labelledby="bkT">
+  <div><h3 id="bkT">Sauvegarde</h3><p id="bkMsg"></p><textarea id="bkTxt" rows="5" aria-label="Code de sauvegarde" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><p class="small" id="bkErr" role="alert" style="color:var(--pinkd);margin:6px 0 0"></p><div class="row"><button class="btn alt" id="bkNo">Fermer</button><button class="btn" id="bkYes">Restaurer</button></div></div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+/* ---------------- DONNÉES ---------------- */
+const CHAP=[
+ {n:1,t:"Just Like Paradise",a:1,b:22},
+ {n:2,t:"Paradise Lost",a:23,b:33},
+ {n:3,t:"Tits Ass Drug Money",a:34,b:59},
+ {n:4,t:"Vice City, Baby",a:60,b:84},
+ {n:5,t:"Top of the World, Ma",a:85,b:91}];
+// [n, nom, perso, description, puces]  puces: n=non-retour, c=choix, u=débloque, m=manquable, s=sauvegarde
+const MIS=[
+[1,"Prologue","L","Séance de conseil en prison, puis flashback d'un braquage."],
+[2,"Gone Fishing","J","Récupérer le largage de Donnie et le sortir du pétrin."],
+[3,"Gear Up","J","Acheter une arme longue.",[["u","Débloque les armureries"]]],
+[4,"Just a Scratch","J","Faire réparer la Ganado de Jason.",[["u","1er garage de mods"]]],
+[5,"Lab Fees","J","Encaisser le loyer d'un locataire de Brian."],
+[6,"Unwanted Attention","J","Retrouver Cal et filer vers Hamlet."],
+[7,"Pipework","J","Plomberie et loyer chez Mandy."],
+[8,"Hey Arnold!","J","Traquer un intermédiaire avec Brian et Cal.",[["c","Choix : épargner ou tirer"]]],
+[9,"Island Dreams","J","Première plongée pour Kenton.",[["u","Chasses au trésor de Kenton"]]],
+[10,"Feng Shui","J","Déménager des meubles avec Cal."],
+[11,"Coming Home","","Lucia sort de prison : les retrouvailles."],
+[12,"Buck Me","JL","Ouvrir le compte BuckMe.",[["u","Banque et épargne familiale"]]],
+[13,"Clean Up After Donnie","","Récupérer un colis du largage de Donnie."],
+[14,"Down to Earth","","Vol de contrebande avec Lucia.",[["m","Méditation du balcon : chap. 1 seulement"]]],
+[15,"Clear Skies","","Un job avec Donnie et une bande de motards."],
+[16,"Day Release","","Une soirée avec Mattia et Kat."],
+[17,"Swamped","","Rendez-vous avec les Kingfishers, aux côtés de Brian et Lori."],
+[18,"Don Gone","","Enquêter sur la disparition de Donnie."],
+[19,"Recalibration","","Retrouver Cal avant le coup de Mattia."],
+[20,"Tourist Trap","","Récupérer un sac et semer des flics ripoux en bateau.",[["n","Point de non-retour : dépose ton cash"]]],
+[21,"Home Sweet Home","L","Lucia repasse à la maison."],
+[22,"Discharge Time","","Lucia rend visite à Jason. Fin du chapitre."],
+[23,"What's in the Bag?","","Premiers pas de Lucia à Port Gellhorn."],
+[24,"Ambulance Chaser","L","Déplacer l'ambulance et faire disparaître le problème."],
+[25,"Just Moved In","","S'installer au Starlet Motel et faire quelques achats."],
+[26,"Girls' Trip","","Une sortie de Lucia et une nouvelle rencontre."],
+[27,"Moses","","Rencontrer Moses et livrer un premier véhicule."],
+[28,"Daily Driver","","Voler et livrer une voiture pour Moses.",[["u","Appli immobilière : garages"]]],
+[29,"Slam Dunk","","Trouver des antidouleurs pour Lucia via Dunk."],
+[30,"Breakfast Run","","Un petit-déjeuner à deux."],
+[31,"Coffee Break","","Une discussion pour préparer la suite."],
+[32,"Afternoon Delight","","Braquer une affaire liée au patron de Vicki."],
+[33,"Checking Out","","Défendre le motel, puis fuir vers Vice City.",[["n","Point de non-retour : 15 000 $ conseillés"]]],
+[34,"Welcome to Vice City","","Arrivée à Vice City et rencontre avec Dre'Quan."],
+[35,"Dealer's Choice","J","Un deal arrangé par Dre'Quan."],
+[36,"Meet the Heders","","Sortie en couple avec Brian et Lori."],
+[37,"Dubious Provenance","","Le coup de l'antiquaire."],
+[38,"Mami Knows Best","L","Retrouver Mia : histoire de famille."],
+[39,"South Leonida Real Estate","L","Suite du travail avec Mia."],
+[40,"Tyrone","J","Rencontrer Tyrone pour trouver du boulot."],
+[41,"Here, Kitty Kitty","","La mission de Tyrone : retrouver Charles."],
+[42,"Car Service","L","Voler une voiture pour Raul."],
+[43,"Top Billing","","Le concert des Real Dimez avec Dre'Quan."],
+[44,"Boobie Time","","Jouer les chauffeurs pour Boobie."],
+[45,"First Impressions","","Rencontrer Raul et son équipe."],
+[46,"Caught Slipping","","Repousser un cambriolage."],
+[47,"Crosstown Traffic","","Filature et histoires de gangs."],
+[48,"Credit Check","","Visiter la base de Raul."],
+[49,"Steal the Zorrusso for Randy","","Voler une Zorrusso de luxe."],
+[50,"Sinfrontera National Bank","","Repérages de la banque."],
+[51,"Security Expert","","Rencontrer Nicole, préparer la sécurité."],
+[52,"Ride or Die","","Donner un coup de main à Dre'Quan."],
+[53,"Company Property","","Une livraison d'armes."],
+[54,"The Missing Link","L","Combat de coqs et nouveaux contacts."],
+[55,"Safe Word","","S'entraîner à ouvrir un coffre."],
+[56,"Cooties","","Le tournage d'un clip."],
+[57,"Bricked Up","","Un job pour Boobie, en duo."],
+[58,"Hidden Charges","","Préparer les explosifs du casse."],
+[59,"The Cartel Heist","","Le braquage de la banque. Fin du chapitre."],
+[60,"Ocean Beach","","S'installer dans la suite du Y Hotel."],
+[61,"Another Life","L","Un chapitre perso pour Lucia."],
+[62,"Company Cars","","Rencontrer la concierge et récupérer des véhicules.",[["u","Garage Thompson Court"]]],
+[63,"Lawyer Up","","Rencontrer l'avocat Abe Gonzalez."],
+[64,"Party Hard","","Assurer la sécurité d'une soirée de star."],
+[65,"Heavy Lifting","JL","Une livraison."],
+[66,"Photo/Shoot","","Un shooting promo avec Dre'Quan."],
+[67,"Making Gainz","L","Une mission fitness pour Raul."],
+[68,"Watch It","","Un job autour d'un patron de boîte avec Dre'Quan."],
+[69,"Cash Injections","L","Nate et les contacts du prochain casse."],
+[70,"Amateur Hour","","Lucia et Cisco face à un réalisateur."],
+[71,"Dirty Work","","Un job pour Raina et des préparatifs."],
+[72,"Too Much Baggage","J","Repérer l'aéroport."],
+[73,"Adventures in Babysitting","","Garde du corps pour Andrés en boîte."],
+[74,"Fresh Evidence","","Voler des preuves de chantage."],
+[75,"Power Play","","Récolter des infos pour le casse."],
+[76,"Child's Play","","Sauver Rafa de ses ravisseurs."],
+[77,"Headliners","","La soirée de lancement au VYB."],
+[78,"Close Surveillance","J","Espionner des cibles au drone."],
+[79,"Delivery Method","J","Une mission sous couverture."],
+[80,"Team Building","L","Un job avec l'équipe de Kordell."],
+[81,"Fully Catered","","Voler un camion traiteur."],
+[82,"VCIA Takedown","","Le grand casse de l'aéroport.",[["s","Finis tous les préparatifs avant"]]],
+[83,"Sunset","JL","Les suites du casse."],
+[84,"Starting from Zero","","Fin du chapitre."],
+[85,"Bird in the Hand","JL","Voler un véhicule pour la suite."],
+[86,"Taking Liberties","","Le couple fait des plans."],
+[87,"VC Baby","","Une demande d'aide.",[["c","Choix : aider Mattia ou non"]]],
+[88,"Doggie Bag","","Trouver une marchandise (rencontrer Vinny)."],
+[89,"Operation Savage Glory","","Récupérer la cargaison.",[["u","Garages NE 15th St et Pegassi"]]],
+[90,"Protective Custody","JL","Le face-à-face décisif.",[["c","Choix qui décide ta fin"],["s","Sauvegarde manuelle avant"]]],
+[91,"The End of the Road","","La dernière mission.",[["c","Choix final"]]]];
+const chOf=n=>CHAP.find(c=>n>=c.a&&n<=c.b).n;
+
+const SIDE=[
+ {w:"Kirk",c:1,note:"Chasse au Skunk Ape : choix de tirer ou d'épargner à la fin.",i:["Search for the Skunk Ape","Search for Tree Effigies","Help Kirk Find Mr. Mangrove"]},
+ {w:"Shirley",c:1,note:"Manquables. Le rhum mène à une planque cachée.",i:["Get Shirley's Rum","Steal the Scooter"]},
+ {w:"Kenton",c:1,note:"Après Island Dreams.",i:["Chasses au trésor sous-marines des Keys"]},
+ {w:"Cal",c:1,i:["Catch a Bigger Fish"]},
+ {w:"Kyle",c:2,i:["Check Out McKittrick Farm","Collect Chemicals for Kyle","Buddy?"]},
+ {w:"Billy",c:2,i:["Thrillbillies","Twist Wrist Smash Grab","Mall Rats","The Impaler","Hometown Heroes"]},
+ {w:"Bret Vogel",c:2,note:"Jason uniquement.",i:["Veteran Hunted","Bret's Hunting Decks"]},
+ {w:"Moses",c:2,i:["Steal Vehicles for Moses"]},
+ {w:"Yago",c:3,note:"Race Against Yago est manquable.",i:["Join a Street Race","Bumper to Bumper","Race Against Yago","Brother to Brother"]},
+ {w:"Andy",c:3,note:"Lucia uniquement.",i:["Climbing the Cellerichain","Pay the Cellerica Fee","Peach!","Read the Label","Puff Puff Pass"]},
+ {w:"Yasmani",c:3,i:["Bijouteries, distributeurs et prêts sur salaire","Tail the Security Van"]},
+ {w:"Randy",c:3,i:["Randy's Wish List"]},
+ {w:"Tyrone",c:3,i:["Take Out Kitty Litter","Spin On This"]},
+ {w:"Pilot Pete",c:4,i:["The Last Mile: Passing the Torch","The Last Mile: Backseat Pilot","Pete's Deliveries"]}];
+const OPT=[
+ {c:1,i:["Pick Up Groceries","Buy Flowers","Buy Lucia a Necklace","Get The Chop","Get Lucia's Clothes","Find the Lost Drugs"]},
+ {c:2,i:["Pick Up a Gun","Hit Avery Pawn","Hit Kingpin Bowling","Missing Person"]},
+ {c:3,i:["Get Your Wheels"]},
+ {c:4,i:["Bad Driver!","This is a Free Call From…","Attend Eddie Acosta's Party","That's Where the Money Is"]},
+ {c:0,t:"Édition Ultimate",i:["PTT Youngin$ Compound Raid","Wyman's Classic Car Collection"]}];
+const ACTS=["Pêche","Chasse","Salle de sport","Basket","Mini-golf","Tennis","Kayak","Plongée","Jet-ski","Hydroglisseur","Parachute et BASE jump","Plage","Courses de rue","Courses sur circuit","Moto-cross et quad","Mud bogging","Car meets","MMA en cage","Combats de rue","Catch de jardin","Stand de tir","Braquages de magasins","Bijouteries","Vols de voitures","Livraisons en avion","Jeux vidéo et arcades","Billard","Boîtes de nuit","Clubs de striptease","Réseaux sociaux et lives"];
+
+// Secrets : t, où, comment (spoiler), récompense, code, chapitre
+const SEC=[
+ {id:"pres",t:"Le bunker du Président",w:"Mémorial des vétérans (Vice City), puis Sharktooth Island",h:"Suis les indices jusqu'au bunker. Porte : 010317, coffre : 2975. Un second bunker mène au lavage de cerveau.",r:"Pistolet Russo 1922, indices, puis +Focus",code:"010317 · 2975"},
+ {id:"iaa",t:"Le site secret de l'IAA",w:"Grassrivers, trappe dans les bois à l'ouest de Big Pine",h:"Entre le code sur la trappe, ouvre la baie des véhicules, puis lance « Project Rumba ».",r:"Tank Hauners Ridgway, fusil Cold War 556, +Focus, tatouage",code:"085355",c:"Chap. 2+"},
+ {id:"flush",t:"The Final Flush",w:"Toilettes publiques de Corsair Key",h:"Scanne l'affiche avec WAiNK, réponds TRUTH, puis suis le signal du Dr Merle. Débloque ensuite le bunker des Frampton Islands (code 3612).",r:"Endurance max permanente",code:"3612",c:"Chap. 1+"},
+ {id:"mush",t:"Le conteneur aux champignons",w:"Conteneur orange, rive sud-est du lac Tallaloko",h:"Mange le contenu de la boîte « ??? », puis sors du labyrinthe.",r:"Endurance max permanente, tatouage"},
+ {id:"portal",t:"Le portail vers Vice City 2002",w:"12 sous-stations LPL dans tout l'État",h:"Active la tour Badger, touche les 12 sous-stations en 24 h de jeu sans voyage rapide, puis entre dans le Reactor 2 entre 19 h et 6 h. Mot de passe : LIFEISPASSINGMEBY.",r:"La chemise de Tommy Vercetti et sa moto",code:"LIFEISPASSINGMEBY"},
+ {id:"hell",t:"Les cercles de l'Enfer",w:"Nord de Port Gellhorn, de nuit (22 h – 4 h), seul",h:"Trouve la maison « Hell hole », parle aux métalleux Beelzebub et Dave, puis affronte Satan.",r:"+Santé, fusil Hellspawn Comshot 12",c:"Chap. 2+"},
+ {id:"bigfoot",t:"Le Skunk Ape (Bigfoot)",w:"Gullet Marsh, de l'autre côté de Gambit Bay",h:"Suis les bruits et les affiches de Kirk. À la fin, tu choisis de tirer ou d'épargner.",r:"Jusqu'à 10 000 $, fusil tranquillisant",c:"Chap. 1"},
+ {id:"ufo",t:"L'enlèvement OVNI",w:"Petites routes de Kelly County, près du Starlet Motel",h:"Vers 2 h du matin, seul, suis la piste depuis la voiture abandonnée.",r:"Trophée « The Truth Is Out There »"},
+ {id:"alien",t:"Le sauvetage de l'alien",w:"Labo interdit près de South Point Airfield",h:"Après l'enlèvement, dors plusieurs fois pour finir le rêve et obtenir ton code à 4 chiffres (différent pour chaque partie), puis libère l'alien.",r:"+Santé, +Endurance et +Focus permanents"},
+ {id:"straw",t:"La fraise mutante de Kyle",w:"Affiche « Pilot Wanted », Starlet Motel",h:"Joue la quête du fermier aux fraises jusqu'au bout.",r:"Endurance permanente",c:"Chap. 2"},
+ {id:"horse",t:"Les quatre cavaliers",w:"Monument de Manifest Canyon, puis cabane près du lac Tallaloko",h:"Photographie les deux e-mails, puis entre le code dans la salle du rituel.",r:"Couteau Tallaloko et un gros butin",code:"7304"},
+ {id:"cage",t:"La cage de police de Capri",w:"Beacon Circle, centre de Capri",h:"Laisse-toi arrêter avec 1 ou 2 étoiles.",r:"Fusil à pompe CPD Moreland 850"},
+ {id:"light",t:"Le phare hanté et le bateau fantôme",w:"Phare St. Lucia, Little Hardin Island",h:"Vas-y vers minuit, puis reviens en mer vers 1 h 30.",r:"Couteau maudit"},
+ {id:"tour",t:"Les touristes disparus",w:"Port Gellhorn",h:"Suis les affiches jusqu'à l'entrepôt. Deux dénouements possibles avec Alvan West.",r:"Mission optionnelle « Missing Person »",c:"Chap. 2+"},
+ {id:"nancy",t:"Le garage de Nancy",w:"Antenne de Manifest Canyon, puis près de Grayson",h:"Reviens après deux nuits de sommeil et entre le code.",r:"Le Crawler de Nancy",code:"6156"},
+ {id:"und",t:"L'Undaunted",w:"Pelican Valley, puis à l'ouest de Bobcat Key",h:"Lis le carnet du pilote, puis navigue jusqu'au yacht.",r:"Environ 650 $ et de la cocaïne"},
+ {id:"pel",t:"L'avant-poste de Pelican Valley",w:"Pelican Valley / Gullet Marsh",h:"Code du coffre 0072, puis du hangar à bateaux 0212, puis tape CLEAVES sur le terminal.",r:"Mitraillette Crabshack VF5",code:"0072 · 0212 · CLEAVES"},
+ {id:"hurr",t:"Le bunker de l'ouragan",w:"Nord de Leonard County",h:"Force les défenses en deux visites, la seconde pendant un ouragan.",r:"5 000 à 6 500 $, Benefactor Dubsta"},
+ {id:"marb",t:"L'hôtel Marbelle hanté",w:"Sud de Crosstown, Vice City",h:"Entre par l'arrière, monte à l'étage pour déclencher la hantise, puis ouvre le coffre du rez-de-chaussée.",r:"Du cash et une montre",code:"955214"},
+ {id:"nofl",t:"Le QG des NoFlusher",w:"Vice Beach / Ocean Beach",h:"Scanne 10 tags de plaques d'égout avec WAiNK, entre le code, puis photographie l'adresse sur l'ordinateur.",r:"Truffade Thrax du manoir de Starfish Island",code:"8554013"},
+ {id:"parrot",t:"Le perroquet de Shirley",w:"Three Sheets Liquor, Key Lento",h:"Nettoie la cour, puis parle au perroquet. Manquable : chapitre 1.",r:"Plus de 2 000 $ (planque, coffre et caisse)",c:"Chap. 1"},
+ {id:"immo",t:"L'homme immortel",w:"Tour près de la caravane de Donnie, Key Lento",h:"Observe-le à la lunette, puis affronte-le.",r:"Environ 2 000 $"},
+ {id:"dog",t:"Le chien en jet-ski",w:"En pleine mer, par exemple Gambit Bay",h:"Retrouve-toi coincé loin des côtes ; il vient te chercher. Joue à rapporter sur Dog Island.",r:"Environ 1 200 $ et des lunettes de soleil"},
+ {id:"wres",t:"Le catcheur de jardin",w:"Ouest de Hamlet",h:"En tant que Jason, frappe à la porte de la caravane.",r:"Masque de luchador et une carte"},
+ {id:"hyde",t:"La chasse de Hyde Island",w:"Hyde Island, nord de Lummox County",h:"Atterris seul et explore l'île.",r:"Du cash et le fusil Island Poacher"},
+ {id:"snip",t:"Les trois fusils de sniper",w:"Northside Avenue, Washington Beach",h:"De nuit, monte au dernier étage du parking.",r:"Trois fusils de précision uniques"},
+ {id:"motel",t:"Le motel d'un film de gangsters culte",w:"Sunlite Motel, Ocean Beach",h:"Vers midi, essaie la porte de la chambre 3C.",r:"Little Friend W-10, et une chemise culte dans un coffre de voiture"},
+ {id:"selk",t:"Selkie Hole",w:"Ouest d'Emerald Springs",h:"Prends l'équipement et suis la corde jaune.",r:"Couteau d'explorateur"},
+ {id:"domo",t:"Le Domestobot",w:"NW 17th Street, Salton",h:"Vise-le, puis fais le geste du doigt d'honneur.",r:"Environ 1 400 $ et une montre Crowex Submerge"},
+ {id:"bowl",t:"Let's Go Bowling",w:"Bowling de Port Gellhorn",h:"Braque le bowling et prends la fuite.",r:"Trophée et fusil Gutter Ball"},
+ {id:"jet",t:"Tank et avion de chasse",w:"Mile Zero Air Station",h:"Entre par le tremplin au sud-est.",r:"Le tank débloque un trophée"}];
+const EGGS=[
+ ["Un vrai œuf de Pâques","Sommet de la plus haute tour TV de Vice City"],
+ ["L'appartement d'un célèbre expert en taches de sang des séries télé","Washington Island"],
+ ["Une maison mystère venue d'un ancien épisode","Belville, Leonard County"],
+ ["Un yacht volé bien connu des anciens joueurs","Jardin de la maison de Jason, chap. 1"],
+ ["La muscle car d'une saga de courses-poursuites","Derrière une maison de Grayson (à voler)"],
+ ["Le 4x4 d'un parc à dinosaures de cinéma","Pelouse à Millport (à voler)"],
+ ["Une voiture possédée sortie d'un roman d'horreur","Un garage du nord de Leonard County"],
+ ["La voiture des chasseurs de fantômes","Fortuna Street, Capri"],
+ ["Des tortues dans les égouts","Égouts entre le lac Tallaloko et Millport, le soir"],
+ ["La Llorona","Route au nord de Killtelligence Provisions, entre 1 h et 4 h, seul"],
+ ["Le clown tueur","Hôtel Haymarket, Ocean Beach, après minuit"],
+ ["Le rituel démoniaque","Entrepôt au nord de Capri"],
+ ["Le crabe géant","Avant-poste de Gullet Marsh"],
+ ["Le Kraken et le Léviathan","En plongée : sud-est de Gloriana Key et ouest de Bobcat Key"],
+ ["Les casquettes de deux plombiers célèbres","Ruines de Lummox County"],
+ ["La maison sous bâche","Est de Capri"],
+ ["Le sticker Love Fist","Portes du Starlet Motel"],
+ ["L'île SOS","Leonida Bay, au sud de Bobcat Key"]];
+
+// Fins
+const ENDS=[
+ {id:"reunis",t:"Réunis",g:"Meilleure fin",ok:1,o:"Lucia s'échappe avec Tomás. Jason est arrêté, mais l'épargne paie sa libération et la famille se retrouve.",c:["Relation 4/4 Hot Together","Les deux profils Pro ou Endurci","2 M$ d'épargne familiale","Tirer sur Mendez","« Nage qui peut », puis Sortir"]},
+ {id:"nage",t:"Nage qui peut",g:"Bonne fin",ok:1,o:"Lucia s'en sort et élève Tomás seule. Jason finit en prison ; elle vient le voir.",c:["Relation 3/4 ou plus","Profils Pro ou Endurci","Moins de 2 M$ (ou relation 3/4)","Tirer sur Mendez","« Nage qui peut », puis Sortir"]},
+ {id:"bonnie",t:"Bonnie et Clyde",g:"Mauvaise fin",o:"Jason et Lucia tombent ensemble sous les balles sur le pont. Tomás grandit chez la famille de Lucia. Avec 2 M$ d'épargne, l'avocat Abe apporte l'argent et Tomás vit dans une plus grande maison.",c:["Relation 3/4 ou plus","Tirer sur Mendez","« Pas de reddition »"]},
+ {id:"plongeon",t:"La reddition ratée",g:"Mauvaise fin",o:"La reddition tourne mal : la police tire la première et aucun des deux ne s'en sort.",c:["Relation 3/4 ou plus","Tirer sur Mendez","« Nage qui peut »","Profil Violent ou pire, ou laisser passer Sortir"]},
+ {id:"defend",t:"Jusqu'au bout",g:"Mauvaise fin",o:"Dans la tour, Lucia défend Jason face au SWAT. Ils meurent ensemble ; Tomás est élevé par la famille.",c:["Relation faible (1 ou 2/4)","Tirer sur Mendez","« Défendre Jason »"]},
+ {id:"down",t:"Rester à terre",g:"Mauvaise fin",o:"Jason est tué. Lucia accepte un accord avec la justice, n'élève pas Tomás et replonge dans le crime.",c:["Relation faible (1 ou 2/4)","Tirer sur Mendez","« Rester à terre »"]},
+ {id:"adieux",t:"Les adieux",g:"Fin amère · à confirmer",o:"Jason prend la fuite et Lucia se rend. Des mois plus tard, Jason réapparaît et lui laisse un sac d'argent.",c:["Couple séparé avant la mission finale","Au moins 500 000 $ d'épargne","Ne pas tirer : « Accepter le deal »"]},
+ {id:"marais",t:"Le marais",g:"La pire fin",o:"Mendez les emmène dans les marais. Le générique se termine sur deux crânes.",c:["Ne pas tirer sur Mendez","« Accepter le deal » (environ une minute après le début de son discours)"]}];
+const PROF=["Professionnel","Endurci","Violent","Psychopathe","Irrécupérable"];
+
+// Boutiques
+const CLO=[
+ {g:"Décontracté & streetwear",l:[["Slinger","Southside","Vice-Dale"],["Slinger","Peacock Bay","Vice-Dale"],["Slinger","Tequesta","Vice-Dale"],["Slinger","Downtown","Vice-Dale"],["Suburban","Downtown","Vice-Dale"],["Urban Legendz","Crosstown","Vice-Dale"],["Drip Drops","La Perle","Vice-Dale"],["Stock 305","Stockyard · Édition Ultimate","Vice-Dale"],["Slinger","Decor District","Vice-Dale"],["This / That","Decor District","Vice-Dale"],["Slinger","Ocean Beach","Vice-Dale"],["Mid","Ocean Beach 1","Vice-Dale"],["This / That","Ocean Beach 1","Vice-Dale"],["Mid","Ocean Beach 2","Vice-Dale"],["This / That","Ocean Beach 2","Vice-Dale"],["This / That","Waning Sands","Leonard"],["Mid","Waning Sands","Leonard"]]},
+ {g:"Sport",l:[["Alpha Sports","Downtown","Vice-Dale"],["Endzone","Downtown","Vice-Dale"],["Eris","Shoreline","Vice-Dale"],["Alpha Sports","Ocean Beach 1","Vice-Dale"],["Endzone","Ocean Beach 1","Vice-Dale"],["Alpha Sports","Ocean Beach 2","Vice-Dale"],["Endzone","Ocean Beach 2","Vice-Dale"],["Alpha Sports","Ocean Beach 3","Vice-Dale"],["Alpha Sports","Ocean Beach 4","Vice-Dale"],["Endzone","Washington Beach","Vice-Dale"],["Alpha Sports","Waning Sands","Leonard"]]},
+ {g:"Habillé & luxe",l:[["Nola","Capri","Mariana"],["Ferruccio Tucci","Capri","Mariana"],["Nola","Peacock Bay","Vice-Dale"],["Nola","Ocean Beach 1","Vice-Dale"],["Ferruccio Tucci","Ocean Beach 1","Vice-Dale"],["Nola","Ocean Beach 2","Vice-Dale"],["Ferruccio Tucci","Ocean Beach 2","Vice-Dale"],["Nola","Decor District","Vice-Dale"],["Ferruccio Tucci","Decor District","Vice-Dale"],["Ferruccio Tucci","Waning Sands","Leonard"]]},
+ {g:"Souvenirs & maillots",l:[["Leroy's","Key Lento","Mariana"],["The Wonder Whale","Key Lento","Mariana"],["Billie's Key Lento Gift Shop","Key Lento","Mariana"],["Key Lento Kahuna","Key Lento","Mariana"],["Lost Mines Souvenirs","","Mariana"],["Souvenir Shop","","Vice-Dale"],["Dollar Domain","","Vice-Dale"],["Little Cuba Souvenir Store","Little Cuba","Vice-Dale"],["Telegraphe","","Vice-Dale"],["Sea Swell Gifts","","Vice-Dale"],["Starboard Souvenirs","","Vice-Dale"],["Vice Style","","Vice-Dale"],["Sunshine Sally's","","Vice-Dale"],["Dock Ring Souvenirs","","Vice-Dale"],["Coquina Box","","Vice-Dale"],["Knick Knack Paddle Shack","","Vice-Dale"],["Island Gifts","","Vice-Dale"],["Washed Ashore Souvenirs","Shoreline","Vice-Dale"],["Coastal Souvenirs","","Vice-Dale"],["De'luge Swimwear","Ocean Beach","Vice-Dale"],["Larry's Lagoon","Ocean Beach","Vice-Dale"],["Waves","Ocean Beach","Vice-Dale"],["Gifts A GoGo","Ocean Beach","Vice-Dale"],["Beach Please","","Vice-Dale"]]},
+ {g:"Friperies",l:[["Nifty Threads Island Wear","Key Lento","Mariana"],["Hamlet Thrift","Hamlet","Vice-Dale"],["Aline's Thrift Store","La Perle","Vice-Dale"],["Dr Froogal","","Vice-Dale"],["Bargain World","Port Gellhorn","Kelly"]]}];
+const PRICE={"Bargain World":"5–33 $","Nifty Threads Island Wear":"8–55 $","Hamlet Thrift":"12–109 $","The Wonder Whale":"17–50 $","Leroy's":"21–46 $","Drip Drops":"32–165 $","Aline's Thrift Store":"38–93 $","Endzone":"39–415 $","Eris":"40–140 $","Urban Legendz":"43–75 $","Nola":"70–4 249 $"};
+const SHO=[["Flip Flop House","Key Lento","Mariana"],["Callus","Capri","Mariana"],["Podium Sports","Southside","Vice-Dale"],["Podium Sports","Tequesta","Vice-Dale"],["WHS","Little Cuba","Vice-Dale"],["WHS","Downtown 1","Vice-Dale"],["Podium Sports","Downtown","Vice-Dale"],["WHS","Downtown 2","Vice-Dale"],["Callus","Decor District","Vice-Dale"],["Callus","Ocean Beach 1","Vice-Dale"],["Podium Sports","Ocean Beach 1","Vice-Dale"],["WHS","Ocean Beach","Vice-Dale"],["Callus","Ocean Beach 2","Vice-Dale"],["Podium Sports","Ocean Beach 2","Vice-Dale"],["Podium Sports","Waning Sands","Leonard"],["Callus","Waning Sands","Leonard"],["WHS","Port Gellhorn","Kelly"]];
+const SHOTYPE={"Callus":"Chic : chaussures habillées, bottes, sandales","Flip Flop House":"Petits prix : tongs, baskets","Podium Sports":"Baskets et accessoires","WHS":"Baskets, bottes et sandales à prix réduits"};
+const GUN=[["Barrage Gun Supply","Standard","Mariana","Southwind"],["Chuck's Tackle & Shot","Limited","Mariana","Key Lento · la 1re du jeu"],["Guns Aplenty!","Hunting","Mariana",""],["Richardson Hunting Supplies","Standard","Mariana",""],["Woodhatch","Expanded","Mariana",""],["Big Shots","Expanded","Vice-Dale","Hamlet"],["Hamlet Traders","Standard","Vice-Dale","Hamlet"],["Phil's Ammu-Nation","Expanded","Vice-Dale",""],["Tequesta Guns & Ammo","Standard","Vice-Dale","Tequesta"],["Vice City Firearms","Standard","Vice-Dale",""],["Martez Empenos","Standard","Vice-Dale",""],["Jackson Firearms","Standard","Vice-Dale",""],["Vice City Gun & Pawn","Standard","Vice-Dale","Rockridge"],["Pawn & Gun","Standard","Vice-Dale","Crosstown"],["Quickscope","Standard","Vice-Dale",""],["Black Eagle","Expanded","Vice-Dale",""],["Zenon's Pawn Shop","Standard","Vice-Dale",""],["Iron & Oak","Expanded","Vice-Dale",""],["Prestige Firearms","Expanded","Vice-Dale",""],["Tactical Outlet Guns","Standard","Leonard",""],["Pawn & Gun","Standard","Kelly","Port Gellhorn"],["Gellhorn Outfitters","Standard","Kelly","Port Gellhorn"],["Biff's Gun Supply","Standard","Kelly",""],["Rusty Willis Jr. Hunting Supplies","Hunting","Lummox",""]];
+const TIERFR={Limited:"Limitée",Standard:"Standard",Expanded:"Étendue",Hunting:"Chasse"};
+const MOD=[["Coastal Auto Care","Voitures rétro","Key Lento · la 1re du jeu",""],["Capri Classic","Muscle cars","Capri",""],["Euroform Automotive","Voitures de luxe","Little Cuba",""],["Vice Auto Customs","Tuning (courses de rue)","Balsero / Salton",""],["Lowballers Customs","Lowriders et berlines classiques","Balsero / Salton",""],["Rideout Customs","Donks","Crosstown","Ultimate"],["Vice Vinyl","Covering et livrées","Stockyard",""],["Stockyard Speedshop","Hot rods","Stockyard",""],["Whisler Motorsport","Voitures de course","Port Gellhorn",""],["Two Wheel Fury Motorsport","Motos sportives","Ouest de Southside",""],["Dirt Merchants","Motos tout-terrain","Sud de Port Gellhorn",""],["Ledford Motorcycle Workshop","Motos américaines classiques","Grayson",""],["Wasteland Off-Road","Tout-terrain","Port Gellhorn",""],["One-Eyed Willie's Auto Shop","Off-road et livrées peintes à la main","Lake Leonida","Ultimate"]];
+const GAR=[["mitch","Mitchell Auto Center","Kelly County",4000],["pers","Persistence Road Garage","Bellville, Leonard County",7600],["7th","7th Avenue Garage","Près de l'aéroport VCI",12000],["store","Store n' Bolt","Ambrosia",16800],["wyatt","Wyatt Motors","Ambrosia",21600],["vela","Vela Rota Drive Garage","Capri",24000],["bonita","Bonita Court Garage","Washington Island",34000],["atl","Atlantic Court Garage","Ocean Beach",40000]];
+const GARFREE=[["Port Gellhorn Station Garage","Daily Driver (chap. 2) · 1 place"],["Thompson Court Garage","Company Cars (chap. 4) · 2 places"],["NE 15th Street Garage","Operation Savage Glory (chap. 5) · 2 places"],["Pegassi Residences Garage","Operation Savage Glory (chap. 5) · 3 places"],["Shore Court Garage","Pack Vintage Vice City"],["Paradise Garage","Édition Ultimate"],["GTA+ Crosstown Garage","Abonnement GTA+, dès le chap. 3"]];
+const SAFE=[["Maison de Jason","Key Lento","Chap. 1"],["Starlet Motel","Port Gellhorn","Chap. 2"],["Bayside, appartement 201","Vice City","Chap. 3"],["Suite 701, The Y Hotel","Ocean Beach","Chap. 4"]];
+
+// Compteurs 100 %
+const CNT=[["cards","Sets de cartes à collectionner",15,18],["waink","Lieux scannés avec WAiNK",100,112],["flam","Flamants roses à cocaïne",100,125],["styles","Styles découverts",70,79],["under","Découvertes sous-marines",33,33],["mags","Magazines, livres et BD",30,34],["medit","Méditations",15,18],["kenton","Sets de trésors de Kenton",5,7],["play","Playlists uniques",2,2],["stunts","Cascades",300,397],["veh","Modèles de véhicules scannés",200,277],["weap","Armes standard découvertes",50,50],["anim","Animaux étudiés",100,255]];
+const CNTNOTE={flam:"50 détruits : code du flamant gonflable.",stunts:"50 cascades : code de la nitro illimitée.",medit:"La première, chez Jason, n'existe qu'au chapitre 1.",play:"The Sniper of La Perle et The Vault Radio.",cards:"480 cartes en 18 sets ; 3 sets donnent un trophée."};
+
+// Tenues
+// pièces : [nom, budget 0-2, boutique]
+const STY=[
+ {id:"heist",t:"Braquage discret",pal:[["Nuit","#1e2627"],["Anthracite","#3b4045"],["Kaki","#56694f"]],
+  L:{top:[["Sweat à capuche uni",1,"Mid"],["Coupe-vent zippé",1,"This / That"],["Tee-shirt délavé",0,"Hamlet Thrift"]],bot:[["Cargo ajusté",1,"Mid"],["Jean brut",0,"Aline's Thrift Store"],["Legging technique",1,"Alpha Sports"]],sho:[["Baskets basses",1,"WHS"],["Bottines à lacets",2,"Callus"],["Baskets en toile",0,"Flip Flop House"]],acc:[["Cagoule et gants",0,"une friperie"],["Bandana noué",0,"Bargain World"]]},
+  J:{top:[["Sweat à capuche épais",1,"Mid"],["Chemise de travail",0,"Hamlet Thrift"],["Blouson bomber",1,"This / That"]],bot:[["Pantalon cargo",1,"Mid"],["Jean droit",0,"Aline's Thrift Store"],["Pantalon de survêt",1,"Alpha Sports"]],sho:[["Boots de chantier",0,"WHS"],["Baskets montantes",1,"Podium Sports"]],acc:[["Cagoule et gants",0,"une friperie"],["Casquette sans logo",0,"Bargain World"]]}},
+ {id:"night",t:"Nuit en club",pal:[["Rose flamant","#ff5470"],["Noir","#141414"],["Or","#d8a93b"]],
+  L:{top:[["Top bandeau à strass",2,"Nola"],["Bustier satiné",2,"Nola"],["Crop top à paillettes",1,"Drip Drops"]],bot:[["Jupe longue fendue",2,"Nola"],["Mini-jupe en cuir",1,"Slinger"],["Pantalon large fluide",2,"Ferruccio Tucci"]],sho:[["Escarpins à bride",2,"Callus"],["Sandales à talons",1,"WHS"]],acc:[["Joncs dorés",2,"Ferruccio Tucci"],["Créoles XXL",1,"Drip Drops"]]},
+  J:{top:[["Chemise en soie ouverte",2,"Ferruccio Tucci"],["Polo en maille",1,"Suburban"],["Chemise imprimée",1,"Slinger"]],bot:[["Pantalon à pince",2,"Nola"],["Jean noir slim",1,"Slinger"]],sho:[["Mocassins",2,"Callus"],["Baskets blanches",1,"Podium Sports"]],acc:[["Chaîne dorée",1,"Drip Drops"],["Montre de luxe",2,"Ferruccio Tucci"]]}},
+ {id:"beach",t:"Plage & Keys",pal:[["Lagon","#13b3a8"],["Sable","#f2d7a7"],["Corail","#ff7a59"]],
+  L:{top:[["Haut de maillot",2,"De'luge Swimwear"],["Débardeur côtelé",0,"Leroy's"],["Chemise en lin nouée",1,"Waves"]],bot:[["Bas de maillot",2,"De'luge Swimwear"],["Short en jean",0,"Nifty Threads Island Wear"],["Paréo",0,"Billie's Key Lento Gift Shop"]],sho:[["Tongs",0,"Flip Flop House"],["Sandales tressées",2,"Callus"]],acc:[["Lunettes de soleil",0,"Sunshine Sally's"],["Chapeau de paille",0,"Key Lento Kahuna"]]},
+  J:{top:[["Chemise hawaïenne",0,"Key Lento Kahuna"],["Débardeur blanc",0,"Leroy's"],["Chemise en lin brodée",2,"De'luge Swimwear"]],bot:[["Short de bain",1,"Larry's Lagoon"],["Bermuda cargo",0,"Nifty Threads Island Wear"]],sho:[["Tongs",0,"Flip Flop House"],["Espadrilles",1,"WHS"]],acc:[["Casquette délavée",0,"Washed Ashore Souvenirs"],["Lunettes miroir",0,"Gifts A GoGo"]]}},
+ {id:"street",t:"Streetwear",pal:[["Indigo","#2b3f8f"],["Blanc","#f4f1ea"],["Orange vif","#ff8a1f"]],
+  L:{top:[["Crop top graphique",1,"Slinger"],["Veste en jean oversize",1,"Urban Legendz"],["Corset en denim",1,"Slinger"]],bot:[["Jean baggy",1,"Drip Drops"],["Cargo parachute",1,"Urban Legendz"],["Short cycliste",1,"Suburban"]],sho:[["Baskets épaisses",1,"Podium Sports"],["Baskets montantes",0,"WHS"]],acc:[["Bandana",0,"Bargain World"],["Casquette brodée",1,"Drip Drops"]]},
+  J:{top:[["Tee-shirt oversize",1,"Slinger"],["Veste varsity",0,"Aline's Thrift Store"],["Sweat graphique",1,"Urban Legendz"]],bot:[["Jean large",1,"Drip Drops"],["Short de basket",1,"Endzone"]],sho:[["Baskets rétro",1,"Podium Sports"],["Baskets montantes",0,"WHS"]],acc:[["Bob",1,"Drip Drops"],["Chaîne fine",1,"Drip Drops"]]}},
+ {id:"boss",t:"Chic & business",pal:[["Crème","#efe5d2"],["Vert sauge","#7b8f6a"],["Bordeaux","#7a1f2b"]],
+  L:{top:[["Blazer structuré",2,"Ferruccio Tucci"],["Chemisier en soie",2,"Nola"]],bot:[["Pantalon tailleur",2,"Ferruccio Tucci"],["Jupe crayon",2,"Nola"]],sho:[["Escarpins pointus",2,"Callus"],["Mules à talon",2,"Callus"]],acc:[["Sac structuré",2,"Ferruccio Tucci"],["Montre fine",2,"Ferruccio Tucci"]]},
+  J:{top:[["Costume deux pièces",2,"Ferruccio Tucci"],["Blazer droit",2,"Nola"],["Chemise blanche",1,"Suburban"]],bot:[["Pantalon à pli",2,"Nola"],["Chino ajusté",1,"Suburban"]],sho:[["Richelieus en cuir",2,"Callus"],["Mocassins",2,"Callus"]],acc:[["Montre de luxe",2,"Ferruccio Tucci"],["Pochette de costume",2,"Ferruccio Tucci"]]}},
+ {id:"sport",t:"Sport",pal:[["Rose vif","#ff3d7f"],["Noir","#151515"],["Turquoise","#21c7bd"]],
+  L:{top:[["Maillot de foot",1,"Eris"],["Brassière de sport",1,"Alpha Sports"],["Veste de survêt",1,"Endzone"]],bot:[["Legging",1,"Alpha Sports"],["Jogging",1,"Endzone"]],sho:[["Running",1,"Podium Sports"],["Baskets de training",0,"WHS"]],acc:[["Casquette de sport",1,"Endzone"],["Sac banane",1,"Alpha Sports"]]},
+  J:{top:[["Maillot de football américain",2,"Endzone"],["Tee-shirt technique",1,"Alpha Sports"]],bot:[["Short de sport",1,"Alpha Sports"],["Jogging",1,"Endzone"]],sho:[["Running",1,"Podium Sports"]],acc:[["Bandeau",0,"Alpha Sports"],["Casquette",1,"Endzone"]]}},
+ {id:"retro",t:"Rétro années 80",pal:[["Pêche","#ffb08a"],["Menthe","#9fe3cf"],["Blanc cassé","#f6efe3"]],
+  L:{top:[["Blouse à épaulettes",0,"Aline's Thrift Store"],["Body échancré",1,"Vice Style"]],bot:[["Jean taille haute",0,"Dr Froogal"],["Short en éponge",0,"Vice Style"]],sho:[["Sandales compensées",1,"WHS"],["Baskets en toile",0,"Flip Flop House"]],acc:[["Lunettes aviateur",0,"Coastal Souvenirs"],["Créoles",0,"Dr Froogal"]]},
+  J:{top:[["Chemise à fleurs",0,"Aline's Thrift Store"],["Veste de costume pastel",1,"Vice Style"],["Débardeur blanc",0,"Hamlet Thrift"]],bot:[["Pantalon en lin",1,"Vice Style"],["Jean délavé",0,"Dr Froogal"]],sho:[["Mocassins sans chaussettes",2,"Callus"],["Espadrilles",0,"Flip Flop House"]],acc:[["Lunettes aviateur",0,"Coastal Souvenirs"],["Montre dorée",1,"Dr Froogal"]]}},
+ {id:"swamp",t:"Campagne & marais",pal:[["Olive","#5f6b3c"],["Brun","#6b4b2e"],["Orange chasse","#ff7a1a"]],
+  L:{top:[["Chemise à carreaux nouée",0,"Bargain World"],["Débardeur",0,"Hamlet Thrift"]],bot:[["Jean usé",0,"Bargain World"],["Short en jean",0,"Hamlet Thrift"]],sho:[["Bottes de cow-boy",1,"WHS"],["Bottes en caoutchouc",0,"Bargain World"]],acc:[["Casquette de pêcheur",0,"Bargain World"],["Bandana",0,"Bargain World"]]},
+  J:{top:[["Tenue de travail",0,"Big Shots (armurerie de Hamlet)"],["Chemise de chasse",1,"une armurerie de chasse"]],bot:[["Pantalon de travail",0,"Bargain World"],["Jean usé",0,"Hamlet Thrift"]],sho:[["Bottes de chasse",1,"WHS"]],acc:[["Casquette de pêche",0,"Bargain World"],["Gilet orange",1,"une armurerie de chasse"]]}}];
+const SLOTS=[["top","Haut"],["bot","Bas"],["sho","Chaussures"],["acc","Accessoire"]];
+const LOOKS=[
+ ["Tenue Ferruccio Tucci Finery","Tenue complète de luxe pour Jason, chez Ferruccio Tucci.","2 899 $"],
+ ["Tenue Stock 305","Chez Stock 305, à Stockyard (Édition Ultimate).","1 400 $"],
+ ["Merch de football Wrath","Chez Endzone (Downtown, Ocean Beach, Washington Beach).","415 $"],
+ ["Tenue Slinger Apparel","Dans plusieurs boutiques Slinger, dont Downtown et Ocean Beach.","320 $"],
+ ["Tenue Suburban","Une tenue complète chez Suburban.","289 $"],
+ ["Veste varsity Void","Chez Aline's Thrift Store.","93 $"],
+ ["Tee-shirt graphique et short","Chez Nifty Threads Island Wear, à Key Lento.","55 $"],
+ ["Tenue de travail Big Shots","Vendue dans l'armurerie Big Shots, à Hamlet.","53 $"],
+ ["Maillot Vice City Flamingos","Noir et rose vif, chez Eris.",""],
+ ["Haut de bikini Stacha","Chez Suburban.",""],
+ ["Corset en denim indigo","Chez Slinger.",""],
+ ["Maillots de bain à composer","Hauts et bas vendus séparément chez De'luge Swimwear, à l'étage.",""]];
+
+/* ---------------- ÉTAT & SAUVEGARDE ---------------- */
+const KEY="carnet-cavale-v1",OLDKEY="codex-leonida-v1",PFX="CAVALE1:";
+const blank=()=>({done:{},side:{},sec:{},end:{},gar:{},cnt:{},favs:[],reveal:false,hide:false,sim:{rel:4,broke:0,pj:0,pl:0,sav:2,mendez:"shoot",br:"swim",exit:1,tw:"defend"},t:0});
+const isObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
+// Remet toute sauvegarde (locale, native, compte ou code collé) dans un format sûr.
+function clean(d){
+  if(!isObj(d))return null;
+  const o=blank();
+  for(const k of ["done","side","sec","end","gar"])if(isObj(d[k]))for(const [i,v] of Object.entries(d[k]))if(v===true&&i.length<40)o[k][i]=true;
+  if(isObj(d.cnt))for(const [i,v] of Object.entries(d.cnt))if(Number.isFinite(v)&&v>=0&&v<100000)o.cnt[i]=Math.floor(v);
+  if(Array.isArray(d.favs))o.favs=d.favs.filter(f=>isObj(f)&&typeof f.sty==="string"&&Array.isArray(f.parts)).slice(0,40).map(f=>({
+    sty:f.sty.slice(0,60),
+    pal:(Array.isArray(f.pal)?f.pal:[]).filter(h=>typeof h==="string"&&/^#[0-9a-f]{3,8}$/i.test(h)).slice(0,4),
+    parts:f.parts.filter(isObj).slice(0,2).map(q=>({w:q.w==="J"?"J":"L",items:(Array.isArray(q.items)?q.items:[]).filter(isObj).slice(0,6).map(x=>({lab:String(x.lab||"").slice(0,30),n:String(x.n||"").slice(0,90),shop:String(x.shop||"").slice(0,60)}))}))}));
+  o.reveal=d.reveal===true;o.hide=d.hide===true;
+  if(isObj(d.sim))for(const k of Object.keys(o.sim))if(typeof d.sim[k]===typeof o.sim[k])o.sim[k]=d.sim[k];
+  o.t=Number.isFinite(d.t)?d.t:0;
+  return o;
+}
+let S=blank();
+try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLDKEY);if(raw)S=clean(JSON.parse(raw))||blank();}catch(e){}
+// Stockage natif iOS (UserDefaults) quand l'appli tourne dans Capacitor.
+const PREF=(()=>{try{const C=window.Capacitor,P=window.capacitorPreferences;if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Preferences)return P.Preferences}catch(e){}return null})();
+let dbRef=null,dbBusy=false,dbAgain=false,saveT=null;
+const syncLine=document.getElementById("syncLine");
+const mode=()=>dbRef?"Synchronisée avec ton compte Claude.":PREF?"Enregistrée dans l'appli, sur cet appareil.":"Enregistrée dans ce navigateur, sur cet appareil.";
+function save(){
+  S.t=Date.now();
+  const json=JSON.stringify(S);
+  try{localStorage.setItem(KEY,json);}catch(e){}
+  if(PREF)PREF.set({key:KEY,value:json}).catch(()=>{});
+  clearTimeout(saveT);saveT=setTimeout(pushDb,900);
+}
+function adopt(d,raw){S=d;try{localStorage.setItem(KEY,raw||JSON.stringify(S));}catch(e){}renderAll();}
+async function pushDb(){
+  if(!dbRef)return;
+  if(dbBusy){dbAgain=true;return}
+  dbBusy=true;
+  try{await dbRef.set({state:JSON.stringify(S),t:S.t});syncLine.textContent=mode();}
+  catch(e){syncLine.textContent="Enregistrée sur cet appareil (synchro indisponible).";}
+  dbBusy=false;if(dbAgain){dbAgain=false;pushDb();}
+}
+if(PREF)(async()=>{
+  try{
+    const r=await PREF.get({key:KEY});
+    const d=r&&r.value?clean(JSON.parse(r.value)):null;
+    if(d&&d.t>(S.t||0))adopt(d,r.value);
+    else if(S.t)await PREF.set({key:KEY,value:JSON.stringify(S)});
+  }catch(e){}
+})();
+(async()=>{
+  try{
+    if(!window.claude||!window.claude.use)return;
+    const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    dbRef=db.doc("data/users/"+id+"/progress");
+    const snap=await dbRef.get();
+    const d=snap&&snap.exists?snap.data():null;
+    const dd=d&&typeof d.state==="string"?clean(JSON.parse(d.state)):null;
+    if(dd&&dd.t>(S.t||0))adopt(dd);
+    else if(S.t)pushDb();
+    syncLine.textContent=mode();
+  }catch(e){dbRef=null;}
+})();
+// Code de sauvegarde à copier/coller (changement d'appareil, réinstallation).
+const toB64=str=>{const u=new TextEncoder().encode(str);let r="";for(let i=0;i<u.length;i+=8192)r+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(r)};
+const fromB64=str=>new TextDecoder().decode(Uint8Array.from(atob(str),c=>c.charCodeAt(0)));
+const backupCode=()=>PFX+toB64(JSON.stringify(S));
+function readCode(txt){const t=String(txt||"").replace(/\s+/g,"");const i=t.indexOf(PFX);if(i<0)return null;try{return clean(JSON.parse(fromB64(t.slice(i+PFX.length))))}catch(e){return null}}
+
+/* ---------------- OUTILS ---------------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sp=(t,cls="")=>`<span class="sp ${cls}" role="button" tabindex="0" aria-label="Spoiler, touche pour révéler">${t}</span>`;
+const CHECK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const ck=(k,id,label)=>`<button class="ck" data-k="${k}" data-id="${esc(id)}" aria-pressed="${!!S[k][id]}" aria-label="${esc(label)}">${CHECK}</button>`;
+const money=n=>n.toLocaleString("fr-FR").replace(/ /g," ")+" $";
+const WHO={J:"Jason",L:"Lucia",JL:"Jason + Lucia"};
+const whoTag=w=>w?`<span class="who ${w==="JL"?"":w}">${WHO[w]}</span>`:"";
+
+/* ---------------- MISSIONS ---------------- */
+function renderStory(){
+  const cur=chOf((MIS.find(m=>!S.done[m[0]])||MIS[90])[0]);
+  $("#storyPane").innerHTML=CHAP.map(c=>{
+    const list=MIS.filter(m=>m[0]>=c.a&&m[0]<=c.b);
+    const rows=list.map(m=>{
+      const late=c.n>=4,name=c.n===5?sp(esc(m[1])):esc(m[1]);
+      const desc=late?sp(esc(m[3])):esc(m[3]);
+      const chips=(m[4]||[]).map(([k,t])=>`<span class="tag ${k}">${esc(t)}</span>`).join("");
+      return `<li id="m${m[0]}" class="${S.done[m[0]]?"done":""}">${ck("done",m[0],"Mission "+m[0]+" terminée")}<div><div class="mt"><span class="n">${m[0]}</span>${name}${whoTag(m[2])}</div><p>${desc}</p>${chips?`<div class="chips">${chips}</div>`:""}</div></li>`;
+    }).join("");
+    return `<details class="chap" data-ch="${c.n}" ${c.n===cur?"open":""}><summary><span><span class="k">Chapitre ${c.n} · ${list.length} missions</span><br><span class="nm">${c.n===5?sp(esc(c.t)):esc(c.t)}</span></span><span class="pc" data-pc="${c.n}"></span><span class="bar"><i data-bar="${c.n}"></i></span></summary><ul class="ml">${rows}</ul></details>`;
+  }).join("")+`<p class="note">Selon les guides, l'ordre de certaines missions peut varier d'une partie à l'autre.</p>`;
+}
+function renderSide(){
+  const grp=SIDE.map((g,gi)=>`<details class="chap" open><summary><span><span class="k">Chapitre ${g.c}</span><br><span class="nm">${esc(g.w)}</span></span><span class="pc" data-side="${gi}"></span></summary>${g.note?`<p class="note" style="margin:0 16px 6px">${esc(g.note)}</p>`:""}<ul class="ml">${g.i.map((t,i)=>{const id="s"+gi+"-"+i;return `<li id="${id}" class="${S.side[id]?"done":""}">${ck("side",id,t)}<div><div class="mt">${esc(t)}</div></div></li>`}).join("")}</ul></details>`).join("");
+  const opt=OPT.map((g,gi)=>`<details class="chap"><summary><span><span class="k">Missions optionnelles</span><br><span class="nm">${g.c?"Chapitre "+g.c:esc(g.t)}</span></span></summary><ul class="ml">${g.i.map((t,i)=>{const id="o"+gi+"-"+i;return `<li id="${id}" class="${S.side[id]?"done":""}">${ck("side",id,t)}<div><div class="mt">${esc(t)}</div>${t==="Missing Person"?'<p>Les touristes disparus de Port Gellhorn : deux dénouements.</p>':""}${t.startsWith("This is a Free")?'<div class="chips"><span class="tag m">Manquable</span></div>':""}</div></li>`}).join("")}</ul></details>`).join("");
+  $("#sidePane").innerHTML=`<h3 style="margin:10px 4px 0">Étrangers &amp; excentriques</h3>${grp}<h3 style="margin:18px 4px 0">Missions optionnelles</h3>${opt}<div class="card"><h3>Les 30 activités</h3><div class="acts">${ACTS.map(a=>`<span class="tag">${esc(a)}</span>`).join("")}</div><p class="small mute" style="margin:10px 0 0">Pas de casino, de golf complet, de bourse ni de commerces à acheter dans cette version.</p></div>`;
+}
+function renderHidden(){
+  const sec=SEC.map(s=>`<li id="x-${s.id}" class="${S.sec[s.id]?"done":""}">${ck("sec",s.id,s.t)}<div><div class="mt">${esc(s.t)}${s.c?` <span class="who">${esc(s.c)}</span>`:""}</div><p><span class="where">Où :</span> ${esc(s.w)}</p><p>${sp(esc(s.h))}</p><div class="chips"><span class="tag u">${sp(esc(s.r))}</span>${s.code?`<span class="codes">${sp(esc(s.code))}</span>`:""}</div></div></li>`).join("");
+  $("#hiddenPane").innerHTML=`<p class="note">Missions secrètes et cachettes repérées par les joueurs (Rockstar n'en confirme aucune). Les solutions, codes et récompenses sont floutés.</p><details class="chap" open><summary><span><span class="k">${SEC.length} secrets à récompense</span><br><span class="nm">Missions cachées</span></span><span class="pc" id="secPc"></span><span class="bar"><i id="secBar"></i></span></summary><ul class="ml">${sec}</ul></details><details class="chap"><summary><span><span class="k">Pour le plaisir</span><br><span class="nm">Easter eggs</span></span></summary><ul class="ml">${EGGS.map((e,i)=>`<li id="e${i}" style="grid-template-columns:1fr"><div><div class="mt">${esc(e[0])}</div><p><span class="where">Où :</span> ${esc(e[1])}</p></div></li>`).join("")}</ul></details>`;
+}
+
+/* ---------------- FINS ---------------- */
+const REL=["1/4","2/4","3/4","4/4"];
+function opts(f,list){return list.map(([v,l])=>`<button data-o="${f}" data-v="${v}" aria-pressed="${String(S.sim[f])===String(v)}">${l}</button>`).join("")}
+function renderSim(){
+  const s=S.sim;
+  $('[data-f="rel"]').innerHTML=opts("rel",REL.map((l,i)=>[i+1,l+" "+["Running on Empty","Partners in Crime","Crazy in Love","Hot Together"][i]]));
+  $('[data-f="broke"]').innerHTML=opts("broke",[[0,"Non"],[1,"Oui, séparés"]]);
+  $('[data-f="sav"]').innerHTML=opts("sav",[[0,"Moins de 500 k$"],[1,"500 k$ – 2 M$"],[2,"2 M$ ou plus"]]);
+  $('[data-f="mendez"]').innerHTML=opts("mendez",[["shoot","Tirer sur Mendez"],["deal","Accepter le deal"]]);
+  for(const k of ["pj","pl"]){const el=$("#"+k);el.innerHTML=PROF.map((p,i)=>`<option value="${i}" ${+s[k]===i?"selected":""}>${p}</option>`).join("");}
+  const bridge=+s.rel>=3&&!+s.broke;
+  let fq="";
+  if(s.mendez==="shoot"){
+    fq=bridge?`<div class="q">Sur le pont</div><div class="opts">${opts("br",[["swim","« Nage qui peut »"],["nosurr","« Pas de reddition »"]])}</div>${s.br==="swim"?`<div class="q">Le bouton Sortir</div><div class="opts">${opts("exit",[[1,"J'appuie à temps"],[0,"Je le laisse passer"]])}</div>`:""}`
+    :`<div class="q">Dans la tour, quand Jason est touché</div><div class="opts">${opts("tw",[["defend","« Défendre Jason »"],["down","« Rester à terre »"]])}</div>`;
+  }
+  $("#finalQ").innerHTML=fq;
+  const id=simulate(s),e=ENDS.find(x=>x.id===id);
+  const tips=bestGap(s);
+  $("#simRes").innerHTML=`<span class="g ${e.ok?"":"bad"}">${esc(e.g)}</span><h3>${sp(esc(e.t))}</h3><p>${sp(esc(e.o))}</p>${tips.length?`<p class="tip"><b>Pour viser la meilleure fin :</b> ${tips.map(esc).join(" · ")}</p>`:`<p class="tip">Tu coches tout : c'est la meilleure fin possible.</p>`}`;
+}
+function simulate(s){
+  const rough=p=>+p>=2;
+  if(s.mendez==="deal")return +s.broke&&+s.sav>=1?"adieux":"marais";
+  if(!(+s.rel>=3&&!+s.broke))return s.tw==="down"?"down":"defend";
+  if(s.br==="nosurr")return "bonnie";
+  if(rough(s.pj)||rough(s.pl)||!+s.exit)return "plongeon";
+  return +s.rel===4&&+s.sav>=2?"reunis":"nage";
+}
+function bestGap(s){
+  const g=[];
+  if(+s.rel<4)g.push("monte la relation à 4/4");
+  if(+s.broke)g.push("ne te sépare pas");
+  if(+s.pj>=2||+s.pl>=2)g.push("redescends les profils à Pro ou Endurci");
+  if(+s.sav<2)g.push("épargne 2 M$");
+  if(s.mendez!=="shoot")g.push("tire sur Mendez");
+  else if(+s.rel>=3&&!+s.broke){if(s.br!=="swim")g.push("choisis « Nage qui peut »");else if(!+s.exit)g.push("appuie sur Sortir");}
+  return g;
+}
+function renderEnds(){
+  $("#endList").innerHTML=ENDS.map(e=>`<li id="f-${e.id}">${ck("end",e.id,"Fin vue")}<div><span class="tag ${e.ok?"u":"n"}">${esc(e.g)}</span><h4 style="margin-top:6px">${sp(esc(e.t))}</h4><p style="margin:4px 0 0">${sp(esc(e.o))}</p><ul>${e.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></li>`).join("");
+}
+
+/* ---------------- TENUES ---------------- */
+let G={who:"L",sty:"night",bud:3,cur:null};
+const BUD=[[0,"Petit budget"],[1,"Moyen"],[2,"Luxe"],[3,"Peu importe"]];
+function renderGenOpts(){
+  $("#gWho").innerHTML=[["L","Lucia"],["J","Jason"],["D","Duo assorti"]].map(([v,l])=>`<button data-g="who" data-v="${v}" aria-pressed="${G.who===v}">${l}</button>`).join("");
+  $("#gSty").innerHTML=STY.map(s=>`<button data-g="sty" data-v="${s.id}" aria-pressed="${G.sty===s.id}">${esc(s.t)}</button>`).join("")+`<button data-g="sty" data-v="any" aria-pressed="${G.sty==="any"}">Surprise</button>`;
+  $("#gBud").innerHTML=BUD.map(([v,l])=>`<button data-g="bud" data-v="${v}" aria-pressed="${G.bud===v}">${l}</button>`).join("");
+}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function pickPiece(pool,bud){const f=bud===3?pool:pool.filter(p=>p[1]===bud);return pick(f.length?f:pool)}
+function genFor(st,who,pal){
+  return SLOTS.map(([k,lab],i)=>{const p=pickPiece(st[who][k],G.bud);const col=k==="top"?pal[0][0].toLowerCase():k==="bot"?pal[1][0].toLowerCase():"";return {lab,n:p[0]+(col?" · "+col:""),shop:p[2]}});
+}
+function generate(){
+  const st=G.sty==="any"?pick(STY):STY.find(s=>s.id===G.sty);
+  const pal=[...st.pal].sort(()=>Math.random()-.5);
+  const who=G.who==="D"?["L","J"]:[G.who];
+  G.cur={sty:st.t,pal:pal.map(p=>p[1]),parts:who.map(w=>({w,items:genFor(st,w,pal)}))};
+  showLook();$("#gSave").disabled=false;
+}
+function showLook(){
+  const c=G.cur;if(!c){$("#gOut").innerHTML="";return}
+  $("#gOut").innerHTML=`<div class="look"><header><b>${esc(c.sty)}</b><span class="pal">${c.pal.map(h=>`<i style="background:${esc(h)}"></i>`).join("")}</span></header>${c.parts.map(p=>`${c.parts.length>1?`<div class="who2">${p.w==="L"?"Lucia":"Jason"}</div>`:""}<div class="pcs">${p.items.map(it=>`<div><small>${esc(it.lab)}</small>${esc(it.n)}<em>${esc(it.shop)}</em></div>`).join("")}</div>`).join("")}</div>`;
+}
+function renderFavs(){
+  $("#favList").innerHTML=S.favs.length?S.favs.map((f,i)=>`<li><div><b>${esc(f.sty)}</b> <span class="small mute">· ${f.parts.map(p=>p.w==="L"?"Lucia":"Jason").join(" + ")}</span><div class="small mute">${esc(f.parts.map(p=>p.items.map(x=>x.n+" ("+x.shop+")").join(", ")).join(" | "))}</div></div><button data-del="${i}" aria-label="Supprimer ce look"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/></svg></button></li>`).join(""):`<li class="mute" style="grid-template-columns:1fr">Aucun look gardé pour l'instant. Génère-en un et touche « Garder ce look ».</li>`;
+}
+function renderLooks(){
+  $("#lookList").innerHTML=LOOKS.map((l,i)=>`<li id="k${i}"><b>${esc(l[0])}</b>${l[2]?` <span class="price">${esc(l[2])}</span>`:""}<div class="small mute">${esc(l[1])}</div></li>`).join("");
+}
+
+/* ---------------- BOUTIQUES ---------------- */
+const byCounty=(rows,fn)=>{const o={};rows.forEach(r=>{(o[r.cty]=o[r.cty]||[]).push(r)});return Object.keys(o).map(k=>`<div class="grp"><h4>Comté de ${esc(k)}</h4><ul class="sl">${o[k].map(fn).join("")}</ul></div>`).join("")};
+function renderShops(){
+  $("#cloPane").innerHTML=CLO.map((g,gi)=>`<section class="grp" data-grp><h4 style="font-size:15px;color:var(--ink)">${esc(g.g)} · ${g.l.length}</h4><ul class="sl">${g.l.map((s,i)=>`<li id="c${gi}-${i}" data-s="${esc((s.join(" ")+" "+g.g).toLowerCase())}"><b>${esc(s[0])}</b><span class="a">${esc(s[1]||"Emplacement à préciser")} · ${esc(s[2])}</span><span class="r">${PRICE[s[0]]?esc(PRICE[s[0]]):""}</span></li>`).join("")}</ul></section>`).join("")+`<p class="note">67 boutiques de vêtements au total. Certaines Ammu-Nation et garages de mods vendent aussi des vêtements.</p>`;
+  $("#shoPane").innerHTML=`<ul class="sl" style="margin-top:12px">${SHO.map((s,i)=>`<li id="h${i}" data-s="${esc(s.join(" ").toLowerCase())}"><b>${esc(s[0])}</b><span class="a">${esc(s[1])} · ${esc(s[2])}</span><span class="r mute">${esc((SHOTYPE[s[0]]||"").split(":")[0])}</span></li>`).join("")}</ul><div class="card"><h3>Quelle enseigne ?</h3><ul class="facts">${Object.entries(SHOTYPE).map(([k,v])=>`<li><b>${esc(k)}</b> — ${esc(v.split(": ")[1]||v)}</li>`).join("")}</ul></div>`;
+  $("#gunPane").innerHTML=byCounty(GUN.map(g=>({n:g[0],t:g[1],cty:g[2],a:g[3]})),(g,i)=>`<li id="g-${esc(g.n.replace(/\W+/g,""))}-${esc(g.cty)}" data-s="${esc((g.n+" "+g.a+" "+g.cty+" "+TIERFR[g.t]).toLowerCase())}"><b>${esc(g.n)}</b><span class="a">${esc(g.a||"Comté de "+g.cty)}</span><span class="r"><span class="tier ${g.t}">${TIERFR[g.t]}</span></span></li>`)+`<div class="card"><h3>Les 4 types d'armurerie</h3><ul class="facts"><li><b>Limitée</b> : la toute première (chap. 1).</li><li><b>Standard</b> : armes, munitions et équipement courants ; tous les prêteurs sur gages.</li><li><b>Étendue</b> : les seules avec mitrailleuses, fusils de sniper, lance-grenades et lance-roquettes.</li><li><b>Chasse</b> : armes et équipement de chasse.</li></ul><p class="small mute" style="margin:6px 0 0">Chaque Ammu-Nation vend au moins une variante d'arme unique.</p></div>`;
+  const spent=GAR.reduce((a,g)=>a+(S.gar[g[0]]?g[3]:0),0);
+  $("#carPane").innerHTML=`<div class="card"><h3>Garages à acheter</h3><p class="small mute" style="margin:0 0 6px">Dans l'appli Vice City Real Estate, après Daily Driver (chap. 2). 1 place chacun. Les 8 donnent le trophée « Little Boxes ».</p><ul class="sl" style="box-shadow:none">${GAR.map(g=>`<li class="buy" id="r-${g[0]}" data-s="${esc((g[1]+" "+g[2]).toLowerCase())}">${ck("gar",g[0],"Acheté : "+g[1])}<b>${esc(g[1])}</b><span class="a">${esc(g[2])}</span><span class="r">${money(g[3])}</span></li>`).join("")}</ul><p style="margin:10px 0 0"><b id="garSum">${money(spent)}</b> <span class="mute">dépensés sur 160 000 $</span></p></div>
+  <div class="grp"><h4>Garages offerts (histoire et éditions)</h4><ul class="sl">${GARFREE.map(g=>`<li data-s="${esc(g.join(" ").toLowerCase())}"><b>${esc(g[0])}</b><span class="a">${esc(g[1])}</span></li>`).join("")}</ul></div>
+  <div class="grp"><h4>Planques (offertes par l'histoire)</h4><ul class="sl">${SAFE.map(g=>`<li data-s="${esc(g.join(" ").toLowerCase())}"><b>${esc(g[0])}</b><span class="a">${esc(g[1])}</span><span class="r">${esc(g[2])}</span></li>`).join("")}</ul></div>
+  <div class="grp"><h4>Garages de mods · 14</h4><ul class="sl">${MOD.map((m,i)=>`<li id="d${i}" data-s="${esc(m.join(" ").toLowerCase())}"><b>${esc(m[0])}</b><span class="a">${esc(m[1])} · ${esc(m[2])}</span><span class="r">${m[3]?'<span class="tier Limited">Ultimate</span>':""}</span></li>`).join("")}</ul></div>
+  <div class="card"><h3>À savoir</h3><ul class="facts"><li>On ne peut acheter ni maison, ni appartement, ni commerce : seulement des garages.</li><li>Pas de concession : les voitures des showrooms se volent, elles ne s'achètent pas.</li><li>19 Pay 'n' Spray pour réparer et repeindre (4 à Mariana, 10 à Vice-Dale, 1 à Leonard, 2 à Kelly, 2 à Lummox).</li><li>Une clé bleue sur l'icône d'un garage de mods veut dire qu'il est spécialisé dans ta voiture.</li><li>Abonnés GTA+ : −10 % dans les garages de mods.</li></ul></div>`;
+}
+function filterShops(){
+  const q=$("#shopFind").value.trim().toLowerCase();
+  $$("#v-boutiques li[data-s]").forEach(li=>{li.hidden=!!q&&!li.dataset.s.includes(q)});
+  $$("#v-boutiques .grp").forEach(g=>{const l=$$("li[data-s]",g);if(l.length)g.hidden=l.every(x=>x.hidden)});
+}
+
+/* ---------------- ACCUEIL ---------------- */
+function renderCounters(){
+  $("#counters").innerHTML=CNT.map(([k,n,need,tot])=>{const v=S.cnt[k]||0,p=Math.min(100,v/need*100);return `<div class="cnt" id="n-${k}"><div><b>${esc(n)}</b><div class="small mute">Objectif ${need}${tot!==need?" sur "+tot:""}${CNTNOTE[k]?" · "+esc(CNTNOTE[k]):""}</div></div><div class="stp"><button data-c="${k}" data-d="-1" aria-label="Retirer 1">−</button><output>${v} / ${need}</output><button data-c="${k}" data-d="1" aria-label="Ajouter 1">+</button>${need>=50?`<button data-c="${k}" data-d="10" aria-label="Ajouter 10">+10</button>`:""}</div><div class="bar"><i class="${v>=need?"full":""}" style="width:${p}%"></i></div></div>`}).join("");
+}
+function updateStats(){
+  const done=MIS.filter(m=>S.done[m[0]]).length,pct=Math.round(done/91*100);
+  $("#ringPct").textContent=pct+" %";
+  $("#ringArc").setAttribute("stroke-dasharray",(pct/100*314.16).toFixed(1)+" 400");$("#ringArc").setAttribute("stroke-opacity",done?1:0);
+  $("#ringBox").setAttribute("aria-label","Histoire terminée à "+pct+" %");
+  const secN=SEC.filter(s=>S.sec[s.id]).length,endN=ENDS.filter(e=>S.end[e.id]).length,garN=GAR.filter(g=>S.gar[g[0]]).length;
+  $("#stats").innerHTML=[[done+"/91","missions"],[secN+"/"+SEC.length,"secrets"],[endN+"/8","fins vues"],[garN+"/8","garages"]].map(([b,l])=>`<div class="stat"><b>${b}</b><span>${l}</span></div>`).join("");
+  const nx=MIS.find(m=>!S.done[m[0]]);
+  $("#heroLine").textContent=done===0?"Ta cavale, mission par mission.":done===91?"Histoire bouclée. Reste le 100 %.":"Chapitre "+chOf(nx[0])+" en cours.";
+  $("#nextBox").innerHTML=nx?`<span class="num">${nx[0]}</span><div style="flex:1"><b>${chOf(nx[0])===5?sp(esc(nx[1])):esc(nx[1])}</b>${whoTag(nx[2])}<div class="small mute">Chapitre ${chOf(nx[0])} · ${chOf(nx[0])>=4?sp(esc(nx[3])):esc(nx[3])}</div></div><button class="btn teal" data-k="done" data-id="${nx[0]}" aria-pressed="false">Fait</button>`:`<div><b>Toutes les missions sont cochées.</b><div class="small mute">Va voir les fins que tu n'as pas encore débloquées.</div></div>`;
+  for(const c of CHAP){const n=MIS.filter(m=>m[0]>=c.a&&m[0]<=c.b),d=n.filter(m=>S.done[m[0]]).length;const pc=$(`[data-pc="${c.n}"]`),br=$(`[data-bar="${c.n}"]`);if(pc)pc.textContent=d+"/"+n.length;if(br)br.style.width=(d/n.length*100)+"%";}
+  SIDE.forEach((g,gi)=>{const el=$(`[data-side="${gi}"]`);if(el)el.textContent=g.i.filter((_,i)=>S.side["s"+gi+"-"+i]).length+"/"+g.i.length});
+  const sp2=$("#secPc");if(sp2){sp2.textContent=secN+"/"+SEC.length;$("#secBar").style.width=(secN/SEC.length*100)+"%"}
+  const gs=$("#garSum");if(gs)gs.textContent=money(GAR.reduce((a,g)=>a+(S.gar[g[0]]?g[3]:0),0));
+}
+function applyPrefs(){
+  document.body.classList.toggle("reveal",!!S.reveal);document.body.classList.toggle("hidedone",!!S.hide);
+  $("#swReveal").setAttribute("aria-pressed",!!S.reveal);$("#swHide").setAttribute("aria-pressed",!!S.hide);
+}
+function renderAll(){renderStory();renderSide();renderHidden();renderSim();renderEnds();renderGenOpts();renderFavs();renderLooks();renderShops();renderCounters();updateStats();applyPrefs();filterShops();}
+
+/* ---------------- NAVIGATION ---------------- */
+const VIEWS=["accueil","missions","fins","tenues","boutiques"];
+function show(v){
+  if(!VIEWS.includes(v))v="accueil";
+  $$(".view").forEach(s=>s.hidden=s.dataset.v!==v);
+  $$(".tabs a").forEach(a=>{if(a.dataset.tab===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+}
+function setSeg(key){
+  const [v]=key.split(":");
+  $$(`[data-seg^="${v}:"]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.seg===key));
+  $$(`[data-pane^="${v}:"]`).forEach(p=>p.hidden=p.dataset.pane!==key);
+}
+function route(){show(location.hash.slice(1)||"accueil");window.scrollTo(0,0)}
+function go(v,seg,id){
+  if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);
+  show(v);if(seg)setSeg(v+":"+seg);
+  if(id){const el=document.getElementById(id);if(el){const d=el.closest("details");if(d)d.open=true;el.hidden=false;requestAnimationFrame(()=>{el.scrollIntoView({block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")})}}
+  else window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+
+/* ---------------- RECHERCHE ---------------- */
+let IDX=[];
+function buildIdx(){
+  const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  IDX=[];
+  MIS.forEach(m=>{const c=chOf(m[0]);IDX.push({k:"Mission "+m[0]+" · chap. "+c,t:c===5?"Mission de fin (spoiler)":m[1],d:c>=4?"":m[3],s:norm(m[1]+" "+m[3]),v:"missions",g:"story",id:"m"+m[0]})});
+  SIDE.forEach((g,gi)=>g.i.forEach((t,i)=>IDX.push({k:"Secondaire · "+g.w,t,d:g.note||"",s:norm(t+" "+g.w),v:"missions",g:"side",id:"s"+gi+"-"+i})));
+  OPT.forEach((g,gi)=>g.i.forEach((t,i)=>IDX.push({k:"Optionnelle",t,d:g.c?"Chapitre "+g.c:g.t,s:norm(t),v:"missions",g:"side",id:"o"+gi+"-"+i})));
+  SEC.forEach(s=>IDX.push({k:"Secret",t:s.t,d:s.w,s:norm(s.t+" "+s.w+" "+(s.code||"")),v:"missions",g:"hidden",id:"x-"+s.id}));
+  EGGS.forEach((e,i)=>IDX.push({k:"Easter egg",t:e[0],d:e[1],s:norm(e[0]+" "+e[1]),v:"missions",g:"hidden",id:"e"+i}));
+  ENDS.forEach(e=>IDX.push({k:"Fin · "+e.g,t:"Fin (spoiler)",d:e.c.join(" · "),s:norm(e.t+" "+e.c.join(" ")+" fin ending"),v:"fins",id:"f-"+e.id}));
+  CLO.forEach((g,gi)=>g.l.forEach((s,i)=>IDX.push({k:"Vêtements · "+g.g,t:s[0],d:[s[1],s[2]].filter(Boolean).join(" · "),s:norm(s.join(" ")+" vetements "+g.g),v:"boutiques",g:"clo",id:"c"+gi+"-"+i})));
+  SHO.forEach((s,i)=>IDX.push({k:"Chaussures",t:s[0],d:s[1]+" · "+s[2],s:norm(s.join(" ")+" chaussures"),v:"boutiques",g:"sho",id:"h"+i}));
+  GUN.forEach(g=>IDX.push({k:"Armurerie · "+TIERFR[g[1]],t:g[0],d:g[3]||"Comté de "+g[2],s:norm(g.join(" ")+" armes ammu-nation"),v:"boutiques",g:"gun",id:"g-"+g[0].replace(/\W+/g,"")+"-"+g[2]}));
+  MOD.forEach((m,i)=>IDX.push({k:"Garage de mods",t:m[0],d:m[1]+" · "+m[2],s:norm(m.join(" ")+" mods tuning"),v:"boutiques",g:"car",id:"d"+i}));
+  GAR.forEach(g=>IDX.push({k:"Garage à acheter",t:g[1],d:g[2]+" · "+money(g[3]),s:norm(g[1]+" "+g[2]+" garage"),v:"boutiques",g:"car",id:"r-"+g[0]}));
+  LOOKS.forEach((l,i)=>IDX.push({k:"Look",t:l[0],d:l[2]||"",s:norm(l[0]+" "+l[1]+" tenue look"),v:"tenues",id:"k"+i}));
+  STY.forEach(s=>IDX.push({k:"Style de tenue",t:s.t,d:"Ouvre le générateur",s:norm(s.t+" tenue style"),v:"tenues",sty:s.id}));
+  CNT.forEach(([k,n])=>IDX.push({k:"Collection 100 %",t:n,d:"",s:norm(n+" 100 collection"),v:"accueil",id:"n-"+k}));
+  IDX.norm=norm;
+}
+function doSearch(){
+  const q=IDX.norm($("#q").value.trim());
+  const out=$("#sres");
+  if(q.length<2){out.innerHTML=`<li class="mute" style="padding:14px 4px">Tape au moins 2 lettres. Exemples : Nola, Mendez, bunker, 7304, Capri, garage.</li>`;return}
+  const words=q.split(/\s+/);
+  const r=IDX.filter(x=>words.every(w=>x.s.includes(w))).slice(0,60);
+  out.innerHTML=r.length?r.map((x,i)=>`<li><button data-r="${IDX.indexOf(x)}"><small>${esc(x.k)}</small><b>${esc(x.t)}</b>${x.d?`<span>${esc(x.d)}</span>`:""}</button></li>`).join(""):`<li class="mute" style="padding:14px 4px">Rien trouvé pour « ${esc($("#q").value)} ».</li>`;
+}
+function openSearch(){$("#search").hidden=false;$("#q").value="";doSearch();setTimeout(()=>$("#q").focus(),30)}
+function closeSearch(){$("#search").hidden=true}
+
+/* ---------------- ÉVÉNEMENTS ---------------- */
+document.addEventListener("click",e=>{
+  const t=e.target;
+  const spo=t.closest(".sp");
+  if(spo&&!document.body.classList.contains("reveal")&&!spo.classList.contains("on")){spo.classList.add("on");e.stopPropagation();e.preventDefault();return}
+  const b=t.closest("[data-k]");
+  if(b){const k=b.dataset.k,id=b.dataset.id;S[k][id]=!S[k][id];if(!S[k][id])delete S[k][id];save();
+    $$(`[data-k="${k}"][data-id="${CSS.escape(id)}"]`).forEach(x=>{if(!x.classList.contains("btn"))x.setAttribute("aria-pressed",!!S[k][id])});
+    const li=b.closest("li");if(li&&!b.classList.contains("btn"))li.classList.toggle("done",!!S[k][id]);
+    if(b.classList.contains("btn")){const row=document.getElementById("m"+id);if(row){row.classList.add("done");$(".ck",row).setAttribute("aria-pressed","true")}}
+    updateStats();return}
+  const o=t.closest("[data-o]");
+  if(o){S.sim[o.dataset.o]=isNaN(+o.dataset.v)?o.dataset.v:+o.dataset.v;save();renderSim();return}
+  const sg=t.closest("[data-seg]");
+  if(sg){setSeg(sg.dataset.seg);return}
+  const gb=t.closest("[data-g]");
+  if(gb){const f=gb.dataset.g;G[f]=f==="bud"?+gb.dataset.v:gb.dataset.v;renderGenOpts();return}
+  const c=t.closest("[data-c]");
+  if(c){const k=c.dataset.c,need=CNT.find(x=>x[0]===k)[3];S.cnt[k]=Math.max(0,Math.min(need,(S.cnt[k]||0)+ +c.dataset.d));save();
+    const row=document.getElementById("n-"+k),v=S.cnt[k],nd=CNT.find(x=>x[0]===k)[2];$("output",row).textContent=v+" / "+nd;const bar=$(".bar i",row);bar.style.width=Math.min(100,v/nd*100)+"%";bar.classList.toggle("full",v>=nd);return}
+  const d=t.closest("[data-del]");
+  if(d){S.favs.splice(+d.dataset.del,1);save();renderFavs();return}
+  const r=t.closest("[data-r]");
+  if(r){const x=IDX[+r.dataset.r];closeSearch();if(x.sty){G.sty=x.sty;renderGenOpts();go("tenues")}else go(x.v,x.g,x.id);return}
+});
+document.addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("sp")){e.preventDefault();e.target.classList.add("on")}
+  if(e.key==="Escape"){if(!$("#search").hidden)closeSearch();if(!$("#dlg").hidden)$("#dlg").hidden=true;if(!$("#bk").hidden)$("#bk").hidden=true}
+});
+$("#pj").addEventListener("change",e=>{S.sim.pj=+e.target.value;save();renderSim()});
+$("#pl").addEventListener("change",e=>{S.sim.pl=+e.target.value;save();renderSim()});
+$("#gGo").addEventListener("click",generate);
+$("#gSave").addEventListener("click",()=>{if(!G.cur)return;S.favs.unshift(JSON.parse(JSON.stringify(G.cur)));S.favs=S.favs.slice(0,40);save();renderFavs();$("#gSave").disabled=true;$("#gSave").textContent="Look gardé";setTimeout(()=>{$("#gSave").textContent="Garder ce look"},1500)});
+$("#swReveal").addEventListener("click",()=>{S.reveal=!S.reveal;save();applyPrefs()});
+$("#swHide").addEventListener("click",()=>{S.hide=!S.hide;save();applyPrefs()});
+$("#resetBtn").addEventListener("click",()=>{$("#dlg").hidden=false;$("#dlgNo").focus()});
+$("#dlgNo").addEventListener("click",()=>{$("#dlg").hidden=true});
+$("#dlgYes").addEventListener("click",()=>{S=blank();save();$("#dlg").hidden=true;G.cur=null;showLook();renderAll()});
+let toastT=null;
+function toast(msg){const el=$("#toast");el.textContent=msg;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},2600)}
+function openBk(kind,code){
+  const ta=$("#bkTxt");$("#bkErr").textContent="";$("#bk").dataset.kind=kind;
+  if(kind==="show"){$("#bkT").textContent="Ta sauvegarde";$("#bkMsg").textContent="Sélectionne tout le code, copie-le, puis garde-le dans tes Notes.";ta.value=code;ta.readOnly=true;$("#bkYes").hidden=true;$("#bkNo").textContent="Fermer";}
+  else{$("#bkT").textContent="Restaurer une sauvegarde";$("#bkMsg").textContent="Colle ton code de sauvegarde. Il remplacera ta progression actuelle sur cet appareil.";ta.value="";ta.readOnly=false;$("#bkYes").hidden=false;$("#bkNo").textContent="Annuler";}
+  $("#bk").hidden=false;setTimeout(()=>{ta.focus();if(kind==="show")ta.select()},30);
+}
+$("#bkCopy").addEventListener("click",()=>{
+  const code=backupCode();
+  const done=()=>toast("Code copié. Colle-le dans tes Notes pour le garder.");
+  try{const pr=navigator.clipboard&&navigator.clipboard.writeText(code);if(pr&&pr.then)pr.then(done,()=>openBk("show",code));else openBk("show",code);}catch(e){openBk("show",code)}
+});
+$("#bkRestore").addEventListener("click",()=>openBk("restore"));
+$("#bkNo").addEventListener("click",()=>{$("#bk").hidden=true});
+$("#bkYes").addEventListener("click",()=>{
+  const d=readCode($("#bkTxt").value);
+  if(!d){$("#bkErr").textContent="Ce code n'est pas valide. Vérifie qu'il commence par "+PFX+" et qu'il est complet.";return}
+  S=d;save();$("#bk").hidden=true;G.cur=null;showLook();renderAll();toast("Progression restaurée.");
+});
+$("#openSearch").addEventListener("click",openSearch);
+$("#closeSearch").addEventListener("click",closeSearch);
+$("#q").addEventListener("input",doSearch);
+$("#shopFind").addEventListener("input",filterShops);
+
+buildIdx();renderAll();route();syncLine.textContent=mode();
+}
+</script>
+</body>
+</html>

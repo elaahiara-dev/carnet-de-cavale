@@ -1,0 +1,176 @@
+# Carnet de Cavale : compilation iOS dans le cloud et envoi sur App Store Connect, sans Mac.
+#
+# Avant le premier lancement, vérifie seulement deux choses :
+#  1. Dans Codemagic, la clé App Store Connect doit s'appeler exactement « codemagic ».
+#  2. L'identifiant com.elaahiara.carnetcavale doit être le même ici (2 fois),
+#     dans capacitor.config.json et sur le portail Apple Developer.
+
+workflows:
+  ios-release:
+    name: Carnet de Cavale - App Store
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.elaahiara.carnetcavale
+      vars:
+        BUNDLE_ID: com.elaahiara.carnetcavale
+        APP_VERSION: "1.0.0"
+      node: 22
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Vérifier l'identifiant de l'appli
+        script: |
+          CFG_ID=$(node -p "require('./capacitor.config.json').appId")
+          if [ "$CFG_ID" != "$BUNDLE_ID" ]; then
+            echo "Erreur : capacitor.config.json ($CFG_ID) et BUNDLE_ID ($BUNDLE_ID) sont différents."
+            exit 1
+          fi
+
+      - name: Installer les dépendances
+        script: npm install --no-audit --no-fund
+
+      - name: Préparer l'appli web (polices, stockage natif, licences)
+        script: |
+          rm -rf www && mkdir -p www/fonts www/licences
+          cp index.html www/index.html
+
+          # Polices embarquées : l'appli ne se connecte à aucun serveur.
+          ok=1
+          for spec in "righteous:Righteous:400" "inter:Inter:400" "inter:Inter:500" "inter:Inter:600" "inter:Inter:700"; do
+            pkg=${spec%%:*}; rest=${spec#*:}; fam=${rest%%:*}; w=${rest#*:}
+            f=$(find "node_modules/@fontsource/$pkg" -name "$pkg-latin-$w-normal.woff2" | head -n 1)
+            if [ -z "$f" ]; then ok=0; break; fi
+            cp "$f" "www/fonts/$pkg-$w.woff2"
+            printf "@font-face{font-family:'%s';font-style:normal;font-weight:%s;font-display:swap;src:url('%s-%s.woff2') format('woff2')}\n" "$fam" "$w" "$pkg" "$w" >> www/fonts/fonts.css
+          done
+          if [ "$ok" = "1" ]; then
+            perl -0pi -e 's#<link rel="preconnect"[^>]*>\s*##g; s#<link href="https://fonts\.googleapis\.com[^>]*>#<link rel="stylesheet" href="fonts/fonts.css">#' www/index.html
+            echo "Polices integrees dans l'appli."
+          else
+            rm -rf www/fonts
+            perl -0pi -e 's#<link rel="preconnect"[^>]*>\s*##g; s#<link href="https://fonts\.googleapis\.com[^>]*>\s*##' www/index.html
+            echo "Polices introuvables : l'appli utilisera les polices du systeme."
+          fi
+
+          # Stockage natif (UserDefaults) pour que la progression ne soit jamais effacée par iOS.
+          cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
+          cp node_modules/@capacitor/preferences/dist/plugin.js www/preferences.js
+          perl -0pi -e 's#</head>#<script src="capacitor.js"></script>\n<script src="preferences.js"></script>\n</head>#' www/index.html
+          grep -q 'preferences.js' www/index.html || { echo "Erreur : scripts de stockage non ajoutes."; exit 1; }
+
+          # Textes des licences des logiciels libres embarqués.
+          for pkg in @capacitor/core @capacitor/ios @capacitor/preferences @fontsource/inter @fontsource/righteous; do
+            for lic in LICENSE LICENSE.md LICENSE.txt; do
+              if [ -f "node_modules/$pkg/$lic" ]; then cp "node_modules/$pkg/$lic" "www/licences/$(echo "$pkg" | tr '/@' '-_')-licence.txt"; break; fi
+            done
+          done
+          ls www/licences
+
+      - name: Créer le projet iOS
+        script: npx cap add ios
+
+      - name: Icône, écran de lancement et réglages
+        script: |
+          ICONSET=ios/App/App/Assets.xcassets/AppIcon.appiconset
+          rm -f "$ICONSET"/*.png
+          cp icon.png "$ICONSET/AppIcon-1024.png"
+          cat > "$ICONSET/Contents.json" <<'JSON'
+          {"images":[{"filename":"AppIcon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
+          JSON
+          SPLASH=ios/App/App/Assets.xcassets/Splash.imageset
+          if [ -d "$SPLASH" ]; then
+            for f in "$SPLASH"/*.png; do [ -e "$f" ] && cp splash.png "$f"; done
+          fi
+          PLIST=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST" || /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$PLIST"
+          npx cap sync ios
+
+      - name: Manifeste de confidentialité Apple
+        script: |
+          PB=/usr/libexec/PlistBuddy
+          PI=$(find ios/App -name PrivacyInfo.xcprivacy -not -path "*/Pods/*" -not -path "*/build/*" | head -n 1)
+          if [ -z "$PI" ]; then
+            PI=ios/App/App/PrivacyInfo.xcprivacy
+            cat > "$PI" <<'XML'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>NSPrivacyTracking</key>
+            <false/>
+            <key>NSPrivacyTrackingDomains</key>
+            <array/>
+            <key>NSPrivacyCollectedDataTypes</key>
+            <array/>
+            <key>NSPrivacyAccessedAPITypes</key>
+            <array>
+              <dict>
+                <key>NSPrivacyAccessedAPIType</key>
+                <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+                <key>NSPrivacyAccessedAPITypeReasons</key>
+                <array>
+                  <string>CA92.1</string>
+                </array>
+              </dict>
+            </array>
+          </dict>
+          </plist>
+          XML
+            ruby -e "require 'xcodeproj'" 2>/dev/null || gem install xcodeproj --no-document
+            ruby <<'RUBY'
+          require 'xcodeproj'
+          proj = Xcodeproj::Project.open('ios/App/App.xcodeproj')
+          target = proj.targets.find { |t| t.name == 'App' }
+          already = target.resources_build_phase.files_references.compact.any? { |f| f.path.to_s.end_with?('PrivacyInfo.xcprivacy') }
+          unless already
+            group = proj.main_group.children.find { |g| g.isa == 'PBXGroup' && (g.path == 'App' || g.name == 'App') }
+            ref = group ? group.new_reference('PrivacyInfo.xcprivacy') : proj.main_group.new_reference('App/PrivacyInfo.xcprivacy')
+            target.add_resources([ref])
+            proj.save
+          end
+          puts 'PrivacyInfo.xcprivacy ajoute au projet.'
+          RUBY
+          elif ! grep -q NSPrivacyAccessedAPICategoryUserDefaults "$PI"; then
+            $PB -c "Print :NSPrivacyAccessedAPITypes" "$PI" >/dev/null 2>&1 || $PB -c "Add :NSPrivacyAccessedAPITypes array" "$PI"
+            n=$($PB -c "Print :NSPrivacyAccessedAPITypes" "$PI" | grep -c "NSPrivacyAccessedAPIType = ")
+            $PB -c "Add :NSPrivacyAccessedAPITypes:$n dict" "$PI"
+            $PB -c "Add :NSPrivacyAccessedAPITypes:$n:NSPrivacyAccessedAPIType string NSPrivacyAccessedAPICategoryUserDefaults" "$PI"
+            $PB -c "Add :NSPrivacyAccessedAPITypes:$n:NSPrivacyAccessedAPITypeReasons array" "$PI"
+            $PB -c "Add :NSPrivacyAccessedAPITypes:$n:NSPrivacyAccessedAPITypeReasons:0 string CA92.1" "$PI"
+            echo "Declaration UserDefaults ajoutee a $PI."
+          else
+            echo "Manifeste deja complet : $PI"
+          fi
+
+      - name: Signature
+        script: xcode-project use-profiles
+
+      - name: Numéro de version
+        script: |
+          cd ios/App
+          agvtool new-marketing-version "$APP_VERSION"
+          agvtool new-version -all "$BUILD_NUMBER"
+
+      - name: Compiler l'appli (.ipa)
+        script: |
+          cd ios/App
+          if [ -d App.xcworkspace ]; then
+            xcode-project build-ipa --workspace App.xcworkspace --scheme App
+          else
+            xcode-project build-ipa --project App.xcodeproj --scheme App
+          fi
+
+    artifacts:
+      - ios/App/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false
