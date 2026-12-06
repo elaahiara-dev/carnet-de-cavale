@@ -148,7 +148,9 @@ workflows:
           fi
 
       - name: Signature
-        script: xcode-project use-profiles
+        script: |
+          keychain list-certificates || true
+          xcode-project use-profiles
 
       - name: Numéro de version
         script: |
@@ -159,10 +161,14 @@ workflows:
       - name: Compiler l'appli (.ipa)
         script: |
           cd ios/App
-          if [ -d App.xcworkspace ]; then
-            xcode-project build-ipa --workspace App.xcworkspace --scheme App
-          else
-            xcode-project build-ipa --project App.xcodeproj --scheme App
+          if [ -d App.xcworkspace ]; then SRC="--workspace App.xcworkspace"; else SRC="--project App.xcodeproj"; fi
+          if ! xcode-project build-ipa $SRC --scheme App; then
+            echo ""
+            echo "===== ERREURS XCODE (a envoyer a Claude) ====="
+            grep -h -E "error:|Code Signing Error|No profiles|No signing certificate|provisioning profile|doesn't include|doesn't match" /tmp/xcodebuild_logs/*.log | sort -u | head -n 30
+            echo "===== FIN DU JOURNAL ====="
+            tail -n 25 /tmp/xcodebuild_logs/*.log
+            exit 1
           fi
 
     artifacts:
