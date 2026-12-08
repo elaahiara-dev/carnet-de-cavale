@@ -167,4 +167,43 @@ test('migration stockage natif simulé et sauvegarde de secours',async()=>{
     await page.waitForFunction(()=>JSON.parse(localStorage.getItem('native:carnet-cavale-v1')).cnt.cards===3);
   }finally{await browser.close()}
 });
+test('animations : navigation, révélation des tenues et respect du mouvement réduit',async()=>{
+  await withPage(webkit,{width:390,height:844},'light',async page=>{
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await navigate(page,'tenues');
+    const active=await page.locator('.tabs .in').evaluate(el=>el.style.getPropertyValue('--active-tab'));
+    assert.equal(active,'3');
+    const lookAnimation=await page.evaluate(()=>{
+      document.querySelector('#gGo').click();
+      const look=document.querySelector('#gOut .look');
+      return {present:!!look,animations:look?.getAnimations().length||0,items:document.querySelectorAll('#gOut .pcs>div').length};
+    });
+    assert.equal(lookAnimation.present,true);
+    assert.ok(lookAnimation.animations>0,'Le look doit apparaître avec une animation');
+    assert.ok(lookAnimation.items>0);
+    await page.locator('#gSave').click();
+    assert.equal((await state(page)).favs.length,1);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const reduced=await page.evaluate(()=>{
+      document.querySelector('#gGo').click();
+      return document.querySelector('#gOut .look').getAnimations().length;
+    });
+    assert.equal(reduced,0,'Le mouvement réduit doit neutraliser les animations JavaScript');
+    assert.equal(await page.locator('#ringArc').evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await navigate(page,'accueil');
+    await page.locator('#swMotion').click();
+    assert.equal(await page.locator('html').getAttribute('data-motion'),'off');
+    assert.equal((await state(page)).motion,false);
+    await page.reload();
+    assert.equal(await page.locator('html').getAttribute('data-motion'),'off');
+    await navigate(page,'tenues');
+    const disabled=await page.evaluate(()=>{
+      document.querySelector('#gGo').click();
+      return document.querySelector('#gOut .look').getAnimations().length;
+    });
+    assert.equal(disabled,0,'Le réglage manuel doit neutraliser les animations');
+  });
+});
 test.after(()=>new Promise(resolve=>server.close(resolve)));
