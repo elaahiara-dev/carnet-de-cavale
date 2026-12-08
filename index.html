@@ -200,7 +200,7 @@ ul.ml{list-style:none;margin:0;padding:0 8px 8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tag{font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--chip)}
 .tag.n{background:#ff547022;color:var(--pinkd)}.tag.c{background:#ffb81c33}.tag.u{background:#12a39b22;color:var(--teal)}.tag.m{border:1.5px dashed var(--pinkd);color:var(--pinkd);background:transparent}
-body.hidedone .ml li.done{display:none}
+body.hidedone .ml li.done:not(.search-target){display:none}
 .codes{font:600 14px ui-monospace,Menlo,monospace;background:var(--chip);padding:2px 6px;border-radius:6px;white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;gap:6px}
 .note{font-size:14px;color:var(--mute);margin:8px 4px}
@@ -870,14 +870,23 @@ function renderGenOpts(){
   $("#gBud").innerHTML=BUD.map(([v,l])=>`<button data-g="bud" data-v="${v}" aria-pressed="${G.bud===v}">${l}</button>`).join("");
 }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function pickPiece(pool,bud){const f=bud===3?pool:pool.filter(p=>p[1]===bud);return pick(f.length?f:pool)}
+function eligiblePieces(pool,bud){return bud===3?pool:pool.filter(p=>p[1]===bud)}
+function pickPiece(pool,bud){const f=eligiblePieces(pool,bud);return f.length?pick(f):null}
+function missingPieces(st,who,bud){return who.flatMap(w=>SLOTS.filter(([k])=>!eligiblePieces(st[w][k],bud).length).map(([,lab])=>`${WHO[w]} : ${lab}`))}
 function genFor(st,who,pal){
   return SLOTS.map(([k,lab],i)=>{const p=pickPiece(st[who][k],G.bud);const col=k==="top"?pal[0][0].toLowerCase():k==="bot"?pal[1][0].toLowerCase():"";return {lab,n:p[0]+(col?" · "+col:""),shop:p[2]}});
 }
 function generate(){
-  const st=G.sty==="any"?pick(STY):STY.find(s=>s.id===G.sty);
-  const pal=[...st.pal].sort(()=>Math.random()-.5);
   const who=G.who==="D"?["L","J"]:[G.who];
+  const candidates=G.sty==="any"?STY:STY.filter(s=>s.id===G.sty);
+  const compatible=candidates.filter(s=>!missingPieces(s,who,G.bud).length);
+  if(!compatible.length){
+    G.cur=null;$("#gSave").disabled=true;
+    const missing=candidates.length===1?missingPieces(candidates[0],who,G.bud):[];
+    $("#gOut").innerHTML=`<div class="card" role="status"><b>Aucune tenue complète pour ce budget.</b><p class="small mute">${missing.length?"Pièces indisponibles : "+missing.map(esc).join(" · ")+". ":""}Choisis un autre style, personnage ou budget.</p></div>`;return;
+  }
+  const st=pick(compatible);
+  const pal=[...st.pal].sort(()=>Math.random()-.5);
   G.cur={sty:st.t,pal:pal.map(p=>p[1]),parts:who.map(w=>({w,items:genFor(st,w,pal)}))};
   showLook();$("#gSave").disabled=false;
 }
@@ -948,11 +957,16 @@ function setSeg(key){
   $$(`[data-seg^="${v}:"]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.seg===key));
   $$(`[data-pane^="${v}:"]`).forEach(p=>p.hidden=p.dataset.pane!==key);
 }
-function route(){show(location.hash.slice(1)||"accueil");window.scrollTo(0,0)}
+function clearSearchTarget(){$$(".search-target").forEach(el=>el.classList.remove("search-target"))}
+function route(){clearSearchTarget();show(location.hash.slice(1)||"accueil");window.scrollTo(0,0)}
 function go(v,seg,id){
   if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);
-  show(v);if(seg)setSeg(v+":"+seg);
-  if(id){const el=document.getElementById(id);if(el){const d=el.closest("details");if(d)d.open=true;el.hidden=false;requestAnimationFrame(()=>{el.scrollIntoView({block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")})}}
+  clearSearchTarget();show(v);if(seg)setSeg(v+":"+seg);
+  if(id){const el=document.getElementById(id);if(el){
+    if(v==="boutiques"&&(el.hidden||el.closest(".grp[hidden]"))){$("#shopFind").value="";filterShops();toast("Filtre des boutiques réinitialisé.");}
+    if(v==="missions"&&S.hide&&el.classList.contains("done")){el.classList.add("search-target");}
+    for(let d=el.closest("details");d;d=d.parentElement.closest("details"))d.open=true;
+    el.hidden=false;requestAnimationFrame(()=>{el.scrollIntoView({block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")})}}
   else window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
@@ -967,7 +981,7 @@ function buildIdx(){
   OPT.forEach((g,gi)=>g.i.forEach((t,i)=>IDX.push({k:"Optionnelle",t,d:g.c?"Chapitre "+g.c:g.t,s:norm(t),v:"missions",g:"side",id:"o"+gi+"-"+i})));
   SEC.forEach(s=>IDX.push({k:"Secret",t:s.t,d:s.w,s:norm(s.t+" "+s.w+" "+(s.code||"")),v:"missions",g:"hidden",id:"x-"+s.id}));
   EGGS.forEach((e,i)=>IDX.push({k:"Easter egg",t:e[0],d:e[1],s:norm(e[0]+" "+e[1]),v:"missions",g:"hidden",id:"e"+i}));
-  ENDS.forEach(e=>IDX.push({k:"Fin · "+e.g,t:"Fin (spoiler)",d:e.c.join(" · "),s:norm(e.t+" "+e.c.join(" ")+" fin ending"),v:"fins",id:"f-"+e.id}));
+  ENDS.forEach(e=>IDX.push({k:"Fin · "+e.g,t:"Fin (spoiler)",d:"",spoilerTitle:e.t,spoilerDetail:e.c.join(" · "),s:norm(e.t+" "+e.c.join(" ")+" fin ending"),v:"fins",id:"f-"+e.id}));
   CLO.forEach((g,gi)=>g.l.forEach((s,i)=>IDX.push({k:"Vêtements · "+g.g,t:s[0],d:[s[1],s[2]].filter(Boolean).join(" · "),s:norm(s.join(" ")+" vetements "+g.g),v:"boutiques",g:"clo",id:"c"+gi+"-"+i})));
   SHO.forEach((s,i)=>IDX.push({k:"Chaussures",t:s[0],d:s[1]+" · "+s[2],s:norm(s.join(" ")+" chaussures"),v:"boutiques",g:"sho",id:"h"+i}));
   GUN.forEach(g=>IDX.push({k:"Armurerie · "+TIERFR[g[1]],t:g[0],d:g[3]||"Comté de "+g[2],s:norm(g.join(" ")+" armes ammu-nation"),v:"boutiques",g:"gun",id:"g-"+g[0].replace(/\W+/g,"")+"-"+g[2]}));
@@ -984,7 +998,7 @@ function doSearch(){
   if(q.length<2){out.innerHTML=`<li class="mute" style="padding:14px 4px">Tape au moins 2 lettres. Exemples : Nola, Mendez, bunker, 7304, Capri, garage.</li>`;return}
   const words=q.split(/\s+/);
   const r=IDX.filter(x=>words.every(w=>x.s.includes(w))).slice(0,60);
-  out.innerHTML=r.length?r.map((x,i)=>`<li><button data-r="${IDX.indexOf(x)}"><small>${esc(x.k)}</small><b>${esc(x.t)}</b>${x.d?`<span>${esc(x.d)}</span>`:""}</button></li>`).join(""):`<li class="mute" style="padding:14px 4px">Rien trouvé pour « ${esc($("#q").value)} ».</li>`;
+  out.innerHTML=r.length?r.map((x,i)=>`<li><button data-r="${IDX.indexOf(x)}"><small>${esc(x.k)}</small><b>${esc(S.reveal&&x.spoilerTitle?x.spoilerTitle:x.t)}</b>${(S.reveal&&x.spoilerDetail)||x.d?`<span>${esc((S.reveal&&x.spoilerDetail)||x.d)}</span>`:""}</button></li>`).join(""):`<li class="mute" style="padding:14px 4px">Rien trouvé pour « ${esc($("#q").value)} ».</li>`;
 }
 function openSearch(){$("#search").hidden=false;$("#q").value="";doSearch();setTimeout(()=>$("#q").focus(),30)}
 function closeSearch(){$("#search").hidden=true}
@@ -1023,7 +1037,7 @@ $("#pl").addEventListener("change",e=>{S.sim.pl=+e.target.value;save();renderSim
 $("#gGo").addEventListener("click",generate);
 $("#gSave").addEventListener("click",()=>{if(!G.cur)return;S.favs.unshift(JSON.parse(JSON.stringify(G.cur)));S.favs=S.favs.slice(0,40);save();renderFavs();$("#gSave").disabled=true;$("#gSave").textContent="Look gardé";setTimeout(()=>{$("#gSave").textContent="Garder ce look"},1500)});
 $("#swReveal").addEventListener("click",()=>{S.reveal=!S.reveal;save();applyPrefs()});
-$("#swHide").addEventListener("click",()=>{S.hide=!S.hide;save();applyPrefs()});
+$("#swHide").addEventListener("click",()=>{S.hide=!S.hide;clearSearchTarget();save();applyPrefs()});
 $("#resetBtn").addEventListener("click",()=>{$("#dlg").hidden=false;$("#dlgNo").focus()});
 $("#dlgNo").addEventListener("click",()=>{$("#dlg").hidden=true});
 $("#dlgYes").addEventListener("click",()=>{S=blank();save();$("#dlg").hidden=true;G.cur=null;showLook();renderAll()});
