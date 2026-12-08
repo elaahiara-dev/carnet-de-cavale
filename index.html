@@ -144,8 +144,8 @@ button{font:inherit;color:inherit}
     </div>
 
     <div class="card">
-      <h3>Objectif 100 %</h3>
-      <p class="small mute" style="margin:0 0 4px">Ce que la liste du jeu exige (Progression › Collections). Le trophée « A Long Road » tombe à 100 %. Les codes de triche ne marchent qu'après l'histoire.</p>
+      <h3>Objectif 100 % · Collections</h3>
+      <p class="small mute" style="margin:0 0 4px">Suivi d’une partie des objectifs de complétion du jeu. La liste complète est accessible après l’histoire dans Progression › Statistiques › 100 %. Le trophée « A Long Road » récompense la complétion du jeu.</p>
       <div id="collectionOverview" class="progress-overview" aria-live="polite"></div><label class="small mute" for="collectionFilter">Afficher les collections</label><select class="filter-select" id="collectionFilter"><option value="all">Toutes</option><option value="remaining">Objectifs restants</option><option value="complete">Objectifs atteints</option></select><div id="counters"></div><p id="collectionEmpty" class="note" hidden>Aucune collection dans ce filtre.</p>
     </div>
 
@@ -164,8 +164,8 @@ button{font:inherit;color:inherit}
     <div class="card" id="about">
       <h3>À propos</h3>
       <p class="small" style="margin:0 0 8px">Carnet de Cavale est une appli de fan non officielle, sans lien avec Rockstar Games ni Take-Two Interactive. Les noms de lieux, de personnages, de missions, de marques et de boutiques cités appartiennent à leurs propriétaires. Les textes sont écrits pour l'appli à partir d'informations publiques, et l'appli ne contient aucune image ni aucun logo du jeu.</p>
-      <p class="small mute" style="margin:0 0 8px">Informations recoupées dans les guides publiés depuis la sortie du jeu, le 19 novembre 2026. Certaines conditions sont encore discutées et marquées « à confirmer ».</p>
-      <p class="small mute" style="margin:0"><b>Logiciels libres :</b> polices Inter et Righteous (SIL Open Font License 1.1) et Capacitor (licence MIT). Les textes complets des licences sont fournis avec l'appli iOS.</p>
+      <p class="small mute" style="margin:0 0 8px">Guide indépendant basé sur des informations publiques depuis la sortie du jeu le 19 novembre 2026. Dernière vérification éditoriale partielle : 8 décembre 2026. Certaines informations varient selon les guides ou les mises à jour du jeu.</p>
+      <details class="source-list"><summary>Sources et limites du guide</summary><ul class="facts"><li><a href="https://www.rockstargames.com/VI" target="_blank" rel="noopener noreferrer">Rockstar Games</a> : contexte officiel du jeu.</li><li><a href="https://www.pcgamer.com/games/grand-theft-auto/gta-6-mission-list/" target="_blank" rel="noopener noreferrer">PC Gamer</a> : histoire et missions.</li><li><a href="https://www.powerpyx.com/gta-6-100-completion-checklist-guide/" target="_blank" rel="noopener noreferrer">PowerPyx</a> : objectifs de complétion, collections et lieux.</li><li><a href="https://www.gtabase.com/gta-6/missions/" target="_blank" rel="noopener noreferrer">GTA Base</a> : missions et systèmes du jeu.</li></ul><p class="small mute">Les sources externes nécessitent Internet. Les outils de suivi fonctionnent sans connexion. Les solutions secrètes et les conditions du simulateur ne sont pas toutes confirmées ; vérifie-les dans le jeu.</p></details><p class="small mute" style="margin:0"><b>Logiciels libres :</b> polices Inter et Righteous (SIL Open Font License 1.1) et Capacitor (licence MIT). Les textes complets des licences sont fournis avec l'appli iOS.</p>
     </div>
   </div>
 </section>
@@ -254,10 +254,10 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
 </style>
 <section class="view" id="v-fins" data-v="fins" hidden>
   <div class="wrap">
-    <div class="vh"><h2>Fins &amp; simulateur</h2><p>Règle tes paramètres, l'appli te dit quelle fin t'attend. Le résultat reste flouté tant que tu ne touches pas.</p></div>
+    <div class="vh"><h2>Fins &amp; simulateur</h2><p>Règle tes paramètres pour estimer une fin possible. Les guides ne s’accordent pas sur toutes les variantes et conditions ; ce résultat est indicatif.</p></div>
 
     <div class="card sim" id="sim">
-      <h3>Quelle fin vais-je avoir ?</h3>
+      <h3>Quelle fin puis-je avoir ?</h3><p class="note">Modèle de huit scénarios suivis par le carnet, non exhaustif. Certaines variantes et conditions sont encore discutées.</p>
       <div class="q">Relation Jason / Lucia</div>
       <div class="opts" data-f="rel"></div>
       <div class="q">Ils se sont séparés avant la mission finale ?</div>
@@ -287,8 +287,8 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
     </div>
 
     <div class="card">
-      <h3>Les 8 fins</h3>
-      <p class="small mute" style="margin:0 0 6px">Coche celles que tu as vues. Noms et dénouements floutés.</p>
+      <h3>Les 8 scénarios suivis</h3>
+      <p class="small mute" style="margin:0 0 6px">Coche celles que tu as vues. Certains guides recensent des variantes supplémentaires. Noms et dénouements floutés.</p>
       <div id="endProgress" class="progress-overview" aria-live="polite"></div><label class="small mute" for="endFilter">Afficher les fins</label><select class="filter-select" id="endFilter"><option value="all">Toutes</option><option value="remaining">À découvrir</option><option value="complete">Déjà vues</option></select><ul class="endl" id="endList"></ul><p class="note" id="endEmpty" hidden>Aucune fin dans ce filtre.</p>
     </div>
 
@@ -471,6 +471,7 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
 <style>.end-conditions,.fav-detail{margin:8px 0 0}.end-conditions summary,.fav-detail summary{cursor:pointer;color:var(--pinkd);font-size:14px;font-weight:600;padding:10px 0;min-height:44px}.fav-detail ul{padding-left:18px;margin:2px 0 8px}.fav-detail ul li{display:list-item;padding:2px 0;border:0}.shop-filter-tools{align-items:center;justify-content:space-between;margin:6px 0 10px}.shop-filter-tools .btn{font-size:13px}</style>
 <style>.search-tools{max-width:760px;width:100%;margin:0 auto;padding:0 16px}.search-tools p{margin:4px 0}.search-tools .filter-select{margin-bottom:4px}.sres{min-height:0}.end-conditions[open]{border-top:1px solid var(--line)}</style>
 <style>#themeSelect{width:auto;min-width:120px;margin:0}#themeSelect option{color:var(--ink);background:var(--card)}@media(max-width:390px){#themeSelect{width:100%}}[tabindex="-1"]:focus-visible{outline:2px solid var(--sun);outline-offset:3px}</style>
+<style>.source-list{margin:12px 0}.source-list summary{cursor:pointer;min-height:44px;color:var(--pinkd);font-weight:600}.source-list a{color:var(--pinkd);overflow-wrap:anywhere}.source-list ul{padding-left:20px}</style>
 <!-- ===================== POLISSAGE UI / ACCESSIBILITÉ ===================== -->
 <style>
 :root{--pinkd:#b92343;--teal:#08746e;--action:#b92343;--on-teal:#fff}
@@ -716,7 +717,7 @@ const ENDS=[
  {id:"plongeon",t:"La reddition ratée",g:"Mauvaise fin",o:"La reddition tourne mal : la police tire la première et aucun des deux ne s'en sort.",c:["Relation 3/4 ou plus","Tirer sur Mendez","« Nage qui peut »","Profil Violent ou pire, ou laisser passer Sortir"]},
  {id:"defend",t:"Jusqu'au bout",g:"Mauvaise fin",o:"Dans la tour, Lucia défend Jason face au SWAT. Ils meurent ensemble ; Tomás est élevé par la famille.",c:["Relation faible (1 ou 2/4)","Tirer sur Mendez","« Défendre Jason »"]},
  {id:"down",t:"Rester à terre",g:"Mauvaise fin",o:"Jason est tué. Lucia accepte un accord avec la justice, n'élève pas Tomás et replonge dans le crime.",c:["Relation faible (1 ou 2/4)","Tirer sur Mendez","« Rester à terre »"]},
- {id:"adieux",t:"Les adieux",g:"Fin amère · à confirmer",o:"Jason prend la fuite et Lucia se rend. Des mois plus tard, Jason réapparaît et lui laisse un sac d'argent.",c:["Couple séparé avant la mission finale","Au moins 500 000 $ d'épargne","Ne pas tirer : « Accepter le deal »"]},
+ {id:"adieux",t:"Les adieux",g:"Fin amère · à confirmer",o:"Jason prend la fuite et Lucia se rend. Des mois plus tard, Jason réapparaît et lui laisse un sac d'argent.",c:["Couple séparé avant la mission finale","Au moins 500 000 $ d'épargne","Choix face à Mendez et profils : divergences entre guides, à confirmer"]},
  {id:"marais",t:"Le marais",g:"La pire fin",o:"Mendez les emmène dans les marais. Le générique se termine sur deux crânes.",c:["Ne pas tirer sur Mendez","« Accepter le deal » (environ une minute après le début de son discours)"]}];
 const PROF=["Professionnel","Endurci","Violent","Psychopathe","Irrécupérable"];
 
@@ -738,8 +739,8 @@ const GARFREE=[["Port Gellhorn Station Garage","Daily Driver (chap. 2) · 1 plac
 const SAFE=[["Maison de Jason","Key Lento","Chap. 1"],["Starlet Motel","Port Gellhorn","Chap. 2"],["Bayside, appartement 201","Vice City","Chap. 3"],["Suite 701, The Y Hotel","Ocean Beach","Chap. 4"]];
 
 // Compteurs 100 %
-const CNT=[["cards","Sets de cartes à collectionner",15,18],["waink","Lieux scannés avec WAiNK",100,112],["flam","Flamants roses à cocaïne",100,125],["styles","Styles découverts",70,79],["under","Découvertes sous-marines",33,33],["mags","Magazines, livres et BD",30,34],["medit","Méditations",15,18],["kenton","Sets de trésors de Kenton",5,7],["play","Playlists uniques",2,2],["stunts","Cascades",300,397],["veh","Modèles de véhicules scannés",200,277],["weap","Armes standard découvertes",50,50],["anim","Animaux étudiés",100,255]];
-const CNTNOTE={flam:"50 détruits : code du flamant gonflable.",stunts:"50 cascades : code de la nitro illimitée.",medit:"La première, chez Jason, n'existe qu'au chapitre 1.",play:"The Sniper of La Perle et The Vault Radio.",cards:"480 cartes en 18 sets ; 3 sets donnent un trophée."};
+const CNT=[["cards","Sets de cartes à collectionner",15,18],["waink","Lieux scannés avec WAiNK",100,112],["flam","Flamants roses à cocaïne",100,125],["styles","Styles découverts",70,79],["under","Découvertes sous-marines",33,33],["mags","Magazines, livres et BD",30,34],["medit","Méditations",15,18],["kenton","Sets de trésors de Kenton",5,7],["play","Playlists uniques",2,2],["stunts","Cascades",300,397],["veh","Modèles de véhicules scannés",200,277],["weap","Armes standard découvertes",50,66],["anim","Animaux étudiés",100,255]];
+const CNTNOTE={waink:"Objectif 100 confirmé ; le total varie selon les guides (108 à 112).",flam:"50 détruits : code du flamant gonflable.",stunts:"50 cascades : code de la nitro illimitée.",medit:"La première, chez Jason, n'existe qu'au chapitre 1.",play:"The Sniper of La Perle et The Vault Radio.",cards:"480 cartes en 18 sets ; 3 sets donnent un trophée."};
 
 // Tenues
 // pièces : [nom, budget 0-2, boutique]
@@ -951,7 +952,7 @@ function renderSim(){
   $("#finalQ").innerHTML=fq;
   const id=simulate(s),e=ENDS.find(x=>x.id===id);
   const tips=bestGap(s);
-  $("#simRes").innerHTML=`<span class="g ${e.ok?"":"bad"}">${esc(e.g)}</span><h3>${sp(esc(e.t))}</h3><p>${sp(esc(e.o))}</p>${tips.length?`<p class="tip"><b>Pour viser la meilleure fin :</b> ${tips.map(esc).join(" · ")}</p>`:`<p class="tip">Tu coches tout : c'est la meilleure fin possible.</p>`}`;
+  $("#simRes").innerHTML=`<span class="g">Estimation · à vérifier en jeu</span><h3>${sp(esc(e.t))}</h3><p>${sp(esc(e.o))}</p><details class="end-conditions"><summary>Conseils pour viser la meilleure fin (spoilers)</summary>${tips.length?`<p class="tip">${tips.map(esc).join(" · ")}</p>`:`<p class="tip">Les paramètres du modèle correspondent à la meilleure fin estimée.</p>`}</details>${+s.broke&&+s.sav>=1?`<p class="small mute">Les guides divergent sur le choix final après une rupture ; cette estimation est particulièrement incertaine.</p>`:""}`;
 }
 function simulate(s){
   const rough=p=>+p>=2;
@@ -977,7 +978,7 @@ function updateEndProgress(){
   let visible=0;ENDS.forEach(e=>{const el=document.getElementById("f-"+e.id),seen=!!S.end[e.id];el.hidden=mode==="complete"?!seen:mode==="remaining"?seen:false;if(!el.hidden)visible++;});$("#endEmpty").hidden=visible>0;
 }
 function renderEnds(){
-  $("#endList").innerHTML=ENDS.map(e=>`<li id="f-${e.id}" data-ending="${e.id}">${ck("end",e.id,"Fin vue")}<div><span class="tag ${e.ok?"u":"n"}">${esc(e.g)}</span><h4 style="margin-top:6px">${sp(esc(e.t))}</h4><p style="margin:4px 0 0">${sp(esc(e.o))}</p><details class="end-conditions"><summary>Afficher les conditions (spoilers)</summary><ul>${e.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details></div></li>`).join("");
+  $("#endList").innerHTML=ENDS.map(e=>`<li id="f-${e.id}" data-ending="${e.id}">${ck("end",e.id,"Fin vue")}<div><span class="tag">Scénario ${ENDS.indexOf(e)+1}</span><div class="small mute ending-rating">${sp(esc(e.g))}</div><h4 style="margin-top:6px">${sp(esc(e.t))}</h4><p style="margin:4px 0 0">${sp(esc(e.o))}</p><details class="end-conditions"><summary>Afficher les conditions (spoilers)</summary><ul>${e.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details></div></li>`).join("");
 }
 
 /* ---------------- TENUES ---------------- */
@@ -1123,7 +1124,7 @@ function buildIdx(){
   OPT.forEach((g,gi)=>g.i.forEach((t,i)=>IDX.push({k:"Optionnelle",t,d:g.c?"Chapitre "+g.c:g.t,s:norm(t),v:"missions",g:"side",id:"o"+gi+"-"+i})));
   SEC.forEach(s=>IDX.push({k:"Secret",t:s.t,d:s.w,s:norm(s.t+" "+s.w+" "+(s.code||"")),v:"missions",g:"hidden",id:"x-"+s.id}));
   EGGS.forEach((e,i)=>IDX.push({k:"Easter egg",t:e[0],d:e[1],s:norm(e[0]+" "+e[1]),v:"missions",g:"hidden",id:"e"+i}));
-  ENDS.forEach(e=>IDX.push({k:"Fin · "+e.g,t:"Fin (spoiler)",d:"",spoilerTitle:e.t,spoilerDetail:e.c.join(" · "),s:norm(e.t+" "+e.c.join(" ")+" fin ending"),v:"fins",id:"f-"+e.id}));
+  ENDS.forEach(e=>IDX.push({k:"Fin",t:"Fin (spoiler)",d:"",spoilerTitle:e.t,spoilerDetail:e.c.join(" · "),s:norm(e.t+" "+e.c.join(" ")+" fin ending"),v:"fins",id:"f-"+e.id}));
   CLO.forEach((g,gi)=>g.l.forEach((s,i)=>IDX.push({k:"Vêtements · "+g.g,t:s[0],d:[s[1],s[2]].filter(Boolean).join(" · "),s:norm(s.join(" ")+" vetements "+g.g),v:"boutiques",g:"clo",id:"c"+gi+"-"+i})));
   SHO.forEach((s,i)=>IDX.push({k:"Chaussures",t:s[0],d:s[1]+" · "+s[2],s:norm(s.join(" ")+" chaussures"),v:"boutiques",g:"sho",id:"h"+i}));
   GUN.forEach(g=>IDX.push({k:"Armurerie · "+TIERFR[g[1]],t:g[0],d:g[3]||"Comté de "+g[2],s:norm(g.join(" ")+" armes ammu-nation"),v:"boutiques",g:"gun",id:"g-"+g[0].replace(/\W+/g,"")+"-"+g[2]}));
