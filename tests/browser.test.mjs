@@ -52,12 +52,16 @@ test('iPhone compact Chromium : accueil, missions, compteurs, sauvegarde et rech
     await page.locator('#collectionFilter').selectOption('complete');
     await visible(page,'#collectionEmpty');
     await page.locator('#collectionFilter').selectOption('all');
+    await page.locator('#themeSelect').selectOption('dark');
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     await page.reload();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     assert.equal((await state(page)).done['1'],true);
     assert.equal((await state(page)).cnt.cards,1);
     await page.locator('#resetBtn').click();
     await page.locator('#dlgYes').click();
     await hidden(page,'#dlg');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'resetBtn');
     assert.deepEqual((await state(page)).done,{});
     await page.locator('#bkUndo').click();
     await page.waitForFunction(()=>JSON.parse(localStorage.getItem('carnet-cavale-v1')).done['1']===true);
