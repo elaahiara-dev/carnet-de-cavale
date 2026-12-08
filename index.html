@@ -151,6 +151,7 @@ button{font:inherit;color:inherit}
 
     <div class="card">
       <h3>Réglages</h3><div class="set"><label for="themeSelect"><b>Apparence</b><div class="small mute">Thème clair, sombre ou réglage de l’appareil.</div></label><select id="themeSelect" class="filter-select"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div>
+      <div class="set"><div><b>Animations</b><div class="small mute">Transitions et effets de validation. Le réglage iOS « Réduire les animations » reste prioritaire.</div></div><button class="sw" id="swMotion" aria-pressed="true" aria-label="Animations"></button></div>
       <div class="set"><div><b>Afficher tous les spoilers</b><div class="small mute">Sinon, touche un texte flouté pour le lire.</div></div><button class="sw" id="swReveal" aria-pressed="false" aria-label="Afficher tous les spoilers"></button></div>
       <div class="set"><div><b>Masquer les missions terminées</b></div><button class="sw" id="swHide" aria-pressed="false" aria-label="Masquer les missions terminées"></button></div>
       <div class="set"><div><b>Sauvegarde</b><div class="small mute" id="syncLine" role="status">Enregistrée sur cet appareil.</div><div class="small mute" id="saveDate"></div></div></div>
@@ -567,6 +568,33 @@ details.chap[open]>summary .nm::after{content:" −"}
   .row>.btn{flex:1 1 auto}
   .tabs a{font-size:10px}.tabs a svg{width:24px;height:24px}
 }
+
+/* MOUVEMENT — transitions courtes et micro-interactions, sans dépendance. */
+:root{--motion-ease:cubic-bezier(.22,.75,.22,1)}
+.tabs .in{position:relative;isolation:isolate;--active-tab:0}
+.tabs .in::before{content:"";position:absolute;z-index:-1;left:0;top:3px;width:20%;height:4px;background:var(--pinkd);border-radius:8px;transform:translateX(calc(var(--active-tab)*100%)) scaleX(.32);transition:transform 300ms var(--motion-ease);pointer-events:none}
+.tabs a[aria-current=page]::before{display:none}
+.tabs a{transition:color 180ms ease,background-color 180ms ease}
+.tabs a svg{transition:stroke-width 180ms ease}
+.btn,.ib,.stat,.ck,.opts button,.seg button,.stp button,.favs button,.sw{transition:transform 150ms var(--motion-ease),background-color 180ms ease,border-color 180ms ease,color 180ms ease}
+.btn:not(:disabled):active,.ib:active,.stat:active,.ck:active,.opts button:active,.seg button:active,.stp button:active,.favs button:active,.sw:active{transform:scale(.96)}
+#ringArc{transition:stroke-dasharray 650ms var(--motion-ease),stroke-opacity 250ms ease}
+.cnt .bar i,.chap .bar i,.progress-track i{transition:width 450ms var(--motion-ease),background-color 250ms ease}
+.ck svg{transition:opacity 180ms ease,stroke 180ms ease}
+.ck[aria-pressed=true] svg{animation:cavale-check 310ms var(--motion-ease)}
+@keyframes cavale-check{0%{opacity:0;transform:scale(.55)}65%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@keyframes cavale-reveal{from{opacity:.15;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cavale-sheet{from{opacity:.5;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cavale-dialog{from{opacity:.4;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes cavale-toast{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.sheet:not([hidden]){animation:cavale-sheet 280ms var(--motion-ease)}
+.dlg:not([hidden])>div{animation:cavale-dialog 260ms var(--motion-ease)}
+.toast:not([hidden]){animation:cavale-toast 220ms var(--motion-ease)}
+details[open]>.ml,details[open]>.end-conditions,details.end-conditions[open]>ul,details.fav-detail[open]>ul{animation:cavale-reveal 260ms var(--motion-ease)}
+.sres>li:nth-child(-n+8){animation:cavale-reveal 230ms var(--motion-ease) backwards}
+.sres>li:nth-child(2){animation-delay:25ms}.sres>li:nth-child(3){animation-delay:50ms}.sres>li:nth-child(4){animation-delay:75ms}.sres>li:nth-child(n+5):nth-child(-n+8){animation-delay:90ms}
+:root[data-motion=off] *, :root[data-motion=off] *::before,:root[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
 <script>
@@ -826,7 +854,7 @@ const LOOKS=[
 
 /* ---------------- ÉTAT & SAUVEGARDE ---------------- */
 const KEY="carnet-cavale-v1",OLDKEY="codex-leonida-v1",PFX="CAVALE1:",RECOVERY=KEY+"-recovery",SCHEMA=1;
-const blank=()=>({version:SCHEMA,done:{},side:{},sec:{},end:{},gar:{},cnt:{},favs:[],reveal:false,hide:false,theme:"auto",sim:{rel:4,broke:0,pj:0,pl:0,sav:2,mendez:"shoot",br:"swim",exit:1,tw:"defend"},t:0});
+const blank=()=>({version:SCHEMA,done:{},side:{},sec:{},end:{},gar:{},cnt:{},favs:[],reveal:false,hide:false,theme:"auto",motion:true,sim:{rel:4,broke:0,pj:0,pl:0,sav:2,mendez:"shoot",br:"swim",exit:1,tw:"defend"},t:0});
 const isObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
 // Remet toute sauvegarde (locale, native, compte ou code collé) dans un format sûr.
 function clean(d){
@@ -838,7 +866,7 @@ function clean(d){
     sty:f.sty.slice(0,60),
     pal:(Array.isArray(f.pal)?f.pal:[]).filter(h=>typeof h==="string"&&/^#[0-9a-f]{3,8}$/i.test(h)).slice(0,4),
     parts:f.parts.filter(isObj).slice(0,2).map(q=>({w:q.w==="J"?"J":"L",items:(Array.isArray(q.items)?q.items:[]).filter(isObj).slice(0,6).map(x=>({lab:String(x.lab||"").slice(0,30),n:String(x.n||"").slice(0,90),shop:String(x.shop||"").slice(0,60)}))}))}));
-  o.reveal=d.reveal===true;o.hide=d.hide===true;o.theme=["auto","light","dark"].includes(d.theme)?d.theme:"auto";
+  o.reveal=d.reveal===true;o.hide=d.hide===true;o.theme=["auto","light","dark"].includes(d.theme)?d.theme:"auto";o.motion=d.motion!==false;
   const allowed={rel:[1,2,3,4],broke:[0,1],pj:[0,1,2,3,4],pl:[0,1,2,3,4],sav:[0,1,2],mendez:["shoot","deal"],br:["swim","nosurr"],exit:[0,1],tw:["defend","down"]};
   if(isObj(d.sim))for(const k of Object.keys(o.sim))if(allowed[k].includes(d.sim[k]))o.sim[k]=d.sim[k];
   o.t=Number.isFinite(d.t)&&d.t>=0&&d.t<=8640000000000000?d.t:0;
@@ -935,6 +963,33 @@ function readCode(txt){if(String(txt||"").length>1000000)return null;const t=Str
 /* ---------------- OUTILS ---------------- */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const renderedMarkup=new WeakMap();
+const motionAnimations=new Map();
+const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+function motionEnabled(){return S.motion!==false&&!reducedMotion.matches;}
+function stopMotion(){for(const animation of motionAnimations.values())animation.cancel();motionAnimations.clear();}
+function animateMotion(el,frames,duration=320,delay=0){
+  if(!el||!el.animate||!motionEnabled())return;
+  motionAnimations.get(el)?.cancel();
+  const animation=el.animate(frames,{duration,delay,easing:"cubic-bezier(.22,.75,.22,1)",fill:"backwards"});
+  motionAnimations.set(el,animation);
+  const cleanup=()=>{if(motionAnimations.get(el)===animation)motionAnimations.delete(el);};animation.onfinish=cleanup;animation.oncancel=cleanup;
+}
+function revealMotion(el,delay=0,distance=12,duration=360){animateMotion(el,[{opacity:.15,transform:`translateY(${distance}px)`},{opacity:1,transform:"translateY(0)"}],duration,delay);}
+function animateView(v){
+  const view=document.getElementById("v-"+v);if(!view)return;
+  if(v==="accueil"){
+    animateMotion($(".hero .scene",view),[{opacity:.8,transform:"scale(1.025)"},{opacity:1,transform:"scale(1)"}],650);
+    revealMotion($(".hero .over",view),15,10,420);
+    $$(".stat",view).forEach((el,i)=>revealMotion(el,55+i*45,10,320));
+    $$(".wrap>.card",view).slice(0,2).forEach((el,i)=>revealMotion(el,95+i*55,12));
+  }else{
+    revealMotion($(".vh",view),0,8,280);
+    const items=$$(".wrap>.card,.wrap>.seg,.wrap>.find,.wrap>[data-pane]:not([hidden])",view).filter(el=>!el.hidden).slice(0,4);
+    items.forEach((el,i)=>revealMotion(el,35+Math.min(i,3)*45,10,330));
+  }
+}
+function popMotion(el){animateMotion(el,[{transform:"scale(1)"},{transform:"scale(1.09)",offset:.45},{transform:"scale(1)"}],270);}
+if(reducedMotion.addEventListener)reducedMotion.addEventListener("change",()=>{if(reducedMotion.matches)stopMotion();});
 function setMarkup(el,markup){if(renderedMarkup.get(el)!==markup){el.innerHTML=markup;renderedMarkup.set(el,markup);return true}return false}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sp=(t,cls="")=>`<span class="sp ${cls}" role="button" tabindex="0" aria-pressed="${!!S.reveal}" aria-label="${S.reveal?esc(t.replace(/<[^>]*>/g,"")):"Spoiler, activer pour révéler"}">${t}</span>`;
@@ -1005,7 +1060,10 @@ function renderSim(){
   $("#finalQ").innerHTML=fq;
   const id=simulate(s),e=ENDS.find(x=>x.id===id);
   const tips=bestGap(s);
-  $("#simRes").innerHTML=`<span class="g">Estimation · à vérifier en jeu</span><h3>${sp(esc(e.t))}</h3><p>${sp(esc(e.o))}</p><details class="end-conditions"><summary>Conseils pour viser la meilleure fin (spoilers)</summary>${tips.length?`<p class="tip">${tips.map(esc).join(" · ")}</p>`:`<p class="tip">Les paramètres du modèle correspondent à la meilleure fin estimée.</p>`}</details>${+s.broke&&+s.sav>=1?`<p class="small mute">Les guides divergent sur le choix final après une rupture ; cette estimation est particulièrement incertaine.</p>`:""}`;
+  const result=$("#simRes"),previous=result.dataset.ending;
+  result.dataset.ending=id;
+  result.innerHTML=`<span class="g">Estimation · à vérifier en jeu</span><h3>${sp(esc(e.t))}</h3><p>${sp(esc(e.o))}</p><details class="end-conditions"><summary>Conseils pour viser la meilleure fin (spoilers)</summary>${tips.length?`<p class="tip">${tips.map(esc).join(" · ")}</p>`:`<p class="tip">Les paramètres du modèle correspondent à la meilleure fin estimée.</p>`}</details>${+s.broke&&+s.sav>=1?`<p class="small mute">Les guides divergent sur le choix final après une rupture ; cette estimation est particulièrement incertaine.</p>`:""}`;
+  if(previous&&previous!==id)revealMotion(result,0,7,260);
 }
 function simulate(s){
   const rough=p=>+p>=2;
@@ -1067,6 +1125,9 @@ function generate(){
 function showLook(){
   const c=G.cur;if(!c){$("#gOut").innerHTML="";return}
   $("#gOut").innerHTML=`<div class="look"><header><b>${esc(c.sty)}</b><span class="pal">${c.pal.map(h=>`<i style="background:${esc(h)}"></i>`).join("")}</span></header>${c.parts.map(p=>`${c.parts.length>1?`<div class="who2">${p.w==="L"?"Lucia":"Jason"}</div>`:""}<div class="pcs">${p.items.map(it=>`<div><small>${esc(it.lab)}</small>${esc(it.n)}<em>${esc(it.shop)}</em></div>`).join("")}</div>`).join("")}</div>`;
+  revealMotion($("#gOut .look"),0,12,380);
+  $$("#gOut .pal i").forEach((el,i)=>animateMotion(el,[{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1)"}],300,75+i*45));
+  $$("#gOut .pcs>div").forEach((el,i)=>revealMotion(el,80+Math.min(i,7)*32,7,270));
 }
 function renderFavs(){
   $("#favCount").textContent=S.favs.length+" / 40";
@@ -1116,7 +1177,7 @@ function renderCounters(){
 }
 function updateStats(){
   const done=MIS.filter(m=>S.done[m[0]]).length,pct=Math.round(done/MIS.length*100);
-  $("#ringPct").textContent=pct+" %";
+  const ringPct=$("#ringPct");if(ringPct.textContent!==pct+" %"){ringPct.textContent=pct+" %";if(renderedViews.has("accueil"))popMotion(ringPct);}
   $("#ringArc").setAttribute("stroke-dasharray",(pct/100*314.16).toFixed(1)+" 400");$("#ringArc").setAttribute("stroke-opacity",done?1:0);
   $("#ringBox").setAttribute("aria-label","Histoire terminée à "+pct+" %");
   const secN=SEC.filter(s=>S.sec[s.id]).length,endN=ENDS.filter(e=>S.end[e.id]).length,garN=GAR.filter(g=>S.gar[g[0]]).length;
@@ -1135,6 +1196,7 @@ function updateStats(){
 function applyPrefs(){
   if(S.theme==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=S.theme;
   $("#themeSelect").value=S.theme;
+  document.documentElement.dataset.motion=S.motion===false?"off":"on";$("#swMotion").setAttribute("aria-pressed",String(S.motion!==false));if(!motionEnabled())stopMotion();
   document.body.classList.toggle("reveal",!!S.reveal);document.body.classList.toggle("hidedone",!!S.hide);
   $("#swReveal").setAttribute("aria-pressed",!!S.reveal);$("#swHide").setAttribute("aria-pressed",!!S.hide);syncSpoilers();updateMissionFilters();
 }
@@ -1158,17 +1220,20 @@ function renderAll(){
 
 /* ---------------- NAVIGATION ---------------- */
 const VIEWS=["accueil","missions","fins","tenues","boutiques"];
+let activeView=null;
 function show(v){
   if(!VIEWS.includes(v))v="accueil";
   const fresh=!renderedViews.has(v);ensureView(v);
   $$(".view").forEach(s=>s.hidden=s.dataset.v!==v);
   if(fresh){updateStats();if(v==="boutiques")filterShops();syncSpoilers(document.getElementById("v-"+v));}
   $$(".tabs a").forEach(a=>{if(a.dataset.tab===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  $(".tabs .in").style.setProperty("--active-tab",String(VIEWS.indexOf(v)));
+  if(activeView!==v){activeView=v;animateView(v);popMotion($(`.tabs a[data-tab="${v}"] svg`));}
 }
 function setSeg(key){
   const [v]=key.split(":");
   $$(`[data-seg^="${v}:"]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.seg===key));
-  $$(`[data-pane^="${v}:"]`).forEach(p=>p.hidden=p.dataset.pane!==key);
+  $$(`[data-pane^="${v}:"]`).forEach(p=>{const wasHidden=p.hidden;p.hidden=p.dataset.pane!==key;if(wasHidden&&!p.hidden)revealMotion(p,0,7,250);});
   if(v==="missions")updateMissionFilters();if(v==="boutiques")filterShops();
 }
 function clearSearchTarget(){$$(".search-target").forEach(el=>el.classList.remove("search-target"))}
@@ -1232,7 +1297,7 @@ document.addEventListener("click",e=>{
     $$(`[data-k="${k}"][data-id="${CSS.escape(id)}"]`).forEach(x=>{if(!x.classList.contains("btn"))x.setAttribute("aria-pressed",!!S[k][id])});
     const li=b.closest("li");if(li&&!b.classList.contains("btn"))li.classList.toggle("done",!!S[k][id]);
     if(b.classList.contains("btn")){const row=document.getElementById("m"+id);if(row){row.classList.add("done");$(".ck",row).setAttribute("aria-pressed","true")}}
-    updateStats();return}
+    const checked=!!S[k][id];updateStats();if(checked){popMotion(b.isConnected?b:$("#nextBox .num"));if(k==="done")popMotion($("#stats [data-dest='missions:story'] b"));}return}
   const o=t.closest("[data-o]");
   if(o){const {o:field,v:value}=o.dataset;S.sim[field]=isNaN(+value)?value:+value;save();renderSim();const next=$(`[data-o="${CSS.escape(field)}"][data-v="${CSS.escape(value)}"]`);if(next)next.focus({preventScroll:true});return}
   const sg=t.closest("[data-seg]");
@@ -1241,7 +1306,7 @@ document.addEventListener("click",e=>{
   if(gb){const f=gb.dataset.g,value=f==="bud"?+gb.dataset.v:gb.dataset.v;if(G[f]!==value){G[f]=value;G.cur=null;$("#gSave").disabled=true;showLook();}renderGenOpts();const next=$(`[data-g="${CSS.escape(f)}"][data-v="${CSS.escape(String(value))}"]`);if(next)next.focus({preventScroll:true});return}
   const c=t.closest("[data-c]");
   if(c){const k=c.dataset.c,need=CNT.find(x=>x[0]===k)[3];S.cnt[k]=Math.max(0,Math.min(need,(S.cnt[k]||0)+ +c.dataset.d));save();
-    const row=document.getElementById("n-"+k),v=S.cnt[k],nd=CNT.find(x=>x[0]===k)[2];$("output",row).textContent=v+" / "+nd;const bar=$(".bar i",row);bar.style.width=Math.min(100,v/nd*100)+"%";bar.classList.toggle("full",v>=nd);updateCollections();return}
+    const row=document.getElementById("n-"+k),v=S.cnt[k],nd=CNT.find(x=>x[0]===k)[2];$("output",row).textContent=v+" / "+nd;const bar=$(".bar i",row);bar.style.width=Math.min(100,v/nd*100)+"%";bar.classList.toggle("full",v>=nd);popMotion($("output",row));updateCollections();return}
   const d=t.closest("[data-del]");
   if(d){if(!window.confirm("Supprimer ce look de tes favoris ?"))return;S.favs.splice(+d.dataset.del,1);save();renderFavs();return}
   const r=t.closest("[data-r]");
@@ -1257,11 +1322,12 @@ $("#endFilter").addEventListener("change",updateEndProgress);
 $("#pj").addEventListener("change",e=>{S.sim.pj=+e.target.value;save();renderSim()});
 $("#pl").addEventListener("change",e=>{S.sim.pl=+e.target.value;save();renderSim()});
 $("#gGo").addEventListener("click",generate);
-$("#gSave").addEventListener("click",()=>{if(!G.cur)return;S.favs.unshift(JSON.parse(JSON.stringify(G.cur)));S.favs=S.favs.slice(0,40);save();renderFavs();$("#gSave").disabled=true;$("#gSave").textContent="Look gardé";setTimeout(()=>{$("#gSave").textContent="Garder ce look"},1500)});
+$("#gSave").addEventListener("click",()=>{if(!G.cur)return;S.favs.unshift(JSON.parse(JSON.stringify(G.cur)));S.favs=S.favs.slice(0,40);save();renderFavs();$("#gSave").disabled=true;$("#gSave").textContent="Look gardé";popMotion($("#favCount"));revealMotion($("#favList>li"),0,8,300);setTimeout(()=>{$("#gSave").textContent="Garder ce look"},1500)});
 $("#resumeMission").addEventListener("click",()=>{const nx=MIS.find(m=>!S.done[m[0]]);if(nx)go("missions","story","m"+nx[0]);else go("fins");});
 $("#collectionFilter").addEventListener("change",updateCollections);
 for(const id of ["missionFilter","characterFilter"])document.getElementById(id).addEventListener("change",()=>{clearSearchTarget();updateMissionFilters();});
 for(const [id,open] of [["expandChapters",true],["collapseChapters",false]])document.getElementById(id).addEventListener("click",()=>{const pane=activeMissionPane();if(pane)$$("details.chap",pane).forEach(d=>d.open=open);});
+$("#swMotion").addEventListener("click",()=>{S.motion=!S.motion;save();applyPrefs();});
 $("#themeSelect").addEventListener("change",e=>{S.theme=e.target.value;save();applyPrefs();});
 $("#swReveal").addEventListener("click",()=>{S.reveal=!S.reveal;if(!S.reveal)$$(".sp.on").forEach(el=>el.classList.remove("on"));save();applyPrefs()});
 $("#swHide").addEventListener("click",()=>{S.hide=!S.hide;clearSearchTarget();save();applyPrefs()});
