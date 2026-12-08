@@ -24,7 +24,7 @@ test('générateur : refuse un look incomplet et désactive la sauvegarde',()=>{
   const source=styles+budget+';const WHO={L:"Lucia",J:"Jason"};const esc=s=>s;const G={sty:"boss",who:"D",bud:0,cur:{}};const elements={"#gSave":{disabled:false},"#gOut":{innerHTML:""}};const $=s=>elements[s];function showLook(){throw Error("Look impossible")};';
   assert.equal(run(source,'generate();G.cur===null&&elements["#gSave"].disabled&&elements["#gOut"].innerHTML.includes("Aucune tenue complète")'),true);
 });
-const state=part('const KEY=','let S=blank();');
+const state=part('const KEY=','let S=blank(),');
 const codec=part('const toB64=','/* ---------------- OUTILS');
 test('ancienne sauvegarde partielle : progression conservée',()=>{
   assert.equal(run(state,'clean({done:{"1":true}}).done[1]'),true);
@@ -87,4 +87,9 @@ test('recherche globale : la catégorie limite les résultats',()=>{
   const search=part('function doSearch(){','function openSearch()');
   const source='const IDX=[{k:"Mission",t:"Nola mission",d:"",s:"nola",v:"missions"},{k:"Boutique",t:"Nola boutique",d:"",s:"nola",v:"boutiques"}];IDX.norm=s=>s;const S={reveal:false};const elements={"#q":{value:"nola"},"#sres":{},"#searchCount":{},"#searchCategory":{value:"boutiques"}};const $=s=>elements[s];const esc=s=>s;'+search;
   assert.equal(run(source,'doSearch();elements["#sres"].innerHTML.includes("Nola boutique")&&!elements["#sres"].innerHTML.includes("Nola mission")'),true);
+});
+
+test('sauvegarde illisible et clés réservées : traitement sûr',()=>{
+  assert.equal(run(state,'parseState("not-json")===null&&parseState(null)===null'),true);
+  assert.equal(run(state,'(()=>{const s=clean(JSON.parse(\'{"done":{"constructor":true,"__proto__":true,"1":true},"cnt":{"constructor":4,"cards":2}}\'));return Object.keys(s.done).join(",")==="1"&&Object.keys(s.cnt).join(",")==="cards"})()'),true);
 });
