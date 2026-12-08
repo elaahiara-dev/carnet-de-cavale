@@ -1,11 +1,25 @@
-import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {readFileSync,mkdirSync,writeFileSync,existsSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {once} from 'node:events';
 import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 const before=readFileSync(process.env.BASELINE_HTML||'/tmp/cavale-baseline.html');
 const after=readFileSync(new URL('../index.html',import.meta.url));
-const server=createServer((req,res)=>{res.setHeader('content-type','text/html; charset=utf-8');res.end(req.url.startsWith('/before')?before:after)});
+const fonts=[['righteous','Righteous',400],...([400,500,600,700].map(w=>['inter','Inter',w]))];
+const localFonts=new Map();
+for(const [pkg,family,w] of fonts){
+  const filename=pkg+'-latin-'+w+'-normal.woff2';
+  const file='node_modules/@fontsource/'+pkg+'/files/'+filename;
+  if(!existsSync(file))throw Error('Police embarquée introuvable : '+file);
+  localFonts.set('/fonts/'+filename,readFileSync(file));
+}
+const fontCss=fonts.map(([pkg,family,w])=>"@font-face{font-family:'"+family+"';font-weight:"+w+";font-style:normal;font-display:swap;src:url('/fonts/"+pkg+"-latin-"+w+"-normal.woff2') format('woff2')}").join('');
+const bundle=buf=>buf.toString('utf8').replace(/<link rel="preconnect"[^>]*>\s*/g,'').replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>/,'<style>'+fontCss+'</style>');
+const versions={before:bundle(before),after:bundle(after)};
+const server=createServer((req,res)=>{
+  if(localFonts.has(req.url)){res.setHeader('content-type','font/woff2');res.end(localFonts.get(req.url));return;}
+  res.setHeader('content-type','text/html; charset=utf-8');res.end(req.url.startsWith('/before')?versions.before:versions.after);
+});
 server.listen(0,'127.0.0.1');await once(server,'listening');
 const origin='http://127.0.0.1:'+server.address().port;
 const dir='qa-artifacts';mkdirSync(dir,{recursive:true});
@@ -29,7 +43,7 @@ try{
         for(const view of views){
           await page.locator('.tabs [data-tab="'+view+'"]').click();
           await page.locator('#v-'+view).waitFor({state:'visible'});
-          await page.evaluate(()=>window.scrollTo(0,0));
+          await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo(0,0)});
           const file=name+'-'+scheme+'-'+view+'.png';
           await page.screenshot({path:dir+'/'+file,animations:'disabled'});
           const dimensions=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
@@ -58,6 +72,6 @@ try{
       }
     }
   }finally{await bench.close()}
-  const report={method:'5 runs per version; fresh context, blocked external traffic; browser emulation, not real iOS; heap is approximate',htmlBytes:{before:before.length,after:after.length},captures,measurements};
+  const report={method:'5 runs per version; fresh context, local embedded fonts, blocked external traffic; browser emulation, not real iOS; heap is approximate',htmlBytes:{before:before.length,after:after.length},captures,measurements};
   writeFileSync(dir+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({captures:captures.length,htmlBytes:report.htmlBytes,measurements},null,2));
 }finally{await new Promise(r=>server.close(r))}
