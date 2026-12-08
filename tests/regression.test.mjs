@@ -49,7 +49,7 @@ test('recherche : conditions des fins masquées sauf choix explicite',()=>{
 test('navigation : résultat de recherche autorisé malgré le masquage',()=>{
   assert.ok(html.includes('body.hidedone:not(.mission-filter-override) .ml li.done:not(.search-target)'));
   const go=part('function go(v,seg,id){','window.addEventListener("hashchange"');
-  const source='const S={hide:true};const location={hash:"#missions"};const el={hidden:false,classList:new Set(["done"]),closest:()=>null};el.classList.contains=el.classList.has.bind(el.classList);const document={getElementById:()=>el};const requestAnimationFrame=()=>{};function clearSearchTarget(){}function show(){}function setSeg(){}'+go;
+  const source='const S={hide:true};const location={hash:"#missions"};const el={hidden:false,classList:new Set(["done"]),closest:()=>null};el.classList.contains=el.classList.has.bind(el.classList);const document={getElementById:()=>el};const requestAnimationFrame=()=>{};function clearSearchTarget(){}function show(){}function setSeg(){}function updateMissionFilters(){}'+go;
   assert.equal(run(source,'go("missions","story","m1");el.classList.has("search-target")'),true);
 });
 test('navigation : filtre boutique réinitialisé si cible cachée',()=>{
@@ -70,4 +70,21 @@ test('collections : compter les objectifs atteints sans dépasser le total',()=>
   const src='const CNT=[["a","A",3,5],["b","B",2,4],["c","C",5,5]];'+fn;
   assert.equal(run(src,'collectionProgress({cnt:{a:5,b:1,c:5}}).complete'),2);
   assert.equal(run(src,'collectionProgress({cnt:{}}).total'),3);
+});
+
+test('boutiques : recherche multiterme insensible aux accents',()=>{
+  const fn=part('function normalizeSearch(','function filterShops()');
+  assert.equal(run(fn,'matchesSearch("Épicerie de Léonida","leonida EPICERIE")'),true);
+  assert.equal(run(fn,'matchesSearch("Ocean Beach","ocean nola")'),false);
+});
+test('migration : thème et paramètres du simulateur invalides sécurisés',()=>{
+  assert.equal(run(state,'clean({done:{"1":true},theme:"dark",sim:{rel:9,mendez:"invalid",pj:2}}).theme'),"dark");
+  assert.equal(run(state,'clean({sim:{rel:9,pj:2}}).sim.rel'),4);
+  assert.equal(run(state,'clean({sim:{rel:9,pj:2}}).sim.pj'),2);
+  assert.equal(run(state,'clean({theme:"invalid"}).theme'),"auto");
+});
+test('recherche globale : la catégorie limite les résultats',()=>{
+  const search=part('function doSearch(){','function openSearch()');
+  const source='const IDX=[{k:"Mission",t:"Nola mission",d:"",s:"nola",v:"missions"},{k:"Boutique",t:"Nola boutique",d:"",s:"nola",v:"boutiques"}];IDX.norm=s=>s;const S={reveal:false};const elements={"#q":{value:"nola"},"#sres":{},"#searchCount":{},"#searchCategory":{value:"boutiques"}};const $=s=>elements[s];const esc=s=>s;'+search;
+  assert.equal(run(source,'doSearch();elements["#sres"].innerHTML.includes("Nola boutique")&&!elements["#sres"].innerHTML.includes("Nola mission")'),true);
 });
