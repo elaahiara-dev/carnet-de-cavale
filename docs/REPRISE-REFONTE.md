@@ -1,26 +1,35 @@
-# Reprise de la refonte de Carnet de Cavale
+# Carnet de Cavale — suivi de la refonte
 
-## Point de départ
-- Base GitHub : `main`, commit `074d00c6eb7cf4b477fcb1407293133ab326674b` (1.0.1).
-- La branche `feature/ui-ux-improvements` annoncée par Claude n'était pas disponible sur GitHub au moment de la reprise. Ses 5 commits locaux, ses 48 tests, ses 40 captures et son tag n'ont pas été récupérés.
-- La branche `feature/ui-ux-recovery` est une reconstruction indépendante. Ne pas fusionner les deux branches sans comparer les changements et résoudre les doublons.
+## Référence de développement
+- Branche unique de travail : `feature/ui-ux-recovery`.
+- Base : `main` (1.0.1), commit `074d00c6eb7cf4b477fcb1407293133ab326674b`.
+- Aucun changement sur main, Codemagic, les certificats ou App Store Connect. Ne pas fusionner ni publier avant validation.
 
-## Changements
-- Générateur : respect strict de la catégorie de budget choisie, message si aucune tenue complète n'existe, surprise limitée aux styles compatibles.
-- Recherche : conditions des fins masquées tant que l'affichage global des spoilers est désactivé ; mission terminée rendue visible ponctuellement ; filtre boutique réinitialisé si nécessaire.
-- Sauvegardes : version de schéma 1, code CAVALE1 inchangé, migration tolérante des anciennes données locales, rejet des imports inconnus, confirmation avec résumé, copie de secours avant opération destructive, annulation persistante, import/export texte avec repli vers le code sur iOS, état de sauvegarde.
-- Interface : identité rose flamant/lagon et cinq onglets conservés ; contraste, zones tactiles, petits écrans et accueil deux colonnes à partir de 1000 px.
-- Tests : `node --test tests/regression.test.mjs`, sans dépendance externe ; workflow GitHub Actions dédié, sans build ni publication Apple.
+## Changements réalisés
+- **Accueil** : statistiques cliquables, reprise de la prochaine mission, progression des catégories de collections et filtres objectifs atteints/restants. Cet indicateur ne représente pas le pourcentage global du jeu.
+- **Missions** : filtres statut/personnage, suivi des missions communes, progression des secondaires et optionnelles, ouverture/fermeture de tous les chapitres. Un résultat de recherche reste accessible malgré les filtres.
+- **Fins** : suivi des huit fins, filtres vues/non vues, conditions dépliables, réinitialisation indépendante du simulateur sans effacer les fins découvertes.
+- **Tenues** : respect strict de la catégorie de budget, surprise compatible, impossibilité de sauvegarder un ancien aperçu après changement des critères, favoris détaillés et confirmation de suppression.
+- **Boutiques** : recherche multiterme insensible aux accents, compteur de lieux, message sans résultat, réinitialisation du filtre.
+- **Recherche globale** : catégories, nombre de résultats et masquage des informations narratives sensibles.
+- **Sauvegardes** : schéma versionné, code CAVALE1 inchangé, migration tolérante, contrôle des imports, copie de secours avant opération destructive, annulation persistante, import/export texte avec repli vers le code sur iOS, état de sauvegarde.
+- **Interface** : identité rose flamant/lagon et cinq onglets conservés ; contraste, zones tactiles, petits écrans et accueil deux colonnes dès 1000 px ; thème clair/sombre/automatique mémorisé.
+- **Accessibilité** : retour du focus, dialogue modal et navigation clavier, prise en compte du mouvement réduit. Audit VoiceOver et conformité complète non encore validés.
 
-## À vérifier avant fusion
-1. Exécuter les tests Node et les tests navigateur sur le commit final.
-2. Tester les cinq onglets, les missions terminées masquées, les filtres boutiques, les huit fins et les tenues enregistrées.
-3. Sur iPhone et iPad, tester hors connexion : modifier progression, fermer et relancer, copier/exporter, importer, annuler, remettre à zéro, annuler ; tester après une mise à jour depuis la 1.0.1.
-4. Vérifier la feuille de partage et le sélecteur de fichiers natifs ; si la feuille ne fonctionne pas, vérifier le code de secours.
-5. Contrôler VoiceOver, taille du texte, clair/sombre, portrait/paysage, petits écrans et clavier.
-6. Refaire les captures de référence et les mesures de performance, non disponibles dans la session de reprise.
-7. Terminer les améliorations détaillées de chaque page et l'audit éditorial des données GTA VI, sans ajouter de nouveaux modules avant la bêta.
-8. Ne pas modifier le workflow Codemagic ni soumettre un build à Apple sans validation explicite.
+## Tests reproductibles
+- Logique : `node --test tests/regression.test.mjs` (16 tests, dont 192 combinaisons par pièce et les huit fins).
+- Navigateurs : `node --test tests/browser.test.mjs` après installation de Playwright et des moteurs Chromium et WebKit. Deux scénarios de bout en bout avec tailles iPhone compact et iPad paysage, trafic externe bloqué.
+- GitHub Actions : deux jobs distincts, aucun déploiement. Ubuntu 24.04 pour les navigateurs.
+- Premier passage complet des deux jobs validé sur le commit `51a39c9018572c111c4c7a922f835d5107f3822a`. Consulter la CI du commit final pour les changements suivants.
+
+## Avant toute fusion ou bêta
+1. Confirmer la CI verte sur le commit final.
+2. Capturer et comparer le rendu des cinq onglets en portrait/paysage, clair/sombre, petits iPhone et iPad.
+3. Mesurer les performances et corriger les éventuels débordements ou régressions.
+4. Sur iPhone et iPad physiques : tester hors connexion, progression, fermeture/reprise, sauvegarde, restauration, annulation, mise à jour depuis la 1.0.1.
+5. Valider le partage et le sélecteur de fichiers natifs, VoiceOver, la taille du texte et la navigation au clavier. Une émulation navigateur ne remplace pas ces tests.
+6. Effectuer un audit éditorial des informations GTA VI et de leurs sources. Les données existantes n'ont pas été réécrites pendant cette refonte.
+7. Préparer une pull request et un build TestFlight uniquement après validation de la propriétaire. Aucun changement de version de publication pendant cette phase.
 
 ## Retour arrière
-Tant que cette branche n'est pas fusionnée, main reste intacte. Pour tester une version antérieure, partir du commit de base ci-dessus et conserver une copie externe du code de progression. La rétrocompatibilité complète sur une installation iOS réelle reste à valider. Ne pas effacer l'application pour effectuer un test de mise à jour.
+Tant que cette branche n'est pas fusionnée, main reste intacte. Conserver une copie externe du code de progression avant toute mise à jour. Ne pas désinstaller l'application pour vérifier la migration. La rétrocompatibilité complète sur une installation iOS réelle reste à vérifier.
