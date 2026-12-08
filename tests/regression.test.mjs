@@ -47,7 +47,7 @@ test('recherche : conditions des fins masquées sauf choix explicite',()=>{
   assert.equal(run(source,'S.reveal=true;doSearch();elements["#sres"].innerHTML.includes("Condition secrète")'),true);
 });
 test('navigation : résultat de recherche autorisé malgré le masquage',()=>{
-  assert.ok(html.includes('body.hidedone .ml li.done:not(.search-target)'));
+  assert.ok(html.includes('body.hidedone:not(.mission-filter-override) .ml li.done:not(.search-target)'));
   const go=part('function go(v,seg,id){','window.addEventListener("hashchange"');
   const source='const S={hide:true};const location={hash:"#missions"};const el={hidden:false,classList:new Set(["done"]),closest:()=>null};el.classList.contains=el.classList.has.bind(el.classList);const document={getElementById:()=>el};const requestAnimationFrame=()=>{};function clearSearchTarget(){}function show(){}function setSeg(){}'+go;
   assert.equal(run(source,'go("missions","story","m1");el.classList.has("search-target")'),true);
@@ -56,4 +56,18 @@ test('navigation : filtre boutique réinitialisé si cible cachée',()=>{
   const go=part('function go(v,seg,id){','window.addEventListener("hashchange"');
   const source='const S={hide:false};const location={hash:"#boutiques"};const el={hidden:true,closest:()=>null};const input={value:"filtre"};const $=()=>input;const document={getElementById:()=>el};const requestAnimationFrame=()=>{};let calls=0;function filterShops(){calls++;el.hidden=false}function toast(){}function clearSearchTarget(){}function show(){}function setSeg(){}'+go;
   assert.equal(run(source,'go("boutiques","clo","c0-0");input.value===""&&calls===1&&!el.hidden'),true);
+});
+
+test('missions : statut explicite prioritaire et missions communes visibles',()=>{
+  const fn=part('function missionMatches(','function activeMissionPane()');
+  assert.equal(run(fn,'missionMatches(true,"J","complete","J",true)'),true);
+  assert.equal(run(fn,'missionMatches(true,"J","default","all",true)'),false);
+  assert.equal(run(fn,'missionMatches(false,"JL","remaining","L",false)'),true);
+  assert.equal(run(fn,'missionMatches(false,"L","all","J",false)'),false);
+});
+test('collections : compter les objectifs atteints sans dépasser le total',()=>{
+  const fn=part('function collectionProgress(','function updateCollections()');
+  const src='const CNT=[["a","A",3,5],["b","B",2,4],["c","C",5,5]];'+fn;
+  assert.equal(run(src,'collectionProgress({cnt:{a:5,b:1,c:5}}).complete'),2);
+  assert.equal(run(src,'collectionProgress({cnt:{}}).total'),3);
 });
