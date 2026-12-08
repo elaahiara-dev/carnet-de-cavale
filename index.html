@@ -271,7 +271,7 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
       <div class="q">À la fin de <i>Protective Custody</i></div>
       <div class="opts" data-f="mendez"></div>
       <div id="finalQ"></div>
-      <div class="res" id="simRes" aria-live="polite"></div>
+      <div class="res" id="simRes" aria-live="polite"></div><div class="row"><button class="btn alt" id="simReset">Réinitialiser le simulateur</button></div>
     </div>
 
     <div class="card">
@@ -289,7 +289,7 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
     <div class="card">
       <h3>Les 8 fins</h3>
       <p class="small mute" style="margin:0 0 6px">Coche celles que tu as vues. Noms et dénouements floutés.</p>
-      <ul class="endl" id="endList"></ul>
+      <div id="endProgress" class="progress-overview" aria-live="polite"></div><label class="small mute" for="endFilter">Afficher les fins</label><select class="filter-select" id="endFilter"><option value="all">Toutes</option><option value="remaining">À découvrir</option><option value="complete">Déjà vues</option></select><ul class="endl" id="endList"></ul><p class="note" id="endEmpty" hidden>Aucune fin dans ce filtre.</p>
     </div>
 
     <div class="card">
@@ -353,11 +353,11 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
       <div class="q" style="font-weight:700;margin:14px 0 6px">Budget</div>
       <div class="opts" id="gBud"></div>
       <div class="row"><button class="btn" id="gGo">Générer un look</button><button class="btn alt" id="gSave" disabled>Garder ce look</button></div>
-      <div id="gOut"></div>
+      <div id="gOut" aria-live="polite"></div>
       <p class="small mute" style="margin:10px 0 0">Les pièces sont des idées de style : la boutique indiquée est celle dont le rayon correspond. Les noms exacts des vêtements varient en jeu.</p>
     </div>
     <div class="card">
-      <h3>Mes looks gardés</h3>
+      <h3>Mes looks gardés <span id="favCount" class="small mute"></span></h3>
       <ul class="favs" id="favList"></ul>
     </div>
     <div class="card">
@@ -403,6 +403,7 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
       <button data-seg="boutiques:car" aria-pressed="false">Garages &amp; mods</button>
     </div>
     <input class="find" id="shopFind" type="search" placeholder="Filtrer : Nola, Ocean Beach, Capri…" aria-label="Filtrer les boutiques">
+    <div class="row shop-filter-tools"><span id="shopCount" class="small mute" role="status"></span><button class="btn alt" id="shopClear" hidden>Effacer le filtre</button></div><p class="note" id="shopEmpty" hidden>Aucun lieu trouvé dans cette catégorie.</p>
     <div data-pane="boutiques:clo" id="cloPane"></div>
     <div data-pane="boutiques:sho" id="shoPane" hidden></div>
     <div data-pane="boutiques:gun" id="gunPane" hidden></div>
@@ -466,6 +467,7 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
 .stat{border:1px solid var(--line);cursor:pointer;min-height:64px;color:var(--ink)}.stat:active{transform:translateY(1px)}.progress-overview{padding:12px;background:var(--chip);border-radius:14px;margin:10px 0}.progress-track{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0}.progress-track i{height:100%;display:block;background:var(--teal);border-radius:8px}.filter-select{display:block;width:100%;min-height:44px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;font:inherit;padding:8px 10px;margin:4px 0 8px}
 </style>
 <style>.mission-overview{margin:4px 0 12px}.mission-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.mission-filters label{font-size:13px;font-weight:600}.mission-overview .row{margin-top:4px}.mission-overview .btn{flex:1}.mission-overview .progress-track{margin:8px 0}.mission-overview #missionEmpty{margin-bottom:0}@media(max-width:350px){.mission-filters{grid-template-columns:1fr}}</style>
+<style>.end-conditions,.fav-detail{margin:8px 0 0}.end-conditions summary,.fav-detail summary{cursor:pointer;color:var(--pinkd);font-size:14px;font-weight:600;padding:10px 0;min-height:44px}.fav-detail ul{padding-left:18px;margin:2px 0 8px}.fav-detail ul li{display:list-item;padding:2px 0;border:0}.shop-filter-tools{align-items:center;justify-content:space-between;margin:6px 0 10px}.shop-filter-tools .btn{font-size:13px}</style>
 <!-- ===================== POLISSAGE UI / ACCESSIBILITÉ ===================== -->
 <style>
 :root{--pinkd:#b92343;--teal:#08746e;--action:#b92343;--on-teal:#fff}
@@ -964,8 +966,13 @@ function bestGap(s){
   else if(+s.rel>=3&&!+s.broke){if(s.br!=="swim")g.push("choisis « Nage qui peut »");else if(!+s.exit)g.push("appuie sur Sortir");}
   return g;
 }
+function updateEndProgress(){
+  const count=ENDS.filter(e=>S.end[e.id]).length,mode=$("#endFilter").value;
+  $("#endProgress").innerHTML=`<b>${count} / ${ENDS.length} fins découvertes</b><div class="progress-track"><i style="width:${count/ENDS.length*100}%"></i></div>`;
+  let visible=0;ENDS.forEach(e=>{const el=document.getElementById("f-"+e.id),seen=!!S.end[e.id];el.hidden=mode==="complete"?!seen:mode==="remaining"?seen:false;if(!el.hidden)visible++;});$("#endEmpty").hidden=visible>0;
+}
 function renderEnds(){
-  $("#endList").innerHTML=ENDS.map(e=>`<li id="f-${e.id}">${ck("end",e.id,"Fin vue")}<div><span class="tag ${e.ok?"u":"n"}">${esc(e.g)}</span><h4 style="margin-top:6px">${sp(esc(e.t))}</h4><p style="margin:4px 0 0">${sp(esc(e.o))}</p><ul>${e.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></li>`).join("");
+  $("#endList").innerHTML=ENDS.map(e=>`<li id="f-${e.id}" data-ending="${e.id}">${ck("end",e.id,"Fin vue")}<div><span class="tag ${e.ok?"u":"n"}">${esc(e.g)}</span><h4 style="margin-top:6px">${sp(esc(e.t))}</h4><p style="margin:4px 0 0">${sp(esc(e.o))}</p><details class="end-conditions"><summary>Afficher les conditions (spoilers)</summary><ul>${e.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details></div></li>`).join("");
 }
 
 /* ---------------- TENUES ---------------- */
@@ -1002,7 +1009,8 @@ function showLook(){
   $("#gOut").innerHTML=`<div class="look"><header><b>${esc(c.sty)}</b><span class="pal">${c.pal.map(h=>`<i style="background:${esc(h)}"></i>`).join("")}</span></header>${c.parts.map(p=>`${c.parts.length>1?`<div class="who2">${p.w==="L"?"Lucia":"Jason"}</div>`:""}<div class="pcs">${p.items.map(it=>`<div><small>${esc(it.lab)}</small>${esc(it.n)}<em>${esc(it.shop)}</em></div>`).join("")}</div>`).join("")}</div>`;
 }
 function renderFavs(){
-  $("#favList").innerHTML=S.favs.length?S.favs.map((f,i)=>`<li><div><b>${esc(f.sty)}</b> <span class="small mute">· ${f.parts.map(p=>p.w==="L"?"Lucia":"Jason").join(" + ")}</span><div class="small mute">${esc(f.parts.map(p=>p.items.map(x=>x.n+" ("+x.shop+")").join(", ")).join(" | "))}</div></div><button data-del="${i}" aria-label="Supprimer ce look"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/></svg></button></li>`).join(""):`<li class="mute" style="grid-template-columns:1fr">Aucun look gardé pour l'instant. Génère-en un et touche « Garder ce look ».</li>`;
+  $("#favCount").textContent=S.favs.length+" / 40";
+  $("#favList").innerHTML=S.favs.length?S.favs.map((f,i)=>`<li><div><b>${esc(f.sty)}</b> <span class="small mute">· ${f.parts.map(p=>p.w==="L"?"Lucia":"Jason").join(" + ")}</span><details class="fav-detail"><summary>Voir les pièces</summary>${f.parts.map(p=>`<b class="small">${p.w==="L"?"Lucia":"Jason"}</b><ul>${p.items.map(x=>`<li>${esc(x.lab)} : ${esc(x.n)} <span class="small mute">· ${esc(x.shop)}</span></li>`).join("")}</ul>`).join("")}</details></div><button data-del="${i}" aria-label="Supprimer ce look"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/></svg></button></li>`).join(""):`<li class="mute" style="grid-template-columns:1fr">Aucun look gardé pour l'instant. Génère-en un et touche « Garder ce look ».</li>`;
 }
 function renderLooks(){
   $("#lookList").innerHTML=LOOKS.map((l,i)=>`<li id="k${i}"><b>${esc(l[0])}</b>${l[2]?` <span class="price">${esc(l[2])}</span>`:""}<div class="small mute">${esc(l[1])}</div></li>`).join("");
@@ -1021,10 +1029,15 @@ function renderShops(){
   <div class="grp"><h4>Garages de mods · 14</h4><ul class="sl">${MOD.map((m,i)=>`<li id="d${i}" data-s="${esc(m.join(" ").toLowerCase())}"><b>${esc(m[0])}</b><span class="a">${esc(m[1])} · ${esc(m[2])}</span><span class="r">${m[3]?'<span class="tier Limited">Ultimate</span>':""}</span></li>`).join("")}</ul></div>
   <div class="card"><h3>À savoir</h3><ul class="facts"><li>On ne peut acheter ni maison, ni appartement, ni commerce : seulement des garages.</li><li>Pas de concession : les voitures des showrooms se volent, elles ne s'achètent pas.</li><li>19 Pay 'n' Spray pour réparer et repeindre (4 à Mariana, 10 à Vice-Dale, 1 à Leonard, 2 à Kelly, 2 à Lummox).</li><li>Une clé bleue sur l'icône d'un garage de mods veut dire qu'il est spécialisé dans ta voiture.</li><li>Abonnés GTA+ : −10 % dans les garages de mods.</li></ul></div>`;
 }
+function normalizeSearch(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
+function matchesSearch(text,query){const s=normalizeSearch(text),q=normalizeSearch(query);return !q||q.split(/\s+/).every(w=>s.includes(w))}
 function filterShops(){
-  const q=$("#shopFind").value.trim().toLowerCase();
-  $$("#v-boutiques li[data-s]").forEach(li=>{li.hidden=!!q&&!li.dataset.s.includes(q)});
+  const q=$("#shopFind").value;
+  $$("#v-boutiques li[data-s]").forEach(li=>{li.hidden=!matchesSearch(li.dataset.s,q)});
   $$("#v-boutiques .grp").forEach(g=>{const l=$$("li[data-s]",g);if(l.length)g.hidden=l.every(x=>x.hidden)});
+  const pane=$("#v-boutiques [data-pane]:not([hidden])");if(!pane)return;
+  const rows=$$("li[data-s]",pane),visible=rows.filter(el=>!el.hidden).length;
+  $("#shopCount").textContent=visible+" / "+rows.length+" lieux affichés";$("#shopClear").hidden=!q.trim();$("#shopEmpty").hidden=visible>0;
 }
 
 /* ---------------- ACCUEIL ---------------- */
@@ -1056,7 +1069,7 @@ function updateStats(){
   OPT.forEach((g,gi)=>{const el=$(`[data-opt="${gi}"]`);if(el)el.textContent=g.i.filter((_,i)=>S.side["o"+gi+"-"+i]).length+"/"+g.i.length});
   const sp2=$("#secPc");if(sp2){sp2.textContent=secN+"/"+SEC.length;$("#secBar").style.width=(secN/SEC.length*100)+"%"}
   const gs=$("#garSum");if(gs)gs.textContent=money(GAR.reduce((a,g)=>a+(S.gar[g[0]]?g[3]:0),0));
-  updateCollections();updateMissionFilters();
+  updateCollections();updateMissionFilters();updateEndProgress();
 }
 function applyPrefs(){
   document.body.classList.toggle("reveal",!!S.reveal);document.body.classList.toggle("hidedone",!!S.hide);
@@ -1075,7 +1088,7 @@ function setSeg(key){
   const [v]=key.split(":");
   $$(`[data-seg^="${v}:"]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.seg===key));
   $$(`[data-pane^="${v}:"]`).forEach(p=>p.hidden=p.dataset.pane!==key);
-  if(v==="missions")updateMissionFilters();
+  if(v==="missions")updateMissionFilters();if(v==="boutiques")filterShops();
 }
 function clearSearchTarget(){$$(".search-target").forEach(el=>el.classList.remove("search-target"))}
 function route(){clearSearchTarget();show(location.hash.slice(1)||"accueil");window.scrollTo(0,0)}
@@ -1086,6 +1099,7 @@ function go(v,seg,id){
     if(v==="boutiques"&&(el.hidden||el.closest(".grp[hidden]"))){$("#shopFind").value="";filterShops();toast("Filtre des boutiques réinitialisé.");}
     if(v==="missions"){el.classList.add("search-target");}
     for(let d=el.closest("details");d;d=d.parentElement.closest("details"))d.open=true;
+    if(v==="fins"&&el.hidden){$("#endFilter").value="all";updateEndProgress();}
     if(v==="accueil"&&el.hidden&&id.startsWith("n-")){$("#collectionFilter").value="all";updateCollections();}
     el.hidden=false;requestAnimationFrame(()=>{el.scrollIntoView({block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")})}}
   else window.scrollTo(0,0);
@@ -1142,19 +1156,21 @@ document.addEventListener("click",e=>{
   const sg=t.closest("[data-seg]");
   if(sg){clearSearchTarget();setSeg(sg.dataset.seg);return}
   const gb=t.closest("[data-g]");
-  if(gb){const f=gb.dataset.g;G[f]=f==="bud"?+gb.dataset.v:gb.dataset.v;renderGenOpts();return}
+  if(gb){const f=gb.dataset.g,value=f==="bud"?+gb.dataset.v:gb.dataset.v;if(G[f]!==value){G[f]=value;G.cur=null;$("#gSave").disabled=true;showLook();}renderGenOpts();return}
   const c=t.closest("[data-c]");
   if(c){const k=c.dataset.c,need=CNT.find(x=>x[0]===k)[3];S.cnt[k]=Math.max(0,Math.min(need,(S.cnt[k]||0)+ +c.dataset.d));save();
     const row=document.getElementById("n-"+k),v=S.cnt[k],nd=CNT.find(x=>x[0]===k)[2];$("output",row).textContent=v+" / "+nd;const bar=$(".bar i",row);bar.style.width=Math.min(100,v/nd*100)+"%";bar.classList.toggle("full",v>=nd);updateCollections();return}
   const d=t.closest("[data-del]");
-  if(d){S.favs.splice(+d.dataset.del,1);save();renderFavs();return}
+  if(d){if(!window.confirm("Supprimer ce look de tes favoris ?"))return;S.favs.splice(+d.dataset.del,1);save();renderFavs();return}
   const r=t.closest("[data-r]");
-  if(r){const x=IDX[+r.dataset.r];closeSearch(false);if(x.sty){G.sty=x.sty;renderGenOpts();go("tenues")}else go(x.v,x.g,x.id);return}
+  if(r){const x=IDX[+r.dataset.r];closeSearch(false);if(x.sty){G.sty=x.sty;G.cur=null;$("#gSave").disabled=true;showLook();renderGenOpts();go("tenues")}else go(x.v,x.g,x.id);return}
 });
 document.addEventListener("keydown",e=>{
   if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("sp")){e.preventDefault();e.target.classList.add("on")}
   if(e.key==="Escape"){if(!$("#search").hidden)closeSearch();if(!$("#dlg").hidden)$("#dlg").hidden=true;if(!$("#bk").hidden)$("#bk").hidden=true}
 });
+$("#simReset").addEventListener("click",()=>{if(!window.confirm("Réinitialiser uniquement les paramètres du simulateur ? Tes fins découvertes seront conservées."))return;S.sim=blank().sim;save();renderSim();toast("Simulateur réinitialisé.");});
+$("#endFilter").addEventListener("change",updateEndProgress);
 $("#pj").addEventListener("change",e=>{S.sim.pj=+e.target.value;save();renderSim()});
 $("#pl").addEventListener("change",e=>{S.sim.pl=+e.target.value;save();renderSim()});
 $("#gGo").addEventListener("click",generate);
@@ -1215,6 +1231,7 @@ $("#openSearch").addEventListener("click",openSearch);
 $("#closeSearch").addEventListener("click",()=>closeSearch());
 $("#q").addEventListener("input",doSearch);
 $("#shopFind").addEventListener("input",filterShops);
+$("#shopClear").addEventListener("click",()=>{$("#shopFind").value="";filterShops();$("#shopFind").focus();});
 
 buildIdx();renderAll();route();updateSaveDate();syncLine.textContent=mode();
 }
