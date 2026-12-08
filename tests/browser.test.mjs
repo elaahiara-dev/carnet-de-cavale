@@ -34,6 +34,8 @@ async function withPage(engine,viewport,colorScheme,fn){
 }
 test('iPhone compact Chromium : accueil, missions, compteurs, sauvegarde et recherche',async()=>{
   await withPage(chromium,{width:375,height:667},'light',async page=>{
+    assert.equal(await page.locator('#storyPane li').count(),0,'Les missions ne doivent pas être rendues au démarrage');
+    assert.equal(await page.locator('#cloPane li').count(),0,'Les boutiques ne doivent pas être rendues au démarrage');
     await page.locator('#resumeMission').click();
     await visible(page,'#m1');
     await page.locator('#m1 .ck').click();
