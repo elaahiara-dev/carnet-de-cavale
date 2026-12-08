@@ -722,7 +722,6 @@ const isObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
 // Remet toute sauvegarde (locale, native, compte ou code collé) dans un format sûr.
 function clean(d){
   if(!isObj(d)|| (d.version!==undefined&&d.version!==SCHEMA))return null;
-  if(!["done","side","sec","end","gar","cnt"].every(k=>isObj(d[k]))||!Array.isArray(d.favs)||!isObj(d.sim))return null;
   const o=blank();
   for(const k of ["done","side","sec","end","gar"])if(isObj(d[k]))for(const [i,v] of Object.entries(d[k]))if(v===true&&i.length<40)o[k][i]=true;
   if(isObj(d.cnt))for(const [i,v] of Object.entries(d.cnt))if(Number.isFinite(v)&&v>=0&&v<100000)o.cnt[i]=Math.floor(v);
@@ -732,7 +731,7 @@ function clean(d){
     parts:f.parts.filter(isObj).slice(0,2).map(q=>({w:q.w==="J"?"J":"L",items:(Array.isArray(q.items)?q.items:[]).filter(isObj).slice(0,6).map(x=>({lab:String(x.lab||"").slice(0,30),n:String(x.n||"").slice(0,90),shop:String(x.shop||"").slice(0,60)}))}))}));
   o.reveal=d.reveal===true;o.hide=d.hide===true;
   if(isObj(d.sim))for(const k of Object.keys(o.sim))if(typeof d.sim[k]===typeof o.sim[k])o.sim[k]=d.sim[k];
-  o.t=Number.isFinite(d.t)?d.t:0;
+  o.t=Number.isFinite(d.t)&&d.t>=0&&d.t<=8640000000000000?d.t:0;
   return o;
 }
 let S=blank();
@@ -746,7 +745,7 @@ function storeLocal(key,value){try{localStorage.setItem(key,value);return true}c
 function storeNative(key,value){if(!PREF)return Promise.resolve(false);const job=nativeQueue.then(()=>PREF.set({key,value})).then(()=>true,()=>false);nativeQueue=job;return job}
 function updateSaveDate(){document.getElementById("saveDate").textContent=S.t?"Dernière modification : "+new Date(S.t).toLocaleString("fr-FR"):"Aucune sauvegarde enregistrée."}
 function save(){
-  S.t=Math.max(Date.now(),S.t+1);
+  S.t=Math.max(Date.now(),Math.min(S.t+1,Date.now()+60000));
   const json=JSON.stringify(S),seq=++saveSeq;
   const local=storeLocal(KEY,json);
   syncLine.textContent=local?mode():"Enregistrement en cours…";
@@ -771,7 +770,7 @@ async function replaceProgress(d){
     recovery=previous;showRecovery();
     const oldT=S.t;S=d;S.t=Math.max(oldT||0,S.t||0);
     const persisted=await save();
-    if(!persisted){S=previous.state;renderAll();updateSaveDate();toast("Échec de sauvegarde. Progression précédente rétablie.");return false;}
+    if(!persisted){clearTimeout(saveT);S=previous.state;renderAll();updateSaveDate();toast("Échec de sauvegarde. Progression précédente rétablie.");return false;}
     G.cur=null;showLook();$("#gSave").disabled=true;renderAll();return true;
   }finally{destructiveBusy=false;}
 }
@@ -811,7 +810,8 @@ if(PREF)(async()=>{
 const toB64=str=>{const u=new TextEncoder().encode(str);let r="";for(let i=0;i<u.length;i+=8192)r+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(r)};
 const fromB64=str=>new TextDecoder().decode(Uint8Array.from(atob(str),c=>c.charCodeAt(0)));
 const backupCode=()=>PFX+toB64(JSON.stringify(S));
-function readCode(txt){const t=String(txt||"").replace(/\s+/g,"");const i=t.indexOf(PFX);if(i<0)return null;try{return clean(JSON.parse(fromB64(t.slice(i+PFX.length))))}catch(e){return null}}
+function importState(d){if(!isObj(d)||!["done","side","sec","end","gar","cnt"].some(k=>isObj(d[k]))&&!Array.isArray(d.favs)&&!isObj(d.sim))return null;return clean(d)}
+function readCode(txt){const t=String(txt||"").replace(/\s+/g,"");const i=t.indexOf(PFX);if(i<0)return null;try{return importState(JSON.parse(fromB64(t.slice(i+PFX.length))))}catch(e){return null}}
 
 /* ---------------- OUTILS ---------------- */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -1035,6 +1035,7 @@ function closeSearch(){$("#search").hidden=true}
 /* ---------------- ÉVÉNEMENTS ---------------- */
 document.addEventListener("click",e=>{
   const t=e.target;
+  if(destructiveBusy){e.preventDefault();return;}
   const spo=t.closest(".sp");
   if(spo&&!document.body.classList.contains("reveal")&&!spo.classList.contains("on")){spo.classList.add("on");e.stopPropagation();e.preventDefault();return}
   const b=t.closest("[data-k]");
@@ -1109,7 +1110,7 @@ $("#bkImport").addEventListener("click",()=>$("#bkFile").click());
 $("#bkFile").addEventListener("change",async e=>{
   const file=e.target.files[0];e.target.value="";if(!file)return;
   if(file.size>1000000){toast("Fichier trop volumineux.");return;}
-  try{const raw=await file.text();let d=readCode(raw);if(!d){try{d=clean(JSON.parse(raw))}catch(e){}}if(!d){toast("Fichier de sauvegarde invalide.");return;}
+  try{const raw=await file.text();let d=readCode(raw);if(!d){try{d=importState(JSON.parse(raw))}catch(e){}}if(!d){toast("Fichier de sauvegarde invalide.");return;}
     openBk("restore");$("#bkTxt").value=PFX+toB64(JSON.stringify(d));
   }catch(e){toast("Impossible de lire ce fichier.");}
 });
