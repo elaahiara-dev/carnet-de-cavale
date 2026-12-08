@@ -202,7 +202,8 @@ ul.ml{list-style:none;margin:0;padding:0 8px 8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tag{font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--chip)}
 .tag.n{background:#ff547022;color:var(--pinkd)}.tag.c{background:#ffb81c33}.tag.u{background:#12a39b22;color:var(--teal)}.tag.m{border:1.5px dashed var(--pinkd);color:var(--pinkd);background:transparent}
-body.hidedone .ml li.done:not(.search-target){display:none}
+body.hidedone:not(.mission-filter-override) .ml li.done:not(.search-target){display:none}
+.ml li.mission-filtered:not(.search-target){display:none}
 .codes{font:600 14px ui-monospace,Menlo,monospace;background:var(--chip);padding:2px 6px;border-radius:6px;white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;gap:6px}
 .note{font-size:14px;color:var(--mute);margin:8px 4px}
@@ -216,6 +217,7 @@ body.hidedone .ml li.done:not(.search-target){display:none}
       <button data-seg="missions:side" aria-pressed="false">Secondaires</button>
       <button data-seg="missions:hidden" aria-pressed="false">Cachées &amp; secrets</button>
     </div>
+    <div class="card mission-overview"><div id="missionSummary" aria-live="polite"></div><div class="mission-filters"><label>État<select class="filter-select" id="missionFilter"><option value="default">Selon mes réglages</option><option value="all">Toutes</option><option value="remaining">À faire</option><option value="complete">Terminées</option></select></label><label id="characterFilterLabel">Personnage<select class="filter-select" id="characterFilter"><option value="all">Tous</option><option value="J">Jason</option><option value="L">Lucia</option></select></label></div><div class="row"><button class="btn alt" id="expandChapters">Tout déplier</button><button class="btn alt" id="collapseChapters">Tout replier</button></div><p class="note" id="missionEmpty" hidden>Aucune mission ne correspond à ces filtres.</p></div>
     <div data-pane="missions:story" id="storyPane"></div>
     <div data-pane="missions:side" id="sidePane" hidden></div>
     <div data-pane="missions:hidden" id="hiddenPane" hidden></div>
@@ -463,6 +465,7 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
 <style>
 .stat{border:1px solid var(--line);cursor:pointer;min-height:64px;color:var(--ink)}.stat:active{transform:translateY(1px)}.progress-overview{padding:12px;background:var(--chip);border-radius:14px;margin:10px 0}.progress-track{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0}.progress-track i{height:100%;display:block;background:var(--teal);border-radius:8px}.filter-select{display:block;width:100%;min-height:44px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;font:inherit;padding:8px 10px;margin:4px 0 8px}
 </style>
+<style>.mission-overview{margin:4px 0 12px}.mission-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.mission-filters label{font-size:13px;font-weight:600}.mission-overview .row{margin-top:4px}.mission-overview .btn{flex:1}.mission-overview .progress-track{margin:8px 0}.mission-overview #missionEmpty{margin-bottom:0}@media(max-width:350px){.mission-filters{grid-template-columns:1fr}}</style>
 <!-- ===================== POLISSAGE UI / ACCESSIBILITÉ ===================== -->
 <style>
 :root{--pinkd:#b92343;--teal:#08746e;--action:#b92343;--on-teal:#fff}
@@ -884,6 +887,21 @@ const WHO={J:"Jason",L:"Lucia",JL:"Jason + Lucia"};
 const whoTag=w=>w?`<span class="who ${w==="JL"?"":w}">${WHO[w]}</span>`:"";
 
 /* ---------------- MISSIONS ---------------- */
+function missionMatches(done,who,status,character,hide){
+  const effective=status==="default"?(hide?"remaining":"all"):status;
+  return (effective==="all"||(effective==="complete"?done:!done))&&(character==="all"||who===character||who==="JL");
+}
+function activeMissionPane(){return $("#v-missions [data-pane]:not([hidden])")}
+function updateMissionFilters(){
+  const pane=activeMissionPane();if(!pane)return;
+  const story=pane.id==="storyPane",status=$("#missionFilter").value,character=story?$("#characterFilter").value:"all";
+  $("#characterFilterLabel").hidden=!story;
+  document.body.classList.toggle("mission-filter-override",status!=="default");
+  const rows=$$("li",pane).filter(el=>el.firstElementChild&&el.firstElementChild.classList.contains("ck"));let visible=0,done=0;
+  rows.forEach(el=>{const completed=el.classList.contains("done"),match=missionMatches(completed,el.dataset.character,status,character,S.hide);el.classList.toggle("mission-filtered",!match);if(completed)done++;if(match||el.classList.contains("search-target"))visible++;});
+  $("#missionSummary").innerHTML=`<b>${done} / ${rows.length} terminées</b><div class="progress-track"><i style="width:${rows.length?done/rows.length*100:0}%"></i></div><span class="small mute">${visible} mission${visible===1?"":"s"} affichée${visible===1?"":"s"}</span>`;
+  $("#missionEmpty").hidden=visible>0;
+}
 function renderStory(){
   const cur=chOf((MIS.find(m=>!S.done[m[0]])||MIS[90])[0]);
   $("#storyPane").innerHTML=CHAP.map(c=>{
@@ -892,14 +910,14 @@ function renderStory(){
       const late=c.n>=4,name=c.n===5?sp(esc(m[1])):esc(m[1]);
       const desc=late?sp(esc(m[3])):esc(m[3]);
       const chips=(m[4]||[]).map(([k,t])=>`<span class="tag ${k}">${esc(t)}</span>`).join("");
-      return `<li id="m${m[0]}" class="${S.done[m[0]]?"done":""}">${ck("done",m[0],"Mission "+m[0]+" terminée")}<div><div class="mt"><span class="n">${m[0]}</span>${name}${whoTag(m[2])}</div><p>${desc}</p>${chips?`<div class="chips">${chips}</div>`:""}</div></li>`;
+      return `<li id="m${m[0]}" data-character="${esc(m[2]||"")}" class="${S.done[m[0]]?"done":""}">${ck("done",m[0],"Mission "+m[0]+" terminée")}<div><div class="mt"><span class="n">${m[0]}</span>${name}${whoTag(m[2])}</div><p>${desc}</p>${chips?`<div class="chips">${chips}</div>`:""}</div></li>`;
     }).join("");
     return `<details class="chap" data-ch="${c.n}" ${c.n===cur?"open":""}><summary><span><span class="k">Chapitre ${c.n} · ${list.length} missions</span><br><span class="nm">${c.n===5?sp(esc(c.t)):esc(c.t)}</span></span><span class="pc" data-pc="${c.n}"></span><span class="bar"><i data-bar="${c.n}"></i></span></summary><ul class="ml">${rows}</ul></details>`;
   }).join("")+`<p class="note">Selon les guides, l'ordre de certaines missions peut varier d'une partie à l'autre.</p>`;
 }
 function renderSide(){
   const grp=SIDE.map((g,gi)=>`<details class="chap" open><summary><span><span class="k">Chapitre ${g.c}</span><br><span class="nm">${esc(g.w)}</span></span><span class="pc" data-side="${gi}"></span></summary>${g.note?`<p class="note" style="margin:0 16px 6px">${esc(g.note)}</p>`:""}<ul class="ml">${g.i.map((t,i)=>{const id="s"+gi+"-"+i;return `<li id="${id}" class="${S.side[id]?"done":""}">${ck("side",id,t)}<div><div class="mt">${esc(t)}</div></div></li>`}).join("")}</ul></details>`).join("");
-  const opt=OPT.map((g,gi)=>`<details class="chap"><summary><span><span class="k">Missions optionnelles</span><br><span class="nm">${g.c?"Chapitre "+g.c:esc(g.t)}</span></span></summary><ul class="ml">${g.i.map((t,i)=>{const id="o"+gi+"-"+i;return `<li id="${id}" class="${S.side[id]?"done":""}">${ck("side",id,t)}<div><div class="mt">${esc(t)}</div>${t==="Missing Person"?'<p>Les touristes disparus de Port Gellhorn : deux dénouements.</p>':""}${t.startsWith("This is a Free")?'<div class="chips"><span class="tag m">Manquable</span></div>':""}</div></li>`}).join("")}</ul></details>`).join("");
+  const opt=OPT.map((g,gi)=>`<details class="chap"><summary><span><span class="k">Missions optionnelles</span><br><span class="nm">${g.c?"Chapitre "+g.c:esc(g.t)}</span></span><span class="pc" data-opt="${gi}"></span></summary><ul class="ml">${g.i.map((t,i)=>{const id="o"+gi+"-"+i;return `<li id="${id}" class="${S.side[id]?"done":""}">${ck("side",id,t)}<div><div class="mt">${esc(t)}</div>${t==="Missing Person"?'<p>Les touristes disparus de Port Gellhorn : deux dénouements.</p>':""}${t.startsWith("This is a Free")?'<div class="chips"><span class="tag m">Manquable</span></div>':""}</div></li>`}).join("")}</ul></details>`).join("");
   $("#sidePane").innerHTML=`<h3 style="margin:10px 4px 0">Étrangers &amp; excentriques</h3>${grp}<h3 style="margin:18px 4px 0">Missions optionnelles</h3>${opt}<div class="card"><h3>Les 30 activités</h3><div class="acts">${ACTS.map(a=>`<span class="tag">${esc(a)}</span>`).join("")}</div><p class="small mute" style="margin:10px 0 0">Pas de casino, de golf complet, de bourse ni de commerces à acheter dans cette version.</p></div>`;
 }
 function renderHidden(){
@@ -1035,13 +1053,14 @@ function updateStats(){
   $("#nextBox").innerHTML=nx?`<span class="num">${nx[0]}</span><div style="flex:1"><b>${chOf(nx[0])===5?sp(esc(nx[1])):esc(nx[1])}</b>${whoTag(nx[2])}<div class="small mute">Chapitre ${chOf(nx[0])} · ${chOf(nx[0])>=4?sp(esc(nx[3])):esc(nx[3])}</div></div><button class="btn teal" data-k="done" data-id="${nx[0]}" aria-pressed="false">Fait</button>`:`<div><b>Toutes les missions sont cochées.</b><div class="small mute">Va voir les fins que tu n'as pas encore débloquées.</div></div>`;
   for(const c of CHAP){const n=MIS.filter(m=>m[0]>=c.a&&m[0]<=c.b),d=n.filter(m=>S.done[m[0]]).length;const pc=$(`[data-pc="${c.n}"]`),br=$(`[data-bar="${c.n}"]`);if(pc)pc.textContent=d+"/"+n.length;if(br)br.style.width=(d/n.length*100)+"%";}
   SIDE.forEach((g,gi)=>{const el=$(`[data-side="${gi}"]`);if(el)el.textContent=g.i.filter((_,i)=>S.side["s"+gi+"-"+i]).length+"/"+g.i.length});
+  OPT.forEach((g,gi)=>{const el=$(`[data-opt="${gi}"]`);if(el)el.textContent=g.i.filter((_,i)=>S.side["o"+gi+"-"+i]).length+"/"+g.i.length});
   const sp2=$("#secPc");if(sp2){sp2.textContent=secN+"/"+SEC.length;$("#secBar").style.width=(secN/SEC.length*100)+"%"}
   const gs=$("#garSum");if(gs)gs.textContent=money(GAR.reduce((a,g)=>a+(S.gar[g[0]]?g[3]:0),0));
-  updateCollections();
+  updateCollections();updateMissionFilters();
 }
 function applyPrefs(){
   document.body.classList.toggle("reveal",!!S.reveal);document.body.classList.toggle("hidedone",!!S.hide);
-  $("#swReveal").setAttribute("aria-pressed",!!S.reveal);$("#swHide").setAttribute("aria-pressed",!!S.hide);
+  $("#swReveal").setAttribute("aria-pressed",!!S.reveal);$("#swHide").setAttribute("aria-pressed",!!S.hide);updateMissionFilters();
 }
 function renderAll(){renderStory();renderSide();renderHidden();renderSim();renderEnds();renderGenOpts();renderFavs();renderLooks();renderShops();renderCounters();updateStats();applyPrefs();filterShops();}
 
@@ -1056,6 +1075,7 @@ function setSeg(key){
   const [v]=key.split(":");
   $$(`[data-seg^="${v}:"]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.seg===key));
   $$(`[data-pane^="${v}:"]`).forEach(p=>p.hidden=p.dataset.pane!==key);
+  if(v==="missions")updateMissionFilters();
 }
 function clearSearchTarget(){$$(".search-target").forEach(el=>el.classList.remove("search-target"))}
 function route(){clearSearchTarget();show(location.hash.slice(1)||"accueil");window.scrollTo(0,0)}
@@ -1064,7 +1084,7 @@ function go(v,seg,id){
   clearSearchTarget();show(v);if(seg)setSeg(v+":"+seg);
   if(id){const el=document.getElementById(id);if(el){
     if(v==="boutiques"&&(el.hidden||el.closest(".grp[hidden]"))){$("#shopFind").value="";filterShops();toast("Filtre des boutiques réinitialisé.");}
-    if(v==="missions"&&S.hide&&el.classList.contains("done")){el.classList.add("search-target");}
+    if(v==="missions"){el.classList.add("search-target");}
     for(let d=el.closest("details");d;d=d.parentElement.closest("details"))d.open=true;
     if(v==="accueil"&&el.hidden&&id.startsWith("n-")){$("#collectionFilter").value="all";updateCollections();}
     el.hidden=false;requestAnimationFrame(()=>{el.scrollIntoView({block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")})}}
@@ -1120,7 +1140,7 @@ document.addEventListener("click",e=>{
   const o=t.closest("[data-o]");
   if(o){S.sim[o.dataset.o]=isNaN(+o.dataset.v)?o.dataset.v:+o.dataset.v;save();renderSim();return}
   const sg=t.closest("[data-seg]");
-  if(sg){setSeg(sg.dataset.seg);return}
+  if(sg){clearSearchTarget();setSeg(sg.dataset.seg);return}
   const gb=t.closest("[data-g]");
   if(gb){const f=gb.dataset.g;G[f]=f==="bud"?+gb.dataset.v:gb.dataset.v;renderGenOpts();return}
   const c=t.closest("[data-c]");
@@ -1141,6 +1161,8 @@ $("#gGo").addEventListener("click",generate);
 $("#gSave").addEventListener("click",()=>{if(!G.cur)return;S.favs.unshift(JSON.parse(JSON.stringify(G.cur)));S.favs=S.favs.slice(0,40);save();renderFavs();$("#gSave").disabled=true;$("#gSave").textContent="Look gardé";setTimeout(()=>{$("#gSave").textContent="Garder ce look"},1500)});
 $("#resumeMission").addEventListener("click",()=>{const nx=MIS.find(m=>!S.done[m[0]]);if(nx)go("missions","story","m"+nx[0]);else go("fins");});
 $("#collectionFilter").addEventListener("change",updateCollections);
+for(const id of ["missionFilter","characterFilter"])document.getElementById(id).addEventListener("change",()=>{clearSearchTarget();updateMissionFilters();});
+for(const [id,open] of [["expandChapters",true],["collapseChapters",false]])document.getElementById(id).addEventListener("click",()=>{const pane=activeMissionPane();if(pane)$$("details.chap",pane).forEach(d=>d.open=open);});
 $("#swReveal").addEventListener("click",()=>{S.reveal=!S.reveal;save();applyPrefs()});
 $("#swHide").addEventListener("click",()=>{S.hide=!S.hide;clearSearchTarget();save();applyPrefs()});
 $("#resetBtn").addEventListener("click",()=>{$("#dlg").hidden=false;$("#dlgNo").focus()});
