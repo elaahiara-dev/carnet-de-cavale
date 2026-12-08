@@ -206,4 +206,33 @@ test('animations : navigation, révélation des tenues et respect du mouvement r
     assert.equal(disabled,0,'Le réglage manuel doit neutraliser les animations');
   });
 });
+test('iOS : champs sans zoom automatique, aperçu des animations et diagnostic',async()=>{
+  await withPage(webkit,{width:390,height:844},'light',async page=>{
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    assert.equal(await page.locator('#motionStatus').innerText(),'Animations actives · paysage animé et transitions.');
+    assert.equal(await page.locator('.sea-ripple').evaluate(el=>getComputedStyle(el).animationName),'sea-drift');
+    const sample=await page.evaluate(()=>{
+      document.querySelector('#motionPreview').click();
+      return document.querySelector('#motionSample').getAnimations().length;
+    });
+    assert.ok(sample>0,'Aperçu animé');
+    await page.locator('#bkRestore').click();
+    assert.ok(await page.locator('#bkTxt').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
+    await page.locator('#bkTxt').fill('CAVALE1:');
+    await page.locator('#bkNo').click();
+    await page.locator('#openSearch').click();
+    assert.ok(await page.locator('#q').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
+    await page.locator('#closeSearch').click();
+    await navigate(page,'boutiques');
+    assert.ok(await page.locator('#shopFind').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
+    await navigate(page,'accueil');
+    assert.ok(await page.locator('#themeSelect').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
+    assert.match(await page.locator('#buildInfo').innerText(),/Version 1\.0\.2/);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+    await page.locator('#motionPreview').click();
+    assert.match(await page.locator('#motionStatus').innerText(),/limitées/);
+    assert.equal(await page.locator('.sea-ripple').evaluate(el=>getComputedStyle(el).animationName),'none');
+  });
+});
 test.after(()=>new Promise(resolve=>server.close(resolve)));
