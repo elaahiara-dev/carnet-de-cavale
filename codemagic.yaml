@@ -38,6 +38,8 @@ workflows:
         script: |
           rm -rf www && mkdir -p www/fonts www/licences
           cp index.html www/index.html
+          # Afficher la version et le numéro réel pour identifier le build installé.
+          perl -0pi -e 's#Version 1\.0\.2 · aperçu web#Version $ENV{APP_VERSION} · build $ENV{BUILD_NUMBER}#' www/index.html
 
           # Polices embarquées : l'appli ne se connecte à aucun serveur.
           ok=1
