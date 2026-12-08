@@ -18,9 +18,17 @@
 - **Accessibilité** : libellés des spoilers et état annoncé, clavier, retour du focus, dialogues modaux, mouvement réduit. Validation VoiceOver et conformité complète sur iOS encore nécessaires.
 - **Performances** : mise à jour des indicateurs uniquement si leur contenu change ; rendu des onglets à la première ouverture pour éviter la construction de leurs listes au lancement.
 
+## Animations et micro-interactions (ajout avant TestFlight)
+- Entrées échelonnées des titres, premières cartes et statistiques ; léger mouvement du panorama de l’accueil.
+- Indicateur d’onglet coulissant, retour tactile visuel et ouverture animée des catégories.
+- Animation des coches, de la progression, des compteurs et de la prochaine mission ; révélation des couleurs et pièces d’un look, transitions des résultats du simulateur, des recherches, des dialogues et des notifications.
+- Durées courtes, nombre d’éléments animé borné, annulation lors d’une navigation rapide, aucun média ni dépendance supplémentaire.
+- Interrupteur Animations dans Réglages, mémorisé dans la sauvegarde. Le réglage système de mouvement réduit est prioritaire. Les données et actions ne dépendent pas de la fin des animations.
+- Valider fluidité, transitions et accessibilité sur iPhone/iPad physiques avant diffusion.
+
 ## Tests et preuves
 - `node --test tests/regression.test.mjs` : 17 contrôles de logique, y compris les 192 combinaisons par pièce, les huit scénarios du simulateur, les sauvegardes historiques et les filtres.
-- `node --test tests/browser.test.mjs` : 4 scénarios Chromium/WebKit, incluant la navigation et la progression, les fins et les tenues, un écran compact, la protection des sauvegardes illisibles, et le stockage natif **simulé**. Aucun accès réseau externe pendant les parcours.
+- `node --test tests/browser.test.mjs` : 5 scénarios Chromium/WebKit, incluant la navigation et la progression, les fins et les tenues, un écran compact, la protection des sauvegardes illisibles, le stockage natif **simulé** et les animations (respect du mouvement réduit, désactivation persistante). Aucun accès réseau externe pendant les parcours.
 - `node tests/visual-qa.mjs` (avec BASELINE_HTML ou /tmp/cavale-baseline.html) : 40 captures WebKit des cinq onglets, quatre formats d’écran, deux thèmes, contrôle du débordement horizontal et comparaison de cinq démarrages par version. Polices embarquées servies localement.
 - Workflow GitHub Actions : deux jobs, pas de déploiement. Ubuntu 24.04 pour les navigateurs. Les captures et le rapport JSON sont attachés à l’exécution sous `carnet-cavale-qa` (rétention 14 jours).
 - Premier rapport complet avec les polices locales : https://github.com/elaahiara-dev/carnet-de-cavale/actions/runs/48182803452 — 40 captures, aucune erreur de débordement détectée ; 80,3 ms contre 90,1 ms sur format iPhone compact avant l’optimisation du chargement à la demande. Ces chiffres sont des mesures Chromium sur CI, pas des mesures iOS natives. Consulter le rapport du commit final pour l’effet de l’optimisation.
