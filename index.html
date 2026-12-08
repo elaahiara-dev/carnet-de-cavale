@@ -984,9 +984,14 @@ function animateView(v){
     $$(".wrap>.card",view).slice(0,2).forEach((el,i)=>revealMotion(el,95+i*55,12));
   }else{
     revealMotion($(".vh",view),0,8,280);
-    const items=$$(".wrap>.card,.wrap>.seg,.wrap>.find,.wrap>[data-pane]:not([hidden])",view).filter(el=>!el.hidden).slice(0,4);
-    items.forEach((el,i)=>revealMotion(el,35+Math.min(i,3)*45,10,330));
+    const items=$$(".wrap>.card,.wrap>.find",view).filter(el=>!el.hidden).slice(0,3);
+    items.forEach((el,i)=>revealMotion(el,35+i*45,10,330));
+    const pane=$(".wrap>[data-pane]:not([hidden])",view);if(pane)animatePane(pane,100);
   }
+}
+function animatePane(pane,delay=0){
+  const items=Array.from(pane.children).filter(el=>!el.hidden).slice(0,3);
+  items.forEach((el,i)=>{if(el.tagName==="UL")Array.from(el.children).filter(row=>!row.hidden).slice(0,5).forEach((row,j)=>revealMotion(row,delay+j*20,6,240));else revealMotion(el,delay+i*30,7,260);});
 }
 function popMotion(el){animateMotion(el,[{transform:"scale(1)"},{transform:"scale(1.09)",offset:.45},{transform:"scale(1)"}],270);}
 if(reducedMotion.addEventListener)reducedMotion.addEventListener("change",()=>{if(reducedMotion.matches)stopMotion();});
@@ -1228,12 +1233,12 @@ function show(v){
   if(fresh){updateStats();if(v==="boutiques")filterShops();syncSpoilers(document.getElementById("v-"+v));}
   $$(".tabs a").forEach(a=>{if(a.dataset.tab===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   $(".tabs .in").style.setProperty("--active-tab",String(VIEWS.indexOf(v)));
-  if(activeView!==v){activeView=v;animateView(v);popMotion($(`.tabs a[data-tab="${v}"] svg`));}
+  if(activeView!==v){stopMotion();activeView=v;animateView(v);popMotion($(`.tabs a[data-tab="${v}"] svg`));}
 }
 function setSeg(key){
   const [v]=key.split(":");
   $$(`[data-seg^="${v}:"]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.seg===key));
-  $$(`[data-pane^="${v}:"]`).forEach(p=>{const wasHidden=p.hidden;p.hidden=p.dataset.pane!==key;if(wasHidden&&!p.hidden)revealMotion(p,0,7,250);});
+  $$(`[data-pane^="${v}:"]`).forEach(p=>{const wasHidden=p.hidden;p.hidden=p.dataset.pane!==key;if(wasHidden&&!p.hidden)animatePane(p);});
   if(v==="missions")updateMissionFilters();if(v==="boutiques")filterShops();
 }
 function clearSearchTarget(){$$(".search-target").forEach(el=>el.classList.remove("search-target"))}
