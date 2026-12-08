@@ -453,6 +453,7 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
 </style>
 <div class="sheet" id="search" hidden role="dialog" aria-label="Recherche">
   <div class="bar"><input id="q" type="search" placeholder="Mission, boutique, secret, code…" aria-label="Rechercher dans l'appli" autocomplete="off"><button class="x" id="closeSearch">Fermer</button></div>
+  <div class="search-tools"><label class="small mute" for="searchCategory">Rechercher dans</label><select class="filter-select" id="searchCategory"><option value="all">Toute l’application</option><option value="missions">Missions et secrets</option><option value="fins">Fins</option><option value="tenues">Tenues</option><option value="boutiques">Boutiques et lieux</option><option value="accueil">Collections</option></select><p class="small mute" id="searchCount" role="status"></p></div>
   <ul class="sres" id="sres"></ul>
 </div>
 <div class="dlg" id="dlg" hidden role="alertdialog" aria-labelledby="dlgT">
@@ -468,6 +469,7 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
 </style>
 <style>.mission-overview{margin:4px 0 12px}.mission-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.mission-filters label{font-size:13px;font-weight:600}.mission-overview .row{margin-top:4px}.mission-overview .btn{flex:1}.mission-overview .progress-track{margin:8px 0}.mission-overview #missionEmpty{margin-bottom:0}@media(max-width:350px){.mission-filters{grid-template-columns:1fr}}</style>
 <style>.end-conditions,.fav-detail{margin:8px 0 0}.end-conditions summary,.fav-detail summary{cursor:pointer;color:var(--pinkd);font-size:14px;font-weight:600;padding:10px 0;min-height:44px}.fav-detail ul{padding-left:18px;margin:2px 0 8px}.fav-detail ul li{display:list-item;padding:2px 0;border:0}.shop-filter-tools{align-items:center;justify-content:space-between;margin:6px 0 10px}.shop-filter-tools .btn{font-size:13px}</style>
+<style>.search-tools{max-width:760px;width:100%;margin:0 auto;padding:0 16px}.search-tools p{margin:4px 0}.search-tools .filter-select{margin-bottom:4px}.sres{min-height:0}.end-conditions[open]{border-top:1px solid var(--line)}</style>
 <!-- ===================== POLISSAGE UI / ACCESSIBILITÉ ===================== -->
 <style>
 :root{--pinkd:#b92343;--teal:#08746e;--action:#b92343;--on-teal:#fff}
@@ -1109,9 +1111,9 @@ window.addEventListener("hashchange",route);
 /* ---------------- RECHERCHE ---------------- */
 let IDX=[];
 function buildIdx(){
-  const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  const norm=normalizeSearch;
   IDX=[];
-  MIS.forEach(m=>{const c=chOf(m[0]);IDX.push({k:"Mission "+m[0]+" · chap. "+c,t:c===5?"Mission de fin (spoiler)":m[1],d:c>=4?"":m[3],s:norm(m[1]+" "+m[3]),v:"missions",g:"story",id:"m"+m[0]})});
+  MIS.forEach(m=>{const c=chOf(m[0]);IDX.push({k:"Mission "+m[0]+" · chap. "+c,t:c===5?"Mission de fin (spoiler)":m[1],d:c>=4?"":m[3],spoilerTitle:c===5?m[1]:"",spoilerDetail:c>=4?m[3]:"",s:norm(m[0]+" "+m[1]+" "+m[3]),v:"missions",g:"story",id:"m"+m[0]})});
   SIDE.forEach((g,gi)=>g.i.forEach((t,i)=>IDX.push({k:"Secondaire · "+g.w,t,d:g.note||"",s:norm(t+" "+g.w),v:"missions",g:"side",id:"s"+gi+"-"+i})));
   OPT.forEach((g,gi)=>g.i.forEach((t,i)=>IDX.push({k:"Optionnelle",t,d:g.c?"Chapitre "+g.c:g.t,s:norm(t),v:"missions",g:"side",id:"o"+gi+"-"+i})));
   SEC.forEach(s=>IDX.push({k:"Secret",t:s.t,d:s.w,s:norm(s.t+" "+s.w+" "+(s.code||"")),v:"missions",g:"hidden",id:"x-"+s.id}));
@@ -1129,13 +1131,14 @@ function buildIdx(){
 }
 function doSearch(){
   const q=IDX.norm($("#q").value.trim());
-  const out=$("#sres");
-  if(q.length<2){out.innerHTML=`<li class="mute" style="padding:14px 4px">Tape au moins 2 lettres. Exemples : Nola, Mendez, bunker, 7304, Capri, garage.</li>`;return}
+  const out=$("#sres"),category=$("#searchCategory")?.value||"all",count=$("#searchCount");
+  if(q.length<2){if(count)count.textContent="";out.innerHTML=`<li class="mute" style="padding:14px 4px">Tape au moins 2 lettres. Exemples : Nola, Mendez, bunker, 7304, Capri, garage.</li>`;return}
   const words=q.split(/\s+/);
-  const r=IDX.filter(x=>words.every(w=>x.s.includes(w))).slice(0,60);
+  const matches=IDX.filter(x=>(category==="all"||x.v===category)&&words.every(w=>x.s.includes(w))),r=matches.slice(0,60);
+  if(count)count.textContent=matches.length+" résultat"+(matches.length===1?"":"s")+(matches.length>60?" · 60 affichés, précise ta recherche":"");
   out.innerHTML=r.length?r.map((x,i)=>`<li><button data-r="${IDX.indexOf(x)}"><small>${esc(x.k)}</small><b>${esc(S.reveal&&x.spoilerTitle?x.spoilerTitle:x.t)}</b>${(S.reveal&&x.spoilerDetail)||x.d?`<span>${esc((S.reveal&&x.spoilerDetail)||x.d)}</span>`:""}</button></li>`).join(""):`<li class="mute" style="padding:14px 4px">Rien trouvé pour « ${esc($("#q").value)} ».</li>`;
 }
-function openSearch(){$("#search").hidden=false;$("#q").value="";doSearch();setTimeout(()=>$("#q").focus(),30)}
+function openSearch(){$("#search").hidden=false;$("#q").value="";$("#searchCategory").value="all";doSearch();setTimeout(()=>$("#q").focus(),30)}
 function closeSearch(restoreFocus=true){$("#search").hidden=true;if(restoreFocus)$("#openSearch").focus()}
 
 /* ---------------- ÉVÉNEMENTS ---------------- */
@@ -1152,11 +1155,11 @@ document.addEventListener("click",e=>{
     if(b.classList.contains("btn")){const row=document.getElementById("m"+id);if(row){row.classList.add("done");$(".ck",row).setAttribute("aria-pressed","true")}}
     updateStats();return}
   const o=t.closest("[data-o]");
-  if(o){S.sim[o.dataset.o]=isNaN(+o.dataset.v)?o.dataset.v:+o.dataset.v;save();renderSim();return}
+  if(o){const {o:field,v:value}=o.dataset;S.sim[field]=isNaN(+value)?value:+value;save();renderSim();const next=$(`[data-o="${CSS.escape(field)}"][data-v="${CSS.escape(value)}"]`);if(next)next.focus({preventScroll:true});return}
   const sg=t.closest("[data-seg]");
   if(sg){clearSearchTarget();setSeg(sg.dataset.seg);return}
   const gb=t.closest("[data-g]");
-  if(gb){const f=gb.dataset.g,value=f==="bud"?+gb.dataset.v:gb.dataset.v;if(G[f]!==value){G[f]=value;G.cur=null;$("#gSave").disabled=true;showLook();}renderGenOpts();return}
+  if(gb){const f=gb.dataset.g,value=f==="bud"?+gb.dataset.v:gb.dataset.v;if(G[f]!==value){G[f]=value;G.cur=null;$("#gSave").disabled=true;showLook();}renderGenOpts();const next=$(`[data-g="${CSS.escape(f)}"][data-v="${CSS.escape(String(value))}"]`);if(next)next.focus({preventScroll:true});return}
   const c=t.closest("[data-c]");
   if(c){const k=c.dataset.c,need=CNT.find(x=>x[0]===k)[3];S.cnt[k]=Math.max(0,Math.min(need,(S.cnt[k]||0)+ +c.dataset.d));save();
     const row=document.getElementById("n-"+k),v=S.cnt[k],nd=CNT.find(x=>x[0]===k)[2];$("output",row).textContent=v+" / "+nd;const bar=$(".bar i",row);bar.style.width=Math.min(100,v/nd*100)+"%";bar.classList.toggle("full",v>=nd);updateCollections();return}
@@ -1230,6 +1233,7 @@ $("#bkFile").addEventListener("change",async e=>{
 $("#openSearch").addEventListener("click",openSearch);
 $("#closeSearch").addEventListener("click",()=>closeSearch());
 $("#q").addEventListener("input",doSearch);
+$("#searchCategory").addEventListener("change",doSearch);
 $("#shopFind").addEventListener("input",filterShops);
 $("#shopClear").addEventListener("click",()=>{$("#shopFind").value="";filterShops();$("#shopFind").focus();});
 
