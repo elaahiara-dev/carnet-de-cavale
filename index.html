@@ -150,7 +150,7 @@ button{font:inherit;color:inherit}
     </div>
 
     <div class="card">
-      <h3>Réglages</h3>
+      <h3>Réglages</h3><div class="set"><label for="themeSelect"><b>Apparence</b><div class="small mute">Thème clair, sombre ou réglage de l’appareil.</div></label><select id="themeSelect" class="filter-select"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div>
       <div class="set"><div><b>Afficher tous les spoilers</b><div class="small mute">Sinon, touche un texte flouté pour le lire.</div></div><button class="sw" id="swReveal" aria-pressed="false" aria-label="Afficher tous les spoilers"></button></div>
       <div class="set"><div><b>Masquer les missions terminées</b></div><button class="sw" id="swHide" aria-pressed="false" aria-label="Masquer les missions terminées"></button></div>
       <div class="set"><div><b>Sauvegarde</b><div class="small mute" id="syncLine" role="status">Enregistrée sur cet appareil.</div><div class="small mute" id="saveDate"></div></div></div>
@@ -451,15 +451,15 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
 #bkTxt{width:100%;min-height:120px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;resize:vertical;word-break:break-all}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:70;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:600;max-width:min(92vw,420px);text-align:center;box-shadow:0 6px 20px #0004}
 </style>
-<div class="sheet" id="search" hidden role="dialog" aria-label="Recherche">
+<div class="sheet" id="search" hidden role="dialog" aria-modal="true" aria-label="Recherche">
   <div class="bar"><input id="q" type="search" placeholder="Mission, boutique, secret, code…" aria-label="Rechercher dans l'appli" autocomplete="off"><button class="x" id="closeSearch">Fermer</button></div>
   <div class="search-tools"><label class="small mute" for="searchCategory">Rechercher dans</label><select class="filter-select" id="searchCategory"><option value="all">Toute l’application</option><option value="missions">Missions et secrets</option><option value="fins">Fins</option><option value="tenues">Tenues</option><option value="boutiques">Boutiques et lieux</option><option value="accueil">Collections</option></select><p class="small mute" id="searchCount" role="status"></p></div>
   <ul class="sres" id="sres"></ul>
 </div>
-<div class="dlg" id="dlg" hidden role="alertdialog" aria-labelledby="dlgT">
+<div class="dlg" id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT">
   <div><h3 id="dlgT">Tout remettre à zéro ?</h3><p>Missions cochées, compteurs, fins vues et looks gardés seront effacés. Une copie de secours sera conservée avant l’opération.</p><div class="row"><button class="btn alt" id="dlgNo">Annuler</button><button class="btn" id="dlgYes">Effacer</button></div></div>
 </div>
-<div class="dlg" id="bk" hidden role="dialog" aria-labelledby="bkT">
+<div class="dlg" id="bk" hidden role="dialog" aria-modal="true" aria-labelledby="bkT">
   <div><h3 id="bkT">Sauvegarde</h3><p id="bkMsg"></p><textarea id="bkTxt" rows="5" aria-label="Code de sauvegarde" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><p class="small" id="bkErr" role="alert" style="color:var(--pinkd);margin:6px 0 0"></p><div class="row"><button class="btn alt" id="bkNo">Fermer</button><button class="btn" id="bkYes">Restaurer</button></div></div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -470,6 +470,7 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
 <style>.mission-overview{margin:4px 0 12px}.mission-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.mission-filters label{font-size:13px;font-weight:600}.mission-overview .row{margin-top:4px}.mission-overview .btn{flex:1}.mission-overview .progress-track{margin:8px 0}.mission-overview #missionEmpty{margin-bottom:0}@media(max-width:350px){.mission-filters{grid-template-columns:1fr}}</style>
 <style>.end-conditions,.fav-detail{margin:8px 0 0}.end-conditions summary,.fav-detail summary{cursor:pointer;color:var(--pinkd);font-size:14px;font-weight:600;padding:10px 0;min-height:44px}.fav-detail ul{padding-left:18px;margin:2px 0 8px}.fav-detail ul li{display:list-item;padding:2px 0;border:0}.shop-filter-tools{align-items:center;justify-content:space-between;margin:6px 0 10px}.shop-filter-tools .btn{font-size:13px}</style>
 <style>.search-tools{max-width:760px;width:100%;margin:0 auto;padding:0 16px}.search-tools p{margin:4px 0}.search-tools .filter-select{margin-bottom:4px}.sres{min-height:0}.end-conditions[open]{border-top:1px solid var(--line)}</style>
+<style>#themeSelect{width:auto;min-width:120px;margin:0}#themeSelect option{color:var(--ink);background:var(--card)}@media(max-width:390px){#themeSelect{width:100%}}[tabindex="-1"]:focus-visible{outline:2px solid var(--sun);outline-offset:3px}</style>
 <!-- ===================== POLISSAGE UI / ACCESSIBILITÉ ===================== -->
 <style>
 :root{--pinkd:#b92343;--teal:#08746e;--action:#b92343;--on-teal:#fff}
@@ -784,7 +785,7 @@ const LOOKS=[
 
 /* ---------------- ÉTAT & SAUVEGARDE ---------------- */
 const KEY="carnet-cavale-v1",OLDKEY="codex-leonida-v1",PFX="CAVALE1:",RECOVERY=KEY+"-recovery",SCHEMA=1;
-const blank=()=>({version:SCHEMA,done:{},side:{},sec:{},end:{},gar:{},cnt:{},favs:[],reveal:false,hide:false,sim:{rel:4,broke:0,pj:0,pl:0,sav:2,mendez:"shoot",br:"swim",exit:1,tw:"defend"},t:0});
+const blank=()=>({version:SCHEMA,done:{},side:{},sec:{},end:{},gar:{},cnt:{},favs:[],reveal:false,hide:false,theme:"auto",sim:{rel:4,broke:0,pj:0,pl:0,sav:2,mendez:"shoot",br:"swim",exit:1,tw:"defend"},t:0});
 const isObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
 // Remet toute sauvegarde (locale, native, compte ou code collé) dans un format sûr.
 function clean(d){
@@ -796,8 +797,9 @@ function clean(d){
     sty:f.sty.slice(0,60),
     pal:(Array.isArray(f.pal)?f.pal:[]).filter(h=>typeof h==="string"&&/^#[0-9a-f]{3,8}$/i.test(h)).slice(0,4),
     parts:f.parts.filter(isObj).slice(0,2).map(q=>({w:q.w==="J"?"J":"L",items:(Array.isArray(q.items)?q.items:[]).filter(isObj).slice(0,6).map(x=>({lab:String(x.lab||"").slice(0,30),n:String(x.n||"").slice(0,90),shop:String(x.shop||"").slice(0,60)}))}))}));
-  o.reveal=d.reveal===true;o.hide=d.hide===true;
-  if(isObj(d.sim))for(const k of Object.keys(o.sim))if(typeof d.sim[k]===typeof o.sim[k])o.sim[k]=d.sim[k];
+  o.reveal=d.reveal===true;o.hide=d.hide===true;o.theme=["auto","light","dark"].includes(d.theme)?d.theme:"auto";
+  const allowed={rel:[1,2,3,4],broke:[0,1],pj:[0,1,2,3,4],pl:[0,1,2,3,4],sav:[0,1,2],mendez:["shoot","deal"],br:["swim","nosurr"],exit:[0,1],tw:["defend","down"]};
+  if(isObj(d.sim))for(const k of Object.keys(o.sim))if(allowed[k].includes(d.sim[k]))o.sim[k]=d.sim[k];
   o.t=Number.isFinite(d.t)&&d.t>=0&&d.t<=8640000000000000?d.t:0;
   return o;
 }
@@ -835,6 +837,7 @@ async function replaceProgress(d){
     const local=storeLocal(RECOVERY,json),native=await storeNative(RECOVERY,json);
     if(!local&&!native){toast("Copie de secours impossible. Opération annulée.");return false;}
     recovery=previous;showRecovery();
+    if(S.t!==previous.state.t){toast("La progression a changé pendant la copie. Réessaie sans modifier les données.");return false;}
     const oldT=S.t;S=d;S.t=Math.max(oldT||0,S.t||0);
     const persisted=await save();
     if(!persisted){clearTimeout(saveT);S=previous.state;renderAll();updateSaveDate();toast("Échec de sauvegarde. Progression précédente rétablie.");return false;}
@@ -1074,6 +1077,8 @@ function updateStats(){
   updateCollections();updateMissionFilters();updateEndProgress();
 }
 function applyPrefs(){
+  if(S.theme==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=S.theme;
+  $("#themeSelect").value=S.theme;
   document.body.classList.toggle("reveal",!!S.reveal);document.body.classList.toggle("hidedone",!!S.hide);
   $("#swReveal").setAttribute("aria-pressed",!!S.reveal);$("#swHide").setAttribute("aria-pressed",!!S.hide);updateMissionFilters();
 }
@@ -1093,17 +1098,17 @@ function setSeg(key){
   if(v==="missions")updateMissionFilters();if(v==="boutiques")filterShops();
 }
 function clearSearchTarget(){$$(".search-target").forEach(el=>el.classList.remove("search-target"))}
-function route(){clearSearchTarget();show(location.hash.slice(1)||"accueil");window.scrollTo(0,0)}
+function route(){clearSearchTarget();const v=location.hash.slice(1)||"accueil";show(v);if(v==="missions")updateMissionFilters();window.scrollTo(0,0)}
 function go(v,seg,id){
   if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);
   clearSearchTarget();show(v);if(seg)setSeg(v+":"+seg);
   if(id){const el=document.getElementById(id);if(el){
     if(v==="boutiques"&&(el.hidden||el.closest(".grp[hidden]"))){$("#shopFind").value="";filterShops();toast("Filtre des boutiques réinitialisé.");}
-    if(v==="missions"){el.classList.add("search-target");}
+    if(v==="missions"){el.classList.add("search-target");updateMissionFilters();}
     for(let d=el.closest("details");d;d=d.parentElement.closest("details"))d.open=true;
     if(v==="fins"&&el.hidden){$("#endFilter").value="all";updateEndProgress();}
     if(v==="accueil"&&el.hidden&&id.startsWith("n-")){$("#collectionFilter").value="all";updateCollections();}
-    el.hidden=false;requestAnimationFrame(()=>{el.scrollIntoView({block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")})}}
+    el.hidden=false;requestAnimationFrame(()=>{el.setAttribute("tabindex","-1");el.focus({preventScroll:true});el.scrollIntoView({block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")})}}
   else window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
@@ -1170,7 +1175,8 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{
   if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("sp")){e.preventDefault();e.target.classList.add("on")}
-  if(e.key==="Escape"){if(!$("#search").hidden)closeSearch();if(!$("#dlg").hidden)$("#dlg").hidden=true;if(!$("#bk").hidden)$("#bk").hidden=true}
+  if(e.key==="Escape"){if(destructiveBusy)return;if(!$("#search").hidden)closeSearch();if(!$("#dlg").hidden)closeModal("dlg");if(!$("#bk").hidden)closeModal("bk");}
+  if(e.key==="Tab"){const modal=["bk","dlg","search"].map(id=>document.getElementById(id)).find(el=>!el.hidden);if(!modal)return;const focusable=$$("button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex=\"0\"]",modal).filter(el=>el.getClientRects().length);if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&(document.activeElement===first||!modal.contains(document.activeElement))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||!modal.contains(document.activeElement))){e.preventDefault();first.focus()}}
 });
 $("#simReset").addEventListener("click",()=>{if(!window.confirm("Réinitialiser uniquement les paramètres du simulateur ? Tes fins découvertes seront conservées."))return;S.sim=blank().sim;save();renderSim();toast("Simulateur réinitialisé.");});
 $("#endFilter").addEventListener("change",updateEndProgress);
@@ -1182,14 +1188,19 @@ $("#resumeMission").addEventListener("click",()=>{const nx=MIS.find(m=>!S.done[m
 $("#collectionFilter").addEventListener("change",updateCollections);
 for(const id of ["missionFilter","characterFilter"])document.getElementById(id).addEventListener("change",()=>{clearSearchTarget();updateMissionFilters();});
 for(const [id,open] of [["expandChapters",true],["collapseChapters",false]])document.getElementById(id).addEventListener("click",()=>{const pane=activeMissionPane();if(pane)$$("details.chap",pane).forEach(d=>d.open=open);});
+$("#themeSelect").addEventListener("change",e=>{S.theme=e.target.value;save();applyPrefs();});
 $("#swReveal").addEventListener("click",()=>{S.reveal=!S.reveal;save();applyPrefs()});
 $("#swHide").addEventListener("click",()=>{S.hide=!S.hide;clearSearchTarget();save();applyPrefs()});
-$("#resetBtn").addEventListener("click",()=>{$("#dlg").hidden=false;$("#dlgNo").focus()});
-$("#dlgNo").addEventListener("click",()=>{$("#dlg").hidden=true});
-$("#dlgYes").addEventListener("click",async()=>{if(await replaceProgress(blank())){$("#dlg").hidden=true;toast("Progression remise à zéro. Annulation disponible.");}});
+const modalOrigins={};
+function rememberModal(id){modalOrigins[id]=document.activeElement;}
+function closeModal(id){document.getElementById(id).hidden=true;const el=modalOrigins[id];if(el&&el.isConnected)el.focus({preventScroll:true});delete modalOrigins[id];}
+$("#resetBtn").addEventListener("click",()=>{rememberModal("dlg");$("#dlg").hidden=false;$("#dlgNo").focus()});
+$("#dlgNo").addEventListener("click",()=>{if(!destructiveBusy)closeModal("dlg");});
+$("#dlgYes").addEventListener("click",async()=>{if(await replaceProgress(blank())){closeModal("dlg");toast("Progression remise à zéro. Annulation disponible.");}});
 let toastT=null;
 function toast(msg){const el=$("#toast");el.textContent=msg;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},2600)}
 function openBk(kind,code){
+  if($("#bk").hidden)rememberModal("bk");
   const ta=$("#bkTxt");$("#bkErr").textContent="";$("#bk").dataset.kind=kind;
   if(kind==="show"){$("#bkT").textContent="Ta sauvegarde";$("#bkMsg").textContent="Sélectionne tout le code, copie-le, puis garde-le dans tes Notes.";ta.value=code;ta.readOnly=true;$("#bkYes").hidden=true;$("#bkNo").textContent="Fermer";}
   else{$("#bkT").textContent="Restaurer une sauvegarde";$("#bkMsg").textContent="Colle ton code de sauvegarde. Il remplacera ta progression actuelle sur cet appareil.";ta.value="";ta.readOnly=false;$("#bkYes").hidden=false;$("#bkNo").textContent="Annuler";}
@@ -1201,12 +1212,12 @@ $("#bkCopy").addEventListener("click",()=>{
   try{const pr=navigator.clipboard&&navigator.clipboard.writeText(code);if(pr&&pr.then)pr.then(done,()=>openBk("show",code));else openBk("show",code);}catch(e){openBk("show",code)}
 });
 $("#bkRestore").addEventListener("click",()=>openBk("restore"));
-$("#bkNo").addEventListener("click",()=>{$("#bk").hidden=true});
+$("#bkNo").addEventListener("click",()=>{if(!destructiveBusy)closeModal("bk");});
 $("#bkYes").addEventListener("click",async()=>{
   const d=readCode($("#bkTxt").value);
   if(!d){$("#bkErr").textContent="Ce code n'est pas valide. Vérifie qu'il commence par "+PFX+" et qu'il est complet.";return}
   if(!window.confirm("Remplacer ta progression actuelle ?\nActuelle : "+summary(S)+"\nImportée : "+summary(d)))return;
-  if(await replaceProgress(d)){$("#bk").hidden=true;toast("Progression restaurée. Annulation disponible.");}
+  if(await replaceProgress(d)){closeModal("bk");toast("Progression restaurée. Annulation disponible.");}
 });
 $("#bkUndo").addEventListener("click",async()=>{
   const d=recovery&&clean(recovery.state);if(!d)return;
