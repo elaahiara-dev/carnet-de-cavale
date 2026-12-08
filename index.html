@@ -953,6 +953,7 @@ function missionMatches(done,who,status,character,hide){
 }
 function activeMissionPane(){return $("#v-missions [data-pane]:not([hidden])")}
 function updateMissionFilters(){
+  if(!renderedViews.has("missions"))return;
   const pane=activeMissionPane();if(!pane)return;
   const story=pane.id==="storyPane",status=$("#missionFilter").value,character=story?$("#characterFilter").value:"all";
   $("#characterFilterLabel").hidden=!story;
@@ -1025,6 +1026,7 @@ function bestGap(s){
   return g;
 }
 function updateEndProgress(){
+  if(!renderedViews.has("fins"))return;
   const count=ENDS.filter(e=>S.end[e.id]).length,mode=$("#endFilter").value;
   setMarkup($("#endProgress"),`<b>${count} / ${ENDS.length} fins découvertes</b><div class="progress-track"><i style="width:${count/ENDS.length*100}%"></i></div>`);
   let visible=0;ENDS.forEach(e=>{const el=document.getElementById("f-"+e.id),seen=!!S.end[e.id];el.hidden=mode==="complete"?!seen:mode==="remaining"?seen:false;if(!el.hidden)visible++;});$("#endEmpty").hidden=visible>0;
@@ -1090,6 +1092,7 @@ function renderShops(){
 function normalizeSearch(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
 function matchesSearch(text,query){const s=normalizeSearch(text),q=normalizeSearch(query);return !q||q.split(/\s+/).every(w=>s.includes(w))}
 function filterShops(){
+  if(!renderedViews.has("boutiques"))return;
   const q=$("#shopFind").value;
   $$("#v-boutiques li[data-s]").forEach(li=>{li.hidden=!matchesSearch(li.dataset.s,q)});
   $$("#v-boutiques .grp").forEach(g=>{const l=$$("li[data-s]",g);if(l.length)g.hidden=l.every(x=>x.hidden)});
@@ -1135,13 +1138,31 @@ function applyPrefs(){
   document.body.classList.toggle("reveal",!!S.reveal);document.body.classList.toggle("hidedone",!!S.hide);
   $("#swReveal").setAttribute("aria-pressed",!!S.reveal);$("#swHide").setAttribute("aria-pressed",!!S.hide);syncSpoilers();updateMissionFilters();
 }
-function renderAll(){renderStory();renderSide();renderHidden();renderSim();renderEnds();renderGenOpts();renderFavs();renderLooks();renderShops();renderCounters();updateStats();applyPrefs();filterShops();}
+const renderedViews=new Set();
+function ensureView(v){
+  if(renderedViews.has(v))return;
+  if(v==="accueil")renderCounters();
+  else if(v==="missions"){renderStory();renderSide();renderHidden();}
+  else if(v==="fins"){renderSim();renderEnds();}
+  else if(v==="tenues"){renderGenOpts();renderFavs();renderLooks();}
+  else if(v==="boutiques")renderShops();
+  renderedViews.add(v);
+}
+function renderAll(){
+  renderedViews.clear();renderedMarkup.delete($("#nextBox"));
+  for(const id of ["storyPane","sidePane","hiddenPane","endList","favList","lookList","cloPane","shoPane","gunPane","carPane"])document.getElementById(id).replaceChildren();
+  ensureView("accueil");
+  const current=location.hash.slice(1)||"accueil";if(VIEWS.includes(current))ensureView(current);
+  updateStats();applyPrefs();filterShops();
+}
 
 /* ---------------- NAVIGATION ---------------- */
 const VIEWS=["accueil","missions","fins","tenues","boutiques"];
 function show(v){
   if(!VIEWS.includes(v))v="accueil";
+  const fresh=!renderedViews.has(v);ensureView(v);
   $$(".view").forEach(s=>s.hidden=s.dataset.v!==v);
+  if(fresh){updateStats();if(v==="boutiques")filterShops();syncSpoilers(document.getElementById("v-"+v));}
   $$(".tabs a").forEach(a=>{if(a.dataset.tab===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 }
 function setSeg(key){
