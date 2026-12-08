@@ -965,7 +965,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const renderedMarkup=new WeakMap();
 const motionAnimations=new Map();
 const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
-function motionEnabled(){return S.motion!==false&&!reducedMotion.matches;}
+function motionEnabled(){return S.motion!==false&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;}
 function stopMotion(){for(const animation of motionAnimations.values())animation.cancel();motionAnimations.clear();}
 function animateMotion(el,frames,duration=320,delay=0){
   if(!el||!el.animate||!motionEnabled())return;
@@ -994,7 +994,8 @@ function animatePane(pane,delay=0){
   items.forEach((el,i)=>{if(el.tagName==="UL")Array.from(el.children).filter(row=>!row.hidden).slice(0,5).forEach((row,j)=>revealMotion(row,delay+j*20,6,240));else revealMotion(el,delay+i*30,7,260);});
 }
 function popMotion(el){animateMotion(el,[{transform:"scale(1)"},{transform:"scale(1.09)",offset:.45},{transform:"scale(1)"}],270);}
-if(reducedMotion.addEventListener)reducedMotion.addEventListener("change",()=>{if(reducedMotion.matches)stopMotion();});
+if(reducedMotion.addEventListener)reducedMotion.addEventListener("change",e=>{if(e.matches||!motionEnabled())stopMotion();});
+else if(reducedMotion.addListener)reducedMotion.addListener(e=>{if(e.matches||!motionEnabled())stopMotion();});
 function setMarkup(el,markup){if(renderedMarkup.get(el)!==markup){el.innerHTML=markup;renderedMarkup.set(el,markup);return true}return false}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sp=(t,cls="")=>`<span class="sp ${cls}" role="button" tabindex="0" aria-pressed="${!!S.reveal}" aria-label="${S.reveal?esc(t.replace(/<[^>]*>/g,"")):"Spoiler, activer pour révéler"}">${t}</span>`;
