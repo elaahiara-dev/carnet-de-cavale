@@ -274,19 +274,19 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
       <div class="res" id="simRes" aria-live="polite"></div><div class="row"><button class="btn alt" id="simReset">Réinitialiser le simulateur</button></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="bestEnding">
       <h3>Check-list de la meilleure fin</h3>
-      <ol class="best">
+      <details class="end-conditions"><summary>Consulter les conseils (spoilers)</summary><ol class="best">
         <li>Relation au maximum : <b>4/4 Hot Together</b> au début de <i>Protective Custody</i>.</li>
         <li>Profil <b>Professionnel</b> (ou au pire Endurci) pour Jason <u>et</u> Lucia.</li>
         <li><b>2 000 000 $</b> déposés sur l'épargne familiale BuckMe avant <i>Protective Custody</i>.</li>
         <li>Tirer sur Mendez quand le choix apparaît.</li>
         <li>Sur le pont : « Nage qui peut » (<i>Swim for it</i>), puis appuyer sur <b>Sortir</b> à temps.</li>
         <li class="mute">Conseillé par certains guides : avoir donné de l'argent à la tante de Lucia pour Tomás.</li>
-      </ol>
+      </ol></details>
     </div>
 
-    <div class="card">
+    <div class="card" id="endingTracker">
       <h3>Les 8 scénarios suivis</h3>
       <p class="small mute" style="margin:0 0 6px">Coche celles que tu as vues. Certains guides recensent des variantes supplémentaires. Noms et dénouements floutés.</p>
       <div id="endProgress" class="progress-overview" aria-live="polite"></div><label class="small mute" for="endFilter">Afficher les fins</label><select class="filter-select" id="endFilter"><option value="all">Toutes</option><option value="remaining">À découvrir</option><option value="complete">Déjà vues</option></select><ul class="endl" id="endList"></ul><p class="note" id="endEmpty" hidden>Aucune fin dans ce filtre.</p>
@@ -356,21 +356,21 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
       <div id="gOut" aria-live="polite"></div>
       <p class="small mute" style="margin:10px 0 0">Les pièces sont des idées de style : la boutique indiquée est celle dont le rayon correspond. Les noms exacts des vêtements varient en jeu.</p>
     </div>
-    <div class="card">
+    <div class="card" id="savedLooks">
       <h3>Mes looks gardés <span id="favCount" class="small mute"></span></h3>
       <ul class="favs" id="favList"></ul>
     </div>
-    <div class="card">
+    <div class="card" id="shopLooks">
       <h3>Tenues repérées en boutique</h3>
       <ul class="ll" id="lookList"></ul>
       <p class="small mute" style="margin:8px 0 0">Prix relevés en jeu par la communauté ; ils peuvent varier.</p>
     </div>
-    <div class="card">
+    <div class="card" id="styleTips">
       <h3>Astuces de style</h3>
       <ul>
         <li>Pendant un braquage, la police retient ta tenue : garde une tenue de rechange dans le coffre.</li>
         <li>Les maillots de bain de Lucia se composent pièce par pièce chez <b>De'luge Swimwear</b> (Ocean Beach, à l'étage).</li>
-        <li>18 salons de coiffure et 3 salons de tatouage : The Inked Mermaid (Key Lento), Cross My Heart Tattoos (Vice City) et Electric Fang (Stockyard, Édition Ultimate).</li>
+        <li>Les guides recensent 18 salons de coiffure et davantage de salons de tatouage. Exemples : The Inked Mermaid (Key Lento), Cross My Heart Tattoos (Vice City) et Electric Fang (Stockyard, Édition Ultimate).</li>
         <li>Les magazines de tatouages et les montres de luxe se scannent avec WAiNK et débloquent des styles (70 sur 79 pour le 100 %).</li>
       </ul>
     </div>
@@ -526,6 +526,46 @@ details.chap[open]>summary .nm::after{content:" −"}
 }
 @media(hover:hover) and (pointer:fine){
   .btn:not(:disabled):hover,.tabs a:hover{filter:brightness(.93)}
+}
+
+/* Mise en page finale : lecture confortable sur téléphone et tablette. */
+.vh{padding:24px 0 10px}.vh h2{color:var(--ink)}.vh p{max-width:62ch}
+.view .card>h3{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.view .card>h3::before{content:"";width:5px;height:20px;border-radius:4px;background:var(--pinkd);flex:none;align-self:center}
+.view .card>h3 #favCount{margin-left:auto}
+.card,.chap,.grp{overflow-wrap:anywhere}
+.card>ul:not(.favs):not(.ll):not(.endl):not(.warn):not(.sl){padding-left:20px}
+.opts{gap:8px}.opts button{white-space:normal;line-height:1.3}
+.seg{padding-block:10px 12px}
+#v-tenues .gen .row>.btn{flex:1}
+#v-fins .sim .q,#v-tenues .gen .q{margin-top:20px}
+#v-fins .res{border:1px solid var(--line);border-radius:16px;padding:14px}
+#v-boutiques .find{font-size:16px}
+#v-boutiques .grp h4{padding-left:4px}
+#v-accueil .stats .stat b{font-size:clamp(22px,6vw,28px)}
+.stat span{font-size:13px;font-weight:600}
+.stat{position:relative}
+.stat::after{content:"›";position:absolute;right:9px;top:7px;color:var(--mute)}
+.end-conditions summary{line-height:1.35}
+@media(min-width:1000px){
+  #v-fins>.wrap,#v-tenues>.wrap{max-width:1040px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  #v-fins>.wrap>.vh,#v-tenues>.wrap>.vh{grid-column:1/-1}
+  #v-fins>.wrap>.card,#v-tenues>.wrap>.card{margin:0}
+  #sim{grid-column:1;grid-row:2/4}
+  #bestEnding{grid-column:2;grid-row:2}
+  #endingTracker{grid-column:2;grid-row:3}
+  #v-tenues .gen{grid-column:1;grid-row:2/4}
+  #savedLooks{grid-column:2;grid-row:2}
+  #shopLooks{grid-column:2;grid-row:3}
+  #styleTips{grid-column:1/-1}
+}
+@media(max-width:360px){
+  .logo{font-size:18px}.logo small{font-size:11px}
+  .card{padding:12px}.wrap{padding-inline:10px}
+  .lvl{grid-template-columns:repeat(2,minmax(0,1fr))}.prof{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .two{grid-template-columns:1fr}
+  .row>.btn{flex:1 1 auto}
+  .tabs a{font-size:10px}.tabs a svg{width:24px;height:24px}
 }
 </style>
 
@@ -890,7 +930,9 @@ function readCode(txt){if(String(txt||"").length>1000000)return null;const t=Str
 /* ---------------- OUTILS ---------------- */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const sp=(t,cls="")=>`<span class="sp ${cls}" role="button" tabindex="0" aria-label="Spoiler, touche pour révéler">${t}</span>`;
+const sp=(t,cls="")=>`<span class="sp ${cls}" role="button" tabindex="0" aria-pressed="${!!S.reveal}" aria-label="${S.reveal?esc(t.replace(/<[^>]*>/g,"")):"Spoiler, activer pour révéler"}">${t}</span>`;
+function syncSpoilers(root=document){$$(".sp",root).forEach(el=>{const shown=S.reveal||el.classList.contains("on");el.setAttribute("aria-pressed",String(shown));el.setAttribute("aria-label",shown?el.textContent:"Spoiler, activer pour révéler")});}
+function toggleSpoiler(el){if(S.reveal)return;el.classList.toggle("on");syncSpoilers(el.parentElement);}
 const CHECK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const ck=(k,id,label)=>`<button class="ck" data-k="${k}" data-id="${esc(id)}" aria-pressed="${!!S[k][id]}" aria-label="${esc(label)}">${CHECK}</button>`;
 const money=n=>n.toLocaleString("fr-FR").replace(/ /g," ")+" $";
@@ -1084,7 +1126,7 @@ function applyPrefs(){
   if(S.theme==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=S.theme;
   $("#themeSelect").value=S.theme;
   document.body.classList.toggle("reveal",!!S.reveal);document.body.classList.toggle("hidedone",!!S.hide);
-  $("#swReveal").setAttribute("aria-pressed",!!S.reveal);$("#swHide").setAttribute("aria-pressed",!!S.hide);updateMissionFilters();
+  $("#swReveal").setAttribute("aria-pressed",!!S.reveal);$("#swHide").setAttribute("aria-pressed",!!S.hide);syncSpoilers();updateMissionFilters();
 }
 function renderAll(){renderStory();renderSide();renderHidden();renderSim();renderEnds();renderGenOpts();renderFavs();renderLooks();renderShops();renderCounters();updateStats();applyPrefs();filterShops();}
 
@@ -1155,7 +1197,7 @@ document.addEventListener("click",e=>{
   const t=e.target;
   if(destructiveBusy){e.preventDefault();return;}
   const spo=t.closest(".sp");
-  if(spo&&!document.body.classList.contains("reveal")&&!spo.classList.contains("on")){spo.classList.add("on");e.stopPropagation();e.preventDefault();return}
+  if(spo&&!S.reveal){toggleSpoiler(spo);e.stopPropagation();e.preventDefault();return}
   const dest=t.closest("[data-dest]");if(dest){const [v,seg]=dest.dataset.dest.split(":");go(v,seg);return;}
   const b=t.closest("[data-k]");
   if(b){const k=b.dataset.k,id=b.dataset.id;S[k][id]=!S[k][id];if(!S[k][id])delete S[k][id];save();
@@ -1178,7 +1220,7 @@ document.addEventListener("click",e=>{
   if(r){const x=IDX[+r.dataset.r];closeSearch(false);if(x.sty){G.sty=x.sty;G.cur=null;$("#gSave").disabled=true;showLook();renderGenOpts();go("tenues")}else go(x.v,x.g,x.id);return}
 });
 document.addEventListener("keydown",e=>{
-  if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("sp")){e.preventDefault();e.target.classList.add("on")}
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("sp")){e.preventDefault();toggleSpoiler(e.target)}
   if(e.key==="Escape"){if(destructiveBusy)return;if(!$("#search").hidden)closeSearch();if(!$("#dlg").hidden)closeModal("dlg");if(!$("#bk").hidden)closeModal("bk");}
   if(e.key==="Tab"){const modal=["bk","dlg","search"].map(id=>document.getElementById(id)).find(el=>!el.hidden);if(!modal)return;const focusable=$$("button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex=\"0\"]",modal).filter(el=>el.getClientRects().length);if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&(document.activeElement===first||!modal.contains(document.activeElement))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||!modal.contains(document.activeElement))){e.preventDefault();first.focus()}}
 });
@@ -1193,7 +1235,7 @@ $("#collectionFilter").addEventListener("change",updateCollections);
 for(const id of ["missionFilter","characterFilter"])document.getElementById(id).addEventListener("change",()=>{clearSearchTarget();updateMissionFilters();});
 for(const [id,open] of [["expandChapters",true],["collapseChapters",false]])document.getElementById(id).addEventListener("click",()=>{const pane=activeMissionPane();if(pane)$$("details.chap",pane).forEach(d=>d.open=open);});
 $("#themeSelect").addEventListener("change",e=>{S.theme=e.target.value;save();applyPrefs();});
-$("#swReveal").addEventListener("click",()=>{S.reveal=!S.reveal;save();applyPrefs()});
+$("#swReveal").addEventListener("click",()=>{S.reveal=!S.reveal;if(!S.reveal)$$(".sp.on").forEach(el=>el.classList.remove("on"));save();applyPrefs()});
 $("#swHide").addEventListener("click",()=>{S.hide=!S.hide;clearSearchTarget();save();applyPrefs()});
 const modalOrigins={};
 function rememberModal(id){modalOrigins[id]=document.activeElement;}
