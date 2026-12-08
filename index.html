@@ -929,6 +929,8 @@ function readCode(txt){if(String(txt||"").length>1000000)return null;const t=Str
 
 /* ---------------- OUTILS ---------------- */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const renderedMarkup=new WeakMap();
+function setMarkup(el,markup){if(renderedMarkup.get(el)!==markup){el.innerHTML=markup;renderedMarkup.set(el,markup);return true}return false}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sp=(t,cls="")=>`<span class="sp ${cls}" role="button" tabindex="0" aria-pressed="${!!S.reveal}" aria-label="${S.reveal?esc(t.replace(/<[^>]*>/g,"")):"Spoiler, activer pour révéler"}">${t}</span>`;
 function syncSpoilers(root=document){$$(".sp",root).forEach(el=>{const shown=S.reveal||el.classList.contains("on");el.setAttribute("aria-pressed",String(shown));el.setAttribute("aria-label",shown?el.textContent:"Spoiler, activer pour révéler")});}
@@ -952,11 +954,11 @@ function updateMissionFilters(){
   document.body.classList.toggle("mission-filter-override",status!=="default");
   const rows=$$("li",pane).filter(el=>el.firstElementChild&&el.firstElementChild.classList.contains("ck"));let visible=0,done=0;
   rows.forEach(el=>{const completed=el.classList.contains("done"),match=missionMatches(completed,el.dataset.character,status,character,S.hide);el.classList.toggle("mission-filtered",!match);if(completed)done++;if(match||el.classList.contains("search-target"))visible++;});
-  $("#missionSummary").innerHTML=`<b>${done} / ${rows.length} terminées</b><div class="progress-track"><i style="width:${rows.length?done/rows.length*100:0}%"></i></div><span class="small mute">${visible} mission${visible===1?"":"s"} affichée${visible===1?"":"s"}</span>`;
+  setMarkup($("#missionSummary"),`<b>${done} / ${rows.length} terminées</b><div class="progress-track"><i style="width:${rows.length?done/rows.length*100:0}%"></i></div><span class="small mute">${visible} mission${visible===1?"":"s"} affichée${visible===1?"":"s"}</span>`);
   $("#missionEmpty").hidden=visible>0;
 }
 function renderStory(){
-  const cur=chOf((MIS.find(m=>!S.done[m[0]])||MIS[90])[0]);
+  const cur=chOf((MIS.find(m=>!S.done[m[0]])||MIS[MIS.length-1])[0]);
   $("#storyPane").innerHTML=CHAP.map(c=>{
     const list=MIS.filter(m=>m[0]>=c.a&&m[0]<=c.b);
     const rows=list.map(m=>{
@@ -1019,7 +1021,7 @@ function bestGap(s){
 }
 function updateEndProgress(){
   const count=ENDS.filter(e=>S.end[e.id]).length,mode=$("#endFilter").value;
-  $("#endProgress").innerHTML=`<b>${count} / ${ENDS.length} fins découvertes</b><div class="progress-track"><i style="width:${count/ENDS.length*100}%"></i></div>`;
+  setMarkup($("#endProgress"),`<b>${count} / ${ENDS.length} fins découvertes</b><div class="progress-track"><i style="width:${count/ENDS.length*100}%"></i></div>`);
   let visible=0;ENDS.forEach(e=>{const el=document.getElementById("f-"+e.id),seen=!!S.end[e.id];el.hidden=mode==="complete"?!seen:mode==="remaining"?seen:false;if(!el.hidden)visible++;});$("#endEmpty").hidden=visible>0;
 }
 function renderEnds(){
@@ -1097,7 +1099,7 @@ function collectionProgress(state){
 }
 function updateCollections(){
   const p=collectionProgress(S),mode=$("#collectionFilter").value;
-  $("#collectionOverview").innerHTML=`<b>${p.complete} / ${p.total} objectifs atteints</b><div class="progress-track"><i style="width:${p.complete/p.total*100}%"></i></div><span class="small mute">Catégories suivies, pas le pourcentage global du jeu.</span>`;
+  setMarkup($("#collectionOverview"),`<b>${p.complete} / ${p.total} objectifs atteints</b><div class="progress-track"><i style="width:${p.complete/p.total*100}%"></i></div><span class="small mute">Catégories suivies, pas le pourcentage global du jeu.</span>`);
   let visible=0;CNT.forEach(([k,n,need])=>{const done=(S.cnt[k]||0)>=need,el=document.getElementById("n-"+k);el.hidden=mode==="complete"?!done:mode==="remaining"?done:false;if(!el.hidden)visible++;});
   $("#collectionEmpty").hidden=visible>0;
 }
@@ -1105,16 +1107,16 @@ function renderCounters(){
   $("#counters").innerHTML=CNT.map(([k,n,need,tot])=>{const v=S.cnt[k]||0,p=Math.min(100,v/need*100);return `<div class="cnt" id="n-${k}"><div><b>${esc(n)}</b><div class="small mute">Objectif ${need}${tot!==need?" sur "+tot:""}${CNTNOTE[k]?" · "+esc(CNTNOTE[k]):""}</div></div><div class="stp"><button data-c="${k}" data-d="-1" aria-label="Retirer 1">−</button><output>${v} / ${need}</output><button data-c="${k}" data-d="1" aria-label="Ajouter 1">+</button>${need>=50?`<button data-c="${k}" data-d="10" aria-label="Ajouter 10">+10</button>`:""}</div><div class="bar"><i class="${v>=need?"full":""}" style="width:${p}%"></i></div></div>`}).join("");
 }
 function updateStats(){
-  const done=MIS.filter(m=>S.done[m[0]]).length,pct=Math.round(done/91*100);
+  const done=MIS.filter(m=>S.done[m[0]]).length,pct=Math.round(done/MIS.length*100);
   $("#ringPct").textContent=pct+" %";
   $("#ringArc").setAttribute("stroke-dasharray",(pct/100*314.16).toFixed(1)+" 400");$("#ringArc").setAttribute("stroke-opacity",done?1:0);
   $("#ringBox").setAttribute("aria-label","Histoire terminée à "+pct+" %");
   const secN=SEC.filter(s=>S.sec[s.id]).length,endN=ENDS.filter(e=>S.end[e.id]).length,garN=GAR.filter(g=>S.gar[g[0]]).length;
-  $("#stats").innerHTML=[[done+"/91","missions","missions:story"],[secN+"/"+SEC.length,"secrets","missions:hidden"],[endN+"/8","fins vues","fins"],[garN+"/8","garages","boutiques:car"]].map(([b,l,dest])=>`<button class="stat" data-dest="${dest}" aria-label="${l} : ${b}"><b>${b}</b><span>${l}</span></button>`).join("");
+  setMarkup($("#stats"),[[done+"/91","missions","missions:story"],[secN+"/"+SEC.length,"secrets","missions:hidden"],[endN+"/8","fins vues","fins"],[garN+"/8","garages","boutiques:car"]].map(([b,l,dest])=>`<button class="stat" data-dest="${dest}" aria-label="${l} : ${b}"><b>${b}</b><span>${l}</span></button>`).join(""));
   const nx=MIS.find(m=>!S.done[m[0]]);
   $("#resumeMission").textContent=nx?"Reprendre dans les missions":"Explorer les fins";
   $("#heroLine").textContent=done===0?"Ta cavale, mission par mission.":done===91?"Histoire bouclée. Reste le 100 %.":"Chapitre "+chOf(nx[0])+" en cours.";
-  $("#nextBox").innerHTML=nx?`<span class="num">${nx[0]}</span><div style="flex:1"><b>${chOf(nx[0])===5?sp(esc(nx[1])):esc(nx[1])}</b>${whoTag(nx[2])}<div class="small mute">Chapitre ${chOf(nx[0])} · ${chOf(nx[0])>=4?sp(esc(nx[3])):esc(nx[3])}</div></div><button class="btn teal" data-k="done" data-id="${nx[0]}" aria-pressed="false">Fait</button>`:`<div><b>Toutes les missions sont cochées.</b><div class="small mute">Va voir les fins que tu n'as pas encore débloquées.</div></div>`;
+  setMarkup($("#nextBox"),nx?`<span class="num">${nx[0]}</span><div style="flex:1"><b>${chOf(nx[0])===5?sp(esc(nx[1])):esc(nx[1])}</b>${whoTag(nx[2])}<div class="small mute">Chapitre ${chOf(nx[0])} · ${chOf(nx[0])>=4?sp(esc(nx[3])):esc(nx[3])}</div></div><button class="btn teal" data-k="done" data-id="${nx[0]}" aria-pressed="false">Fait</button>`:`<div><b>Toutes les missions sont cochées.</b><div class="small mute">Va voir les fins que tu n'as pas encore débloquées.</div></div>`);
   for(const c of CHAP){const n=MIS.filter(m=>m[0]>=c.a&&m[0]<=c.b),d=n.filter(m=>S.done[m[0]]).length;const pc=$(`[data-pc="${c.n}"]`),br=$(`[data-bar="${c.n}"]`);if(pc)pc.textContent=d+"/"+n.length;if(br)br.style.width=(d/n.length*100)+"%";}
   SIDE.forEach((g,gi)=>{const el=$(`[data-side="${gi}"]`);if(el)el.textContent=g.i.filter((_,i)=>S.side["s"+gi+"-"+i]).length+"/"+g.i.length});
   OPT.forEach((g,gi)=>{const el=$(`[data-opt="${gi}"]`);if(el)el.textContent=g.i.filter((_,i)=>S.side["o"+gi+"-"+i]).length+"/"+g.i.length});
