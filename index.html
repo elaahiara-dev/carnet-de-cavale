@@ -21,7 +21,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#0b2023;--card:#112d2f;--ink:#fbeee6;--mute:#a7bcba;--line:#1f4543;--pinkd:#ff7088;--teal:#2cc3b9;--chip:#173a3b;--sh:0 1px 0 #1f4543,0 6px 18px #00000040}:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:120px;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 h1,h2,h3{font-family:Righteous,Inter,system-ui,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
 h2{font-size:clamp(26px,6vw,34px)}h3{font-size:20px}
@@ -110,7 +110,7 @@ button{font:inherit;color:inherit}
       <rect width="400" height="230" fill="url(#sky)"/>
       <g clip-path="url(#sunc)"><rect x="200" y="80" width="140" height="140" fill="#ffd34d"/><rect x="200" y="152" width="140" height="7" fill="#ff8a5c"/><rect x="200" y="166" width="140" height="6" fill="#ff8a5c"/><rect x="200" y="178" width="140" height="5" fill="#ff8a5c"/><rect x="200" y="188" width="140" height="4" fill="#ff8a5c"/></g>
       <rect y="186" width="400" height="44" fill="url(#sea)"/>
-      <path d="M0 196h400M40 205h90M190 207h120M60 216h70M250 219h110" stroke="#9ff0e6" stroke-opacity=".55" stroke-width="2"/>
+      <path class="sea-ripple" d="M-20 196h440M40 205h90M190 207h120M60 216h70M250 219h110" stroke="#9ff0e6" stroke-opacity=".55" stroke-width="2"/><path class="sea-shimmer" d="M195 192h125M207 199h108M228 211h65" stroke="#fff1bc" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round" fill="none"/>
       <path d="M-10 190c40-14 90-16 140-6 26 5 50 4 70 0v10H-10z" fill="#0f4a48"/>
       <use href="#palm" transform="translate(26 194) scale(.52)"/>
       <use href="#palm" transform="translate(62 196) scale(.4)"/>
@@ -130,7 +130,7 @@ button{font:inherit;color:inherit}
 
     <div class="card">
       <h3>Prochaine mission</h3>
-      <div class="next" id="nextBox"></div>
+      <div class="next" id="nextBox"></div><div class="row"><button class="btn alt" id="resumeMission">Reprendre dans les missions</button></div>
     </div>
 
     <div class="card">
@@ -144,26 +144,30 @@ button{font:inherit;color:inherit}
     </div>
 
     <div class="card">
-      <h3>Objectif 100 %</h3>
-      <p class="small mute" style="margin:0 0 4px">Ce que la liste du jeu exige (Progression › Collections). Le trophée « A Long Road » tombe à 100 %. Les codes de triche ne marchent qu'après l'histoire.</p>
-      <div id="counters"></div>
+      <h3>Objectif 100 % · Collections</h3>
+      <p class="small mute" style="margin:0 0 4px">Suivi d’une partie des objectifs de complétion du jeu. La liste complète est accessible après l’histoire dans Progression › Statistiques › 100 %. Le trophée « A Long Road » récompense la complétion du jeu.</p>
+      <div id="collectionOverview" class="progress-overview" aria-live="polite"></div><label class="small mute" for="collectionFilter">Afficher les collections</label><select class="filter-select" id="collectionFilter"><option value="all">Toutes</option><option value="remaining">Objectifs restants</option><option value="complete">Objectifs atteints</option></select><div id="counters"></div><p id="collectionEmpty" class="note" hidden>Aucune collection dans ce filtre.</p>
     </div>
 
     <div class="card">
-      <h3>Réglages</h3>
+      <h3>Réglages</h3><div class="set"><label for="themeSelect"><b>Apparence</b><div class="small mute">Thème clair, sombre ou réglage de l’appareil.</div></label><select id="themeSelect" class="filter-select"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div>
+      <div class="set"><div><b>Animations</b><div class="small mute" id="motionStatus" role="status">Transitions et effets de validation.</div></div><button class="sw" id="swMotion" aria-pressed="true" aria-label="Animations"></button></div><div class="motion-demo"><div id="motionSample" aria-hidden="true"><span>✓</span><i></i><i></i><i></i></div><button id="motionPreview" class="btn alt" type="button">Voir une animation</button></div>
       <div class="set"><div><b>Afficher tous les spoilers</b><div class="small mute">Sinon, touche un texte flouté pour le lire.</div></div><button class="sw" id="swReveal" aria-pressed="false" aria-label="Afficher tous les spoilers"></button></div>
       <div class="set"><div><b>Masquer les missions terminées</b></div><button class="sw" id="swHide" aria-pressed="false" aria-label="Masquer les missions terminées"></button></div>
-      <div class="set"><div><b>Sauvegarde</b><div class="small mute" id="syncLine">Enregistrée sur cet appareil.</div></div></div>
+      <div class="set"><div><b>Sauvegarde</b><div class="small mute" id="syncLine" role="status">Enregistrée sur cet appareil.</div><div class="small mute" id="saveDate"></div></div></div>
       <p class="small mute" style="margin:0 0 10px">Pour changer d'appareil ou réinstaller l'appli, copie ton code de sauvegarde et garde-le dans tes Notes.</p>
       <div class="row" style="margin:0 0 8px"><button class="btn teal" id="bkCopy">Copier ma sauvegarde</button><button class="btn alt" id="bkRestore">Restaurer</button></div>
+      <div class="row" style="margin:0 0 8px"><button class="btn alt" id="bkExport">Exporter un fichier</button><button class="btn alt" id="bkImport">Importer un fichier</button><input id="bkFile" type="file" accept=".json,.txt,application/json,text/plain" hidden></div>
+      <button class="btn alt" id="bkUndo" hidden>Annuler la dernière restauration ou remise à zéro</button>
       <div class="set"><div><b>Tout effacer</b><div class="small mute">Missions, compteurs, fins et looks.</div></div><button class="btn alt" id="resetBtn">Remettre à zéro</button></div>
     </div>
 
     <div class="card" id="about">
       <h3>À propos</h3>
+      <p class="small mute" id="buildInfo">Version 1.0.2 · aperçu web</p>
       <p class="small" style="margin:0 0 8px">Carnet de Cavale est une appli de fan non officielle, sans lien avec Rockstar Games ni Take-Two Interactive. Les noms de lieux, de personnages, de missions, de marques et de boutiques cités appartiennent à leurs propriétaires. Les textes sont écrits pour l'appli à partir d'informations publiques, et l'appli ne contient aucune image ni aucun logo du jeu.</p>
-      <p class="small mute" style="margin:0 0 8px">Informations recoupées dans les guides publiés depuis la sortie du jeu, le 19 novembre 2026. Certaines conditions sont encore discutées et marquées « à confirmer ».</p>
-      <p class="small mute" style="margin:0"><b>Logiciels libres :</b> polices Inter et Righteous (SIL Open Font License 1.1) et Capacitor (licence MIT). Les textes complets des licences sont fournis avec l'appli iOS.</p>
+      <p class="small mute" style="margin:0 0 8px">Guide indépendant basé sur des informations publiques depuis la sortie du jeu le 19 novembre 2026. Dernière vérification éditoriale partielle : 8 décembre 2026. Certaines informations varient selon les guides ou les mises à jour du jeu.</p>
+      <details class="source-list"><summary>Sources et limites du guide</summary><ul class="facts"><li><a href="https://www.rockstargames.com/VI" target="_blank" rel="noopener noreferrer">Rockstar Games</a> : contexte officiel du jeu.</li><li><a href="https://www.pcgamer.com/games/grand-theft-auto/gta-6-mission-list/" target="_blank" rel="noopener noreferrer">PC Gamer</a> : histoire et missions.</li><li><a href="https://www.powerpyx.com/gta-6-100-completion-checklist-guide/" target="_blank" rel="noopener noreferrer">PowerPyx</a> : objectifs de complétion, collections et lieux.</li><li><a href="https://www.powerpyx.com/gta-6-all-garage-locations" target="_blank" rel="noopener noreferrer">PowerPyx · garages</a> : huit achats et douze autres déblocages.</li><li><a href="https://www.gtabase.com/gta-6/missions/" target="_blank" rel="noopener noreferrer">GTA Base</a> : missions et systèmes du jeu.</li></ul><p class="small mute">Les sources externes nécessitent Internet. Les outils de suivi fonctionnent sans connexion. Les solutions secrètes et les conditions du simulateur ne sont pas toutes confirmées ; vérifie-les dans le jeu.</p></details><p class="small mute" style="margin:0"><b>Logiciels libres :</b> polices Inter et Righteous (SIL Open Font License 1.1) et Capacitor (licence MIT). Les textes complets des licences sont fournis avec l'appli iOS.</p>
     </div>
   </div>
 </section>
@@ -200,7 +204,8 @@ ul.ml{list-style:none;margin:0;padding:0 8px 8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tag{font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--chip)}
 .tag.n{background:#ff547022;color:var(--pinkd)}.tag.c{background:#ffb81c33}.tag.u{background:#12a39b22;color:var(--teal)}.tag.m{border:1.5px dashed var(--pinkd);color:var(--pinkd);background:transparent}
-body.hidedone .ml li.done{display:none}
+body.hidedone:not(.mission-filter-override) .ml li.done:not(.search-target){display:none}
+.ml li.mission-filtered:not(.search-target){display:none}
 .codes{font:600 14px ui-monospace,Menlo,monospace;background:var(--chip);padding:2px 6px;border-radius:6px;white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;gap:6px}
 .note{font-size:14px;color:var(--mute);margin:8px 4px}
@@ -214,6 +219,7 @@ body.hidedone .ml li.done{display:none}
       <button data-seg="missions:side" aria-pressed="false">Secondaires</button>
       <button data-seg="missions:hidden" aria-pressed="false">Cachées &amp; secrets</button>
     </div>
+    <div class="card mission-overview"><div id="missionSummary" aria-live="polite"></div><div class="mission-filters"><label>État<select class="filter-select" id="missionFilter"><option value="default">Selon mes réglages</option><option value="all">Toutes</option><option value="remaining">À faire</option><option value="complete">Terminées</option></select></label><label id="characterFilterLabel">Personnage<select class="filter-select" id="characterFilter"><option value="all">Tous</option><option value="J">Jason</option><option value="L">Lucia</option></select></label></div><div class="row"><button class="btn alt" id="expandChapters">Tout déplier</button><button class="btn alt" id="collapseChapters">Tout replier</button></div><p class="note" id="missionEmpty" hidden>Aucune mission ne correspond à ces filtres.</p></div>
     <div data-pane="missions:story" id="storyPane"></div>
     <div data-pane="missions:side" id="sidePane" hidden></div>
     <div data-pane="missions:hidden" id="hiddenPane" hidden></div>
@@ -250,10 +256,10 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
 </style>
 <section class="view" id="v-fins" data-v="fins" hidden>
   <div class="wrap">
-    <div class="vh"><h2>Fins &amp; simulateur</h2><p>Règle tes paramètres, l'appli te dit quelle fin t'attend. Le résultat reste flouté tant que tu ne touches pas.</p></div>
+    <div class="vh"><h2>Fins &amp; simulateur</h2><p>Règle tes paramètres pour estimer une fin possible. Les guides ne s’accordent pas sur toutes les variantes et conditions ; ce résultat est indicatif.</p></div>
 
     <div class="card sim" id="sim">
-      <h3>Quelle fin vais-je avoir ?</h3>
+      <h3>Quelle fin puis-je avoir ?</h3><p class="note">Modèle de huit scénarios suivis par le carnet, non exhaustif. Certaines variantes et conditions sont encore discutées.</p>
       <div class="q">Relation Jason / Lucia</div>
       <div class="opts" data-f="rel"></div>
       <div class="q">Ils se sont séparés avant la mission finale ?</div>
@@ -267,25 +273,25 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
       <div class="q">À la fin de <i>Protective Custody</i></div>
       <div class="opts" data-f="mendez"></div>
       <div id="finalQ"></div>
-      <div class="res" id="simRes" aria-live="polite"></div>
+      <div class="res" id="simRes" aria-live="polite"></div><div class="row"><button class="btn alt" id="simReset">Réinitialiser le simulateur</button></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="bestEnding">
       <h3>Check-list de la meilleure fin</h3>
-      <ol class="best">
+      <details class="end-conditions"><summary>Consulter les conseils (spoilers)</summary><ol class="best">
         <li>Relation au maximum : <b>4/4 Hot Together</b> au début de <i>Protective Custody</i>.</li>
         <li>Profil <b>Professionnel</b> (ou au pire Endurci) pour Jason <u>et</u> Lucia.</li>
         <li><b>2 000 000 $</b> déposés sur l'épargne familiale BuckMe avant <i>Protective Custody</i>.</li>
         <li>Tirer sur Mendez quand le choix apparaît.</li>
         <li>Sur le pont : « Nage qui peut » (<i>Swim for it</i>), puis appuyer sur <b>Sortir</b> à temps.</li>
         <li class="mute">Conseillé par certains guides : avoir donné de l'argent à la tante de Lucia pour Tomás.</li>
-      </ol>
+      </ol></details>
     </div>
 
-    <div class="card">
-      <h3>Les 8 fins</h3>
-      <p class="small mute" style="margin:0 0 6px">Coche celles que tu as vues. Noms et dénouements floutés.</p>
-      <ul class="endl" id="endList"></ul>
+    <div class="card" id="endingTracker">
+      <h3>Les 8 scénarios suivis</h3>
+      <p class="small mute" style="margin:0 0 6px">Coche celles que tu as vues. Certains guides recensent des variantes supplémentaires. Noms et dénouements floutés.</p>
+      <div id="endProgress" class="progress-overview" aria-live="polite"></div><label class="small mute" for="endFilter">Afficher les fins</label><select class="filter-select" id="endFilter"><option value="all">Toutes</option><option value="remaining">À découvrir</option><option value="complete">Déjà vues</option></select><ul class="endl" id="endList"></ul><p class="note" id="endEmpty" hidden>Aucune fin dans ce filtre.</p>
     </div>
 
     <div class="card">
@@ -349,24 +355,24 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
       <div class="q" style="font-weight:700;margin:14px 0 6px">Budget</div>
       <div class="opts" id="gBud"></div>
       <div class="row"><button class="btn" id="gGo">Générer un look</button><button class="btn alt" id="gSave" disabled>Garder ce look</button></div>
-      <div id="gOut"></div>
+      <div id="gOut" aria-live="polite"></div>
       <p class="small mute" style="margin:10px 0 0">Les pièces sont des idées de style : la boutique indiquée est celle dont le rayon correspond. Les noms exacts des vêtements varient en jeu.</p>
     </div>
-    <div class="card">
-      <h3>Mes looks gardés</h3>
+    <div class="card" id="savedLooks">
+      <h3>Mes looks gardés <span id="favCount" class="small mute"></span></h3>
       <ul class="favs" id="favList"></ul>
     </div>
-    <div class="card">
+    <div class="card" id="shopLooks">
       <h3>Tenues repérées en boutique</h3>
       <ul class="ll" id="lookList"></ul>
       <p class="small mute" style="margin:8px 0 0">Prix relevés en jeu par la communauté ; ils peuvent varier.</p>
     </div>
-    <div class="card">
+    <div class="card" id="styleTips">
       <h3>Astuces de style</h3>
       <ul>
         <li>Pendant un braquage, la police retient ta tenue : garde une tenue de rechange dans le coffre.</li>
         <li>Les maillots de bain de Lucia se composent pièce par pièce chez <b>De'luge Swimwear</b> (Ocean Beach, à l'étage).</li>
-        <li>18 salons de coiffure et 3 salons de tatouage : The Inked Mermaid (Key Lento), Cross My Heart Tattoos (Vice City) et Electric Fang (Stockyard, Édition Ultimate).</li>
+        <li>Les guides recensent 18 salons de coiffure et 11 salons de tatouage (dont des lieux réservés à l’Édition Ultimate). Exemples : The Inked Mermaid (Key Lento), Cross My Heart Tattoos (Vice City) et Electric Fang (Stockyard, Édition Ultimate).</li>
         <li>Les magazines de tatouages et les montres de luxe se scannent avec WAiNK et débloquent des styles (70 sur 79 pour le 100 %).</li>
       </ul>
     </div>
@@ -399,6 +405,7 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
       <button data-seg="boutiques:car" aria-pressed="false">Garages &amp; mods</button>
     </div>
     <input class="find" id="shopFind" type="search" placeholder="Filtrer : Nola, Ocean Beach, Capri…" aria-label="Filtrer les boutiques">
+    <div class="row shop-filter-tools"><span id="shopCount" class="small mute" role="status"></span><button class="btn alt" id="shopClear" hidden>Effacer le filtre</button></div><p class="note" id="shopEmpty" hidden>Aucun lieu trouvé dans cette catégorie.</p>
     <div data-pane="boutiques:clo" id="cloPane"></div>
     <div data-pane="boutiques:sho" id="shoPane" hidden></div>
     <div data-pane="boutiques:gun" id="gunPane" hidden></div>
@@ -446,17 +453,166 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
 #bkTxt{width:100%;min-height:120px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;resize:vertical;word-break:break-all}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:70;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:600;max-width:min(92vw,420px);text-align:center;box-shadow:0 6px 20px #0004}
 </style>
-<div class="sheet" id="search" hidden role="dialog" aria-label="Recherche">
+<div class="sheet" id="search" hidden role="dialog" aria-modal="true" aria-label="Recherche">
   <div class="bar"><input id="q" type="search" placeholder="Mission, boutique, secret, code…" aria-label="Rechercher dans l'appli" autocomplete="off"><button class="x" id="closeSearch">Fermer</button></div>
+  <div class="search-tools"><label class="small mute" for="searchCategory">Rechercher dans</label><select class="filter-select" id="searchCategory"><option value="all">Toute l’application</option><option value="missions">Missions et secrets</option><option value="fins">Fins</option><option value="tenues">Tenues</option><option value="boutiques">Boutiques et lieux</option><option value="accueil">Collections</option></select><p class="small mute" id="searchCount" role="status"></p></div>
   <ul class="sres" id="sres"></ul>
 </div>
-<div class="dlg" id="dlg" hidden role="alertdialog" aria-labelledby="dlgT">
-  <div><h3 id="dlgT">Tout remettre à zéro ?</h3><p>Missions cochées, compteurs, fins vues et looks gardés seront effacés. Impossible d'annuler.</p><div class="row"><button class="btn alt" id="dlgNo">Annuler</button><button class="btn" id="dlgYes">Effacer</button></div></div>
+<div class="dlg" id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT">
+  <div><h3 id="dlgT">Tout remettre à zéro ?</h3><p>Missions cochées, compteurs, fins vues et looks gardés seront effacés. Une copie de secours sera conservée avant l’opération.</p><div class="row"><button class="btn alt" id="dlgNo">Annuler</button><button class="btn" id="dlgYes">Effacer</button></div></div>
 </div>
-<div class="dlg" id="bk" hidden role="dialog" aria-labelledby="bkT">
+<div class="dlg" id="bk" hidden role="dialog" aria-modal="true" aria-labelledby="bkT">
   <div><h3 id="bkT">Sauvegarde</h3><p id="bkMsg"></p><textarea id="bkTxt" rows="5" aria-label="Code de sauvegarde" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><p class="small" id="bkErr" role="alert" style="color:var(--pinkd);margin:6px 0 0"></p><div class="row"><button class="btn alt" id="bkNo">Fermer</button><button class="btn" id="bkYes">Restaurer</button></div></div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
+
+<style>
+.stat{border:1px solid var(--line);cursor:pointer;min-height:64px;color:var(--ink)}.stat:active{transform:translateY(1px)}.progress-overview{padding:12px;background:var(--chip);border-radius:14px;margin:10px 0}.progress-track{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0}.progress-track i{height:100%;display:block;background:var(--teal);border-radius:8px}.filter-select{display:block;width:100%;min-height:44px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;font:inherit;padding:8px 10px;margin:4px 0 8px}
+</style>
+<style>.mission-overview{margin:4px 0 12px}.mission-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.mission-filters label{font-size:13px;font-weight:600}.mission-overview .row{margin-top:4px}.mission-overview .btn{flex:1}.mission-overview .progress-track{margin:8px 0}.mission-overview #missionEmpty{margin-bottom:0}@media(max-width:350px){.mission-filters{grid-template-columns:1fr}}</style>
+<style>.end-conditions,.fav-detail{margin:8px 0 0}.end-conditions summary,.fav-detail summary{cursor:pointer;color:var(--pinkd);font-size:14px;font-weight:600;padding:10px 0;min-height:44px}.fav-detail ul{padding-left:18px;margin:2px 0 8px}.fav-detail ul li{display:list-item;padding:2px 0;border:0}.shop-filter-tools{align-items:center;justify-content:space-between;margin:6px 0 10px}.shop-filter-tools .btn{font-size:13px}</style>
+<style>.search-tools{max-width:760px;width:100%;margin:0 auto;padding:0 16px}.search-tools p{margin:4px 0}.search-tools .filter-select{margin-bottom:4px}.sres{min-height:0}.end-conditions[open]{border-top:1px solid var(--line)}</style>
+<style>#themeSelect{width:auto;min-width:120px;margin:0}#themeSelect option{color:var(--ink);background:var(--card)}@media(max-width:390px){#themeSelect{width:100%}}[tabindex="-1"]:focus-visible{outline:2px solid var(--sun);outline-offset:3px}</style>
+<style>.source-list{margin:12px 0}.source-list summary{cursor:pointer;min-height:44px;color:var(--pinkd);font-weight:600}.source-list a{color:var(--pinkd);overflow-wrap:anywhere}.source-list ul{padding-left:20px}</style>
+<!-- ===================== POLISSAGE UI / ACCESSIBILITÉ ===================== -->
+<style>
+:root{--pinkd:#b92343;--teal:#08746e;--action:#b92343;--on-teal:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--pinkd:#ff8297;--teal:#54d5ca;--action:#b92343;--on-teal:#0b2023}}
+:root[data-theme=dark]{--pinkd:#ff8297;--teal:#54d5ca;--action:#b92343;--on-teal:#0b2023}
+.top{background:linear-gradient(115deg,#a91f42,#bd2b48);box-shadow:0 2px 12px #13282a24}
+.hero .over{background:linear-gradient(110deg,#3b132b85 0%,#3b132b44 45%,transparent 80%)}
+.card,details.chap{border:1px solid var(--line);border-radius:20px}
+.btn{background:var(--action);white-space:normal;text-align:center;line-height:1.25;padding:10px 16px}
+.btn.alt{background:var(--chip);border:1px solid var(--line)}
+.btn.teal,.next .num,.opts button[aria-pressed=true]{color:var(--on-teal)}
+.ck[aria-pressed=true] svg{stroke:var(--on-teal)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.seg button,.stp button{min-height:44px}
+.stp button{min-width:44px}
+.sw{height:44px;width:52px;background:transparent}
+.sw::before{content:"";position:absolute;inset:6px 0;background:var(--line);border-radius:20px}
+.sw[aria-pressed=true]{background:transparent}
+.sw[aria-pressed=true]::before{background:var(--teal)}
+.sw::after{top:9px}
+.tabs a{position:relative;padding:5px 2px}
+.tabs a[aria-current=page]::before{content:"";position:absolute;top:3px;width:30px;height:3px;border-radius:4px;background:var(--pinkd)}
+.tabs a[aria-current=page]{font-weight:700}
+details.chap>summary .nm::after{content:" ＋";font:600 16px Inter,sans-serif;color:var(--mute)}
+details.chap[open]>summary .nm::after{content:" −"}
+.search-target{outline:2px solid var(--teal);outline-offset:-2px}
+.dlg>div{max-height:calc(100dvh - 40px);overflow:auto}
+#bkUndo{white-space:normal;max-width:100%;margin-bottom:10px}
+@media(max-width:390px){
+  .wrap{padding-inline:12px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:-16px}
+  .hero .over{padding-inline:12px;gap:6px}
+  .hero h1{font-size:clamp(25px,7vw,34px)}
+  .hero p{font-size:14px}
+  .ring{width:96px}
+  .next{flex-wrap:wrap}
+  .next>.btn{flex-basis:100%}
+  .cnt{grid-template-columns:minmax(0,1fr)}
+  .stp{justify-self:start}
+  .set{flex-wrap:wrap}
+  .tabs a{font-size:11px}
+}
+@media(min-width:1000px){
+  .wrap,.top .wrap,.tabs .in{max-width:1040px}
+  #v-accueil>.wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  #v-accueil>.wrap>.stats,#v-accueil>.wrap>#about{grid-column:1/-1}
+  #v-accueil>.wrap>.card{margin:0}
+  #v-accueil>.wrap>.stats{margin-bottom:2px}
+  .hero .over{padding-inline:max(16px,calc(50% - 504px))}
+  .hero svg.scene{max-height:320px}
+  #v-fins>.wrap{max-width:920px}
+}
+@media(hover:hover) and (pointer:fine){
+  .btn:not(:disabled):hover,.tabs a:hover{filter:brightness(.93)}
+}
+
+/* Mise en page finale : lecture confortable sur téléphone et tablette. */
+.vh{padding:24px 0 10px}.vh h2{color:var(--ink)}.vh p{max-width:62ch}
+.view .card>h3{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.view .card>h3::before{content:"";width:5px;height:20px;border-radius:4px;background:var(--pinkd);flex:none;align-self:center}
+.view .card>h3 #favCount{margin-left:auto}
+.card,.chap,.grp{overflow-wrap:anywhere}
+.card>ul:not(.favs):not(.ll):not(.endl):not(.warn):not(.sl){padding-left:20px}
+.opts{gap:8px}.opts button{white-space:normal;line-height:1.3}
+.seg{padding-block:10px 12px}
+#v-tenues .gen .row>.btn{flex:1}
+#v-fins .sim .q,#v-tenues .gen .q{margin-top:20px}
+#v-fins .res{border:1px solid var(--line);border-radius:16px;padding:14px}
+#v-boutiques .find{font-size:16px}
+#v-boutiques .grp h4{padding-left:4px}
+#v-accueil .stats .stat b{font-size:clamp(22px,6vw,28px)}
+.stat span{font-size:13px;font-weight:600}
+.stat{position:relative}
+.stat::after{content:"›";position:absolute;right:9px;top:7px;color:var(--mute)}
+.end-conditions summary{line-height:1.35}
+@media(min-width:1000px){
+  #v-fins>.wrap,#v-tenues>.wrap{max-width:1040px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  #v-fins>.wrap>.vh,#v-tenues>.wrap>.vh{grid-column:1/-1}
+  #v-fins>.wrap>.card,#v-tenues>.wrap>.card{margin:0}
+  #sim{grid-column:1;grid-row:2/4}
+  #bestEnding{grid-column:2;grid-row:2}
+  #endingTracker{grid-column:2;grid-row:3}
+  #v-tenues .gen{grid-column:1;grid-row:2/4}
+  #savedLooks{grid-column:2;grid-row:2}
+  #shopLooks{grid-column:2;grid-row:3}
+  #styleTips{grid-column:1/-1}
+}
+@media(max-width:360px){
+  .logo{font-size:18px}.logo small{font-size:11px}
+  .card{padding:12px}.wrap{padding-inline:10px}
+  .lvl{grid-template-columns:repeat(2,minmax(0,1fr))}.prof{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .two{grid-template-columns:1fr}
+  .row>.btn{flex:1 1 auto}
+  .tabs a{font-size:10px}.tabs a svg{width:24px;height:24px}
+}
+
+/* MOUVEMENT — transitions courtes et micro-interactions, sans dépendance. */
+:root{--motion-ease:cubic-bezier(.22,.75,.22,1)}
+.tabs .in{position:relative;isolation:isolate;--active-tab:0}
+.tabs .in::before{content:"";position:absolute;z-index:-1;left:0;top:3px;width:20%;height:4px;background:var(--pinkd);border-radius:8px;transform:translateX(calc(var(--active-tab)*100%)) scaleX(.32);transition:transform 300ms var(--motion-ease);pointer-events:none}
+.tabs a[aria-current=page]::before{display:none}
+.tabs a{transition:color 180ms ease,background-color 180ms ease}
+.tabs a svg{transition:stroke-width 180ms ease}
+.btn,.ib,.stat,.ck,.opts button,.seg button,.stp button,.favs button,.sw{transition:transform 150ms var(--motion-ease),background-color 180ms ease,border-color 180ms ease,color 180ms ease}
+.btn:not(:disabled):active,.ib:active,.stat:active,.ck:active,.opts button:active,.seg button:active,.stp button:active,.favs button:active,.sw:active{transform:scale(.96)}
+#ringArc{transition:stroke-dasharray 650ms var(--motion-ease),stroke-opacity 250ms ease}
+.cnt .bar i,.chap .bar i,.progress-track i{transition:width 450ms var(--motion-ease),background-color 250ms ease}
+.ck svg{transition:opacity 180ms ease,stroke 180ms ease}
+.ck[aria-pressed=true] svg{animation:cavale-check 310ms var(--motion-ease)}
+@keyframes cavale-check{0%{opacity:0;transform:scale(.55)}65%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@keyframes cavale-reveal{from{opacity:.15;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cavale-sheet{from{opacity:.5;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cavale-dialog{from{opacity:.4;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes cavale-toast{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.sheet:not([hidden]){animation:cavale-sheet 280ms var(--motion-ease)}
+.dlg:not([hidden])>div{animation:cavale-dialog 260ms var(--motion-ease)}
+.toast:not([hidden]){animation:cavale-toast 220ms var(--motion-ease)}
+details[open]>.ml,details[open]>.end-conditions,details.end-conditions[open]>ul,details.fav-detail[open]>ul{animation:cavale-reveal 260ms var(--motion-ease)}
+.sres>li:nth-child(-n+8){animation:cavale-reveal 230ms var(--motion-ease) backwards}
+.sres>li:nth-child(2){animation-delay:25ms}.sres>li:nth-child(3){animation-delay:50ms}.sres>li:nth-child(4){animation-delay:75ms}.sres>li:nth-child(n+5):nth-child(-n+8){animation-delay:90ms}
+:root[data-motion=off] *, :root[data-motion=off] *::before,:root[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* iOS : éviter l'agrandissement automatique au focus sans interdire le zoom volontaire. */
+input:not([type=file]),select,textarea,#bkTxt,.filter-select,.sheet input,.find{font-size:16px!important}
+input,textarea,select,button,a,summary,[role=button]{touch-action:manipulation}
+html,body{max-width:100%;overscroll-behavior-x:none}
+#bkTxt{line-height:1.45}
+.motion-demo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 14px;flex-wrap:wrap}
+#motionSample{display:flex;align-items:center;gap:5px;border-radius:12px;padding:8px 10px;background:var(--chip);border:1px solid var(--line);min-height:44px}
+#motionSample span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--teal);color:var(--on-teal);font-weight:700}
+#motionSample i{height:5px;width:13px;border-radius:8px;background:var(--pinkd);transform-origin:left center}
+#motionSample i:nth-of-type(2){width:19px;background:var(--teal)}#motionSample i:nth-of-type(3){width:12px;background:var(--sun)}
+@keyframes sea-drift{0%,100%{transform:translateX(-11px);opacity:.5}50%{transform:translateX(11px);opacity:.95}}
+@keyframes sea-shimmer{0%,100%{opacity:.22;transform:translateX(-9px)}50%{opacity:.8;transform:translateX(9px)}}
+:root[data-motion=on] .sea-ripple{animation:sea-drift 4.8s ease-in-out infinite}
+:root[data-motion=on] .sea-shimmer{animation:sea-shimmer 4s ease-in-out infinite}
+.motion-fallback{animation:cavale-reveal var(--fallback-duration,500ms) var(--motion-ease) var(--fallback-delay,0ms) backwards}
+</style>
 
 <script>
 {
@@ -646,7 +802,7 @@ const ENDS=[
  {id:"plongeon",t:"La reddition ratée",g:"Mauvaise fin",o:"La reddition tourne mal : la police tire la première et aucun des deux ne s'en sort.",c:["Relation 3/4 ou plus","Tirer sur Mendez","« Nage qui peut »","Profil Violent ou pire, ou laisser passer Sortir"]},
  {id:"defend",t:"Jusqu'au bout",g:"Mauvaise fin",o:"Dans la tour, Lucia défend Jason face au SWAT. Ils meurent ensemble ; Tomás est élevé par la famille.",c:["Relation faible (1 ou 2/4)","Tirer sur Mendez","« Défendre Jason »"]},
  {id:"down",t:"Rester à terre",g:"Mauvaise fin",o:"Jason est tué. Lucia accepte un accord avec la justice, n'élève pas Tomás et replonge dans le crime.",c:["Relation faible (1 ou 2/4)","Tirer sur Mendez","« Rester à terre »"]},
- {id:"adieux",t:"Les adieux",g:"Fin amère · à confirmer",o:"Jason prend la fuite et Lucia se rend. Des mois plus tard, Jason réapparaît et lui laisse un sac d'argent.",c:["Couple séparé avant la mission finale","Au moins 500 000 $ d'épargne","Ne pas tirer : « Accepter le deal »"]},
+ {id:"adieux",t:"Les adieux",g:"Fin amère · à confirmer",o:"Jason prend la fuite et Lucia se rend. Des mois plus tard, Jason réapparaît et lui laisse un sac d'argent.",c:["Couple séparé avant la mission finale","Au moins 500 000 $ d'épargne","Choix face à Mendez et profils : divergences entre guides, à confirmer"]},
  {id:"marais",t:"Le marais",g:"La pire fin",o:"Mendez les emmène dans les marais. Le générique se termine sur deux crânes.",c:["Ne pas tirer sur Mendez","« Accepter le deal » (environ une minute après le début de son discours)"]}];
 const PROF=["Professionnel","Endurci","Violent","Psychopathe","Irrécupérable"];
 
@@ -663,13 +819,13 @@ const SHOTYPE={"Callus":"Chic : chaussures habillées, bottes, sandales","Flip F
 const GUN=[["Barrage Gun Supply","Standard","Mariana","Southwind"],["Chuck's Tackle & Shot","Limited","Mariana","Key Lento · la 1re du jeu"],["Guns Aplenty!","Hunting","Mariana",""],["Richardson Hunting Supplies","Standard","Mariana",""],["Woodhatch","Expanded","Mariana",""],["Big Shots","Expanded","Vice-Dale","Hamlet"],["Hamlet Traders","Standard","Vice-Dale","Hamlet"],["Phil's Ammu-Nation","Expanded","Vice-Dale",""],["Tequesta Guns & Ammo","Standard","Vice-Dale","Tequesta"],["Vice City Firearms","Standard","Vice-Dale",""],["Martez Empenos","Standard","Vice-Dale",""],["Jackson Firearms","Standard","Vice-Dale",""],["Vice City Gun & Pawn","Standard","Vice-Dale","Rockridge"],["Pawn & Gun","Standard","Vice-Dale","Crosstown"],["Quickscope","Standard","Vice-Dale",""],["Black Eagle","Expanded","Vice-Dale",""],["Zenon's Pawn Shop","Standard","Vice-Dale",""],["Iron & Oak","Expanded","Vice-Dale",""],["Prestige Firearms","Expanded","Vice-Dale",""],["Tactical Outlet Guns","Standard","Leonard",""],["Pawn & Gun","Standard","Kelly","Port Gellhorn"],["Gellhorn Outfitters","Standard","Kelly","Port Gellhorn"],["Biff's Gun Supply","Standard","Kelly",""],["Rusty Willis Jr. Hunting Supplies","Hunting","Lummox",""]];
 const TIERFR={Limited:"Limitée",Standard:"Standard",Expanded:"Étendue",Hunting:"Chasse"};
 const MOD=[["Coastal Auto Care","Voitures rétro","Key Lento · la 1re du jeu",""],["Capri Classic","Muscle cars","Capri",""],["Euroform Automotive","Voitures de luxe","Little Cuba",""],["Vice Auto Customs","Tuning (courses de rue)","Balsero / Salton",""],["Lowballers Customs","Lowriders et berlines classiques","Balsero / Salton",""],["Rideout Customs","Donks","Crosstown","Ultimate"],["Vice Vinyl","Covering et livrées","Stockyard",""],["Stockyard Speedshop","Hot rods","Stockyard",""],["Whisler Motorsport","Voitures de course","Port Gellhorn",""],["Two Wheel Fury Motorsport","Motos sportives","Ouest de Southside",""],["Dirt Merchants","Motos tout-terrain","Sud de Port Gellhorn",""],["Ledford Motorcycle Workshop","Motos américaines classiques","Grayson",""],["Wasteland Off-Road","Tout-terrain","Port Gellhorn",""],["One-Eyed Willie's Auto Shop","Off-road et livrées peintes à la main","Lake Leonida","Ultimate"]];
-const GAR=[["mitch","Mitchell Auto Center","Kelly County",4000],["pers","Persistence Road Garage","Bellville, Leonard County",7600],["7th","7th Avenue Garage","Près de l'aéroport VCI",12000],["store","Store n' Bolt","Ambrosia",16800],["wyatt","Wyatt Motors","Ambrosia",21600],["vela","Vela Rota Drive Garage","Capri",24000],["bonita","Bonita Court Garage","Washington Island",34000],["atl","Atlantic Court Garage","Ocean Beach",40000]];
-const GARFREE=[["Port Gellhorn Station Garage","Daily Driver (chap. 2) · 1 place"],["Thompson Court Garage","Company Cars (chap. 4) · 2 places"],["NE 15th Street Garage","Operation Savage Glory (chap. 5) · 2 places"],["Pegassi Residences Garage","Operation Savage Glory (chap. 5) · 3 places"],["Shore Court Garage","Pack Vintage Vice City"],["Paradise Garage","Édition Ultimate"],["GTA+ Crosstown Garage","Abonnement GTA+, dès le chap. 3"]];
+const GAR=[["mitch","Mitchell Auto Center","Kelly County",4000],["pers","Persistence Road Garage","Bellville, Leonard County",7600],["7th","7th Avenue Garage","Près de l'aéroport VCI",12000],["store","Store n' Bolt","Ambrosia",16800],["wyatt","Wyatt Motors","Ambrosia",21600],["vela","Vela Rota Driver Garage","Capri",24000],["bonita","Bonita Court Garage","Washington Island",34000],["atl","Atlantic Court Garage","Ocean Beach",40000]];
+const GARFREE=[["Port Gellhorn Station Garage","Daily Driver (chap. 2) · 1 place"],["Thompson Court Garage","Company Cars (chap. 4) · 2 places"],["NE 15th Street Garage","Operation Savage Glory (chap. 5) · 2 places"],["Pegassi Residences Garage","Operation Savage Glory (chap. 5) · 3 places"],["Shore Court Garage","Pack Vintage Vice City de l’Édition Ultimate"],["Paradise Garage","Édition Ultimate"],["Caledonia Boulevard Garage","Récompense GTA+"],["Mcclane Garage","À découvrir en exploration"],["Southside Storage","Récompense des fresques 1010"],["Domestic Timbers","Récompense des missions de Randy"],["Diablo Roofing","Récompense Ahol Street Art"],["Del Rio Boulevard Garage","Secret lié à l’appartement Bayside"]];
 const SAFE=[["Maison de Jason","Key Lento","Chap. 1"],["Starlet Motel","Port Gellhorn","Chap. 2"],["Bayside, appartement 201","Vice City","Chap. 3"],["Suite 701, The Y Hotel","Ocean Beach","Chap. 4"]];
 
 // Compteurs 100 %
-const CNT=[["cards","Sets de cartes à collectionner",15,18],["waink","Lieux scannés avec WAiNK",100,112],["flam","Flamants roses à cocaïne",100,125],["styles","Styles découverts",70,79],["under","Découvertes sous-marines",33,33],["mags","Magazines, livres et BD",30,34],["medit","Méditations",15,18],["kenton","Sets de trésors de Kenton",5,7],["play","Playlists uniques",2,2],["stunts","Cascades",300,397],["veh","Modèles de véhicules scannés",200,277],["weap","Armes standard découvertes",50,50],["anim","Animaux étudiés",100,255]];
-const CNTNOTE={flam:"50 détruits : code du flamant gonflable.",stunts:"50 cascades : code de la nitro illimitée.",medit:"La première, chez Jason, n'existe qu'au chapitre 1.",play:"The Sniper of La Perle et The Vault Radio.",cards:"480 cartes en 18 sets ; 3 sets donnent un trophée."};
+const CNT=[["cards","Sets de cartes à collectionner",15,18],["waink","Lieux scannés avec WAiNK",100,112],["flam","Flamants roses à cocaïne",100,125],["styles","Styles découverts",70,79],["under","Découvertes sous-marines",33,33],["mags","Magazines, livres et BD",30,34],["medit","Méditations",15,18],["kenton","Sets de trésors de Kenton",5,7],["play","Playlists uniques",2,2],["stunts","Cascades",300,397],["veh","Modèles de véhicules scannés",200,277],["weap","Armes standard découvertes",50,66],["anim","Animaux étudiés",100,255]];
+const CNTNOTE={waink:"Objectif 100 confirmé ; le total varie selon les guides (108 à 112).",flam:"50 détruits : code du flamant gonflable.",stunts:"50 cascades : code de la nitro illimitée.",medit:"La première, chez Jason, n'existe qu'au chapitre 1.",play:"The Sniper of La Perle et The Vault Radio.",cards:"480 cartes en 18 sets ; 3 sets donnent un trophée."};
 
 // Tenues
 // pièces : [nom, budget 0-2, boutique]
@@ -714,39 +870,73 @@ const LOOKS=[
  ["Maillots de bain à composer","Hauts et bas vendus séparément chez De'luge Swimwear, à l'étage.",""]];
 
 /* ---------------- ÉTAT & SAUVEGARDE ---------------- */
-const KEY="carnet-cavale-v1",OLDKEY="codex-leonida-v1",PFX="CAVALE1:";
-const blank=()=>({done:{},side:{},sec:{},end:{},gar:{},cnt:{},favs:[],reveal:false,hide:false,sim:{rel:4,broke:0,pj:0,pl:0,sav:2,mendez:"shoot",br:"swim",exit:1,tw:"defend"},t:0});
+const KEY="carnet-cavale-v1",OLDKEY="codex-leonida-v1",PFX="CAVALE1:",RECOVERY=KEY+"-recovery",SCHEMA=1;
+const blank=()=>({version:SCHEMA,done:{},side:{},sec:{},end:{},gar:{},cnt:{},favs:[],reveal:false,hide:false,theme:"auto",motion:true,sim:{rel:4,broke:0,pj:0,pl:0,sav:2,mendez:"shoot",br:"swim",exit:1,tw:"defend"},t:0});
 const isObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
 // Remet toute sauvegarde (locale, native, compte ou code collé) dans un format sûr.
 function clean(d){
-  if(!isObj(d))return null;
+  if(!isObj(d)|| (d.version!==undefined&&d.version!==SCHEMA))return null;
   const o=blank();
-  for(const k of ["done","side","sec","end","gar"])if(isObj(d[k]))for(const [i,v] of Object.entries(d[k]))if(v===true&&i.length<40)o[k][i]=true;
-  if(isObj(d.cnt))for(const [i,v] of Object.entries(d.cnt))if(Number.isFinite(v)&&v>=0&&v<100000)o.cnt[i]=Math.floor(v);
+  for(const k of ["done","side","sec","end","gar"])if(isObj(d[k]))for(const [i,v] of Object.entries(d[k]))if(v===true&&i.length<40&&!["__proto__","constructor","prototype"].includes(i))o[k][i]=true;
+  if(isObj(d.cnt))for(const [i,v] of Object.entries(d.cnt))if(Number.isFinite(v)&&v>=0&&v<100000&&!["__proto__","constructor","prototype"].includes(i))o.cnt[i]=Math.floor(v);
   if(Array.isArray(d.favs))o.favs=d.favs.filter(f=>isObj(f)&&typeof f.sty==="string"&&Array.isArray(f.parts)).slice(0,40).map(f=>({
     sty:f.sty.slice(0,60),
     pal:(Array.isArray(f.pal)?f.pal:[]).filter(h=>typeof h==="string"&&/^#[0-9a-f]{3,8}$/i.test(h)).slice(0,4),
     parts:f.parts.filter(isObj).slice(0,2).map(q=>({w:q.w==="J"?"J":"L",items:(Array.isArray(q.items)?q.items:[]).filter(isObj).slice(0,6).map(x=>({lab:String(x.lab||"").slice(0,30),n:String(x.n||"").slice(0,90),shop:String(x.shop||"").slice(0,60)}))}))}));
-  o.reveal=d.reveal===true;o.hide=d.hide===true;
-  if(isObj(d.sim))for(const k of Object.keys(o.sim))if(typeof d.sim[k]===typeof o.sim[k])o.sim[k]=d.sim[k];
-  o.t=Number.isFinite(d.t)?d.t:0;
+  o.reveal=d.reveal===true;o.hide=d.hide===true;o.theme=["auto","light","dark"].includes(d.theme)?d.theme:"auto";o.motion=d.motion!==false;
+  const allowed={rel:[1,2,3,4],broke:[0,1],pj:[0,1,2,3,4],pl:[0,1,2,3,4],sav:[0,1,2],mendez:["shoot","deal"],br:["swim","nosurr"],exit:[0,1],tw:["defend","down"]};
+  if(isObj(d.sim))for(const k of Object.keys(o.sim))if(allowed[k].includes(d.sim[k]))o.sim[k]=d.sim[k];
+  o.t=Number.isFinite(d.t)&&d.t>=0&&d.t<=8640000000000000?d.t:0;
   return o;
 }
-let S=blank();
-try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLDKEY);if(raw)S=clean(JSON.parse(raw))||blank();}catch(e){}
+function parseState(raw){try{return raw?clean(JSON.parse(raw)):null}catch(e){return null}}
+let S=blank(),unreadableSave=false;
+try{const raw=localStorage.getItem(KEY),old=localStorage.getItem(OLDKEY),current=parseState(raw),legacy=parseState(old);S=current||legacy||blank();unreadableSave=!!raw&&!current;}catch(e){}
 // Stockage natif iOS (UserDefaults) quand l'appli tourne dans Capacitor.
 const PREF=(()=>{try{const C=window.Capacitor,P=window.capacitorPreferences;if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Preferences)return P.Preferences}catch(e){}return null})();
-let dbRef=null,dbBusy=false,dbAgain=false,saveT=null;
+let dbRef=null,dbBusy=false,dbAgain=false,saveT=null,nativeQueue=Promise.resolve(),saveSeq=0,recovery=null,destructiveBusy=false;
 const syncLine=document.getElementById("syncLine");
-const mode=()=>dbRef?"Synchronisée avec ton compte Claude.":PREF?"Enregistrée dans l'appli, sur cet appareil.":"Enregistrée dans ce navigateur, sur cet appareil.";
+const mode=()=>dbRef?"Enregistrée sur cet appareil · synchro du compte.":PREF?"Enregistrée dans l’appli, sur cet appareil.":"Enregistrée dans ce navigateur, sur cet appareil.";
+function storeLocal(key,value){try{localStorage.setItem(key,value);return true}catch(e){return false}}
+function storeNative(key,value){if(!PREF)return Promise.resolve(false);const job=nativeQueue.then(()=>PREF.set({key,value})).then(()=>true,()=>false);nativeQueue=job;return job}
+function updateSaveDate(){document.getElementById("saveDate").textContent=S.t?"Dernière modification : "+new Date(S.t).toLocaleString("fr-FR"):"Aucune sauvegarde enregistrée."}
 function save(){
-  S.t=Date.now();
-  const json=JSON.stringify(S);
-  try{localStorage.setItem(KEY,json);}catch(e){}
-  if(PREF)PREF.set({key:KEY,value:json}).catch(()=>{});
+  if(unreadableSave){syncLine.textContent="Sauvegarde existante illisible : exporte ta progression ou restaure une copie valide avant de l’écraser.";return Promise.resolve(false);}
+  S.t=Math.max(Date.now(),Math.min(S.t+1,Date.now()+60000));
+  const json=JSON.stringify(S),seq=++saveSeq;
+  const local=storeLocal(KEY,json);
+  syncLine.textContent=local?mode():"Enregistrement en cours…";
+  updateSaveDate();
+  const native=storeNative(KEY,json);
+  native.then(ok=>{if(seq===saveSeq)syncLine.textContent=ok||local?mode():"Échec de sauvegarde sur cet appareil. Copie ton code avant de quitter."});
   clearTimeout(saveT);saveT=setTimeout(pushDb,900);
+  return native.then(ok=>ok||local);
 }
-function adopt(d,raw){S=d;try{localStorage.setItem(KEY,raw||JSON.stringify(S));}catch(e){}renderAll();}
+function adopt(d,raw){unreadableSave=false;S=d;const json=JSON.stringify(S);storeLocal(KEY,json);storeNative(KEY,json);renderAll();updateSaveDate();}
+function summary(d){return Object.keys(d.done).length+" missions, "+Object.keys(d.sec).length+" secrets, "+Object.keys(d.end).length+" fins, "+d.favs.length+" looks";}
+function showRecovery(){document.getElementById("bkUndo").hidden=!recovery;}
+try{const raw=localStorage.getItem(RECOVERY);if(raw){const r=JSON.parse(raw);if(clean(r.state))recovery=r;}}catch(e){}
+showRecovery();
+async function replaceProgress(d){
+  if(destructiveBusy)return false;
+  destructiveBusy=true;
+  const previous={at:Date.now(),state:JSON.parse(JSON.stringify(S))},json=JSON.stringify(previous);
+  try{
+    if(unreadableSave){
+      let localRaw=null,nativeRaw=null;try{localRaw=localStorage.getItem(KEY)}catch(e){}try{if(PREF)nativeRaw=(await PREF.get({key:KEY}))?.value||null}catch(e){}
+      const damaged={local:localRaw&&!parseState(localRaw)?localRaw:null,native:nativeRaw&&!parseState(nativeRaw)?nativeRaw:null};
+      if(damaged.local||damaged.native){const archive=JSON.stringify(damaged),archivedLocal=storeLocal(KEY+"-unreadable",archive),archivedNative=await storeNative(KEY+"-unreadable",archive);if(!archivedLocal&&!archivedNative){toast("Impossible de conserver la sauvegarde illisible. Opération annulée.");return false;}}
+    }
+    const local=storeLocal(RECOVERY,json),native=await storeNative(RECOVERY,json);
+    if(!local&&!native){toast("Copie de secours impossible. Opération annulée.");return false;}
+    recovery=previous;showRecovery();
+    if(S.t!==previous.state.t){toast("La progression a changé pendant la copie. Réessaie sans modifier les données.");return false;}
+    const oldT=S.t,oldUnreadable=unreadableSave;unreadableSave=false;S=d;S.t=Math.max(oldT||0,S.t||0);
+    const persisted=await save();
+    if(!persisted){clearTimeout(saveT);unreadableSave=oldUnreadable;S=previous.state;renderAll();updateSaveDate();toast("Échec de sauvegarde. Progression précédente rétablie.");return false;}
+    G.cur=null;showLook();$("#gSave").disabled=true;renderAll();return true;
+  }finally{destructiveBusy=false;}
+}
 async function pushDb(){
   if(!dbRef)return;
   if(dbBusy){dbAgain=true;return}
@@ -758,9 +948,11 @@ async function pushDb(){
 if(PREF)(async()=>{
   try{
     const r=await PREF.get({key:KEY});
-    const d=r&&r.value?clean(JSON.parse(r.value)):null;
-    if(d&&d.t>(S.t||0))adopt(d,r.value);
-    else if(S.t)await PREF.set({key:KEY,value:JSON.stringify(S)});
+    const d=parseState(r&&r.value);
+    if(d&&(unreadableSave||d.t>(S.t||0)))adopt(d,r.value);
+    else if(S.t&&!unreadableSave&&(!r?.value||d))await storeNative(KEY,JSON.stringify(S));
+    else if(r?.value&&!d&&!S.t){unreadableSave=true;syncLine.textContent="Sauvegarde native illisible : restaure une copie valide avant de poursuivre.";}
+    const rr=await PREF.get({key:RECOVERY});if(rr&&rr.value){const x=JSON.parse(rr.value);if(clean(x.state)&&(!recovery||x.at>recovery.at)){recovery=x;showRecovery();}}
   }catch(e){}
 })();
 (async()=>{
@@ -782,12 +974,54 @@ if(PREF)(async()=>{
 const toB64=str=>{const u=new TextEncoder().encode(str);let r="";for(let i=0;i<u.length;i+=8192)r+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(r)};
 const fromB64=str=>new TextDecoder().decode(Uint8Array.from(atob(str),c=>c.charCodeAt(0)));
 const backupCode=()=>PFX+toB64(JSON.stringify(S));
-function readCode(txt){const t=String(txt||"").replace(/\s+/g,"");const i=t.indexOf(PFX);if(i<0)return null;try{return clean(JSON.parse(fromB64(t.slice(i+PFX.length))))}catch(e){return null}}
+function importState(d){if(!isObj(d)||!["done","side","sec","end","gar","cnt"].some(k=>isObj(d[k]))&&!Array.isArray(d.favs)&&!isObj(d.sim))return null;return clean(d)}
+function readCode(txt){if(String(txt||"").length>1000000)return null;const t=String(txt||"").replace(/\s+/g,"");const i=t.indexOf(PFX);if(i<0)return null;try{return importState(JSON.parse(fromB64(t.slice(i+PFX.length))))}catch(e){return null}}
 
 /* ---------------- OUTILS ---------------- */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const renderedMarkup=new WeakMap();
+const motionAnimations=new Map();
+const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+function motionEnabled(){return S.motion!==false&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;}
+function updateMotionStatus(){const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;$("#motionStatus").textContent=S.motion===false?"Animations désactivées dans le carnet.":reduced?"Animations limitées par le réglage iOS de réduction des mouvements.":"Animations actives · paysage animé et transitions.";document.documentElement.dataset.motion=motionEnabled()?"on":"off";}
+function previewMotion(){if(!motionEnabled()){updateMotionStatus();toast("Active les animations du carnet et vérifie le réglage de mouvement réduit de l’appareil.");return;}const el=$("#motionSample");animateMotion(el,[{opacity:.3,transform:"translateY(12px) scale(.9)"},{opacity:1,transform:"translateY(0) scale(1.05)",offset:.55},{opacity:1,transform:"translateY(0) scale(1)"}],850);$$("i",el).forEach((bar,i)=>animateMotion(bar,[{transform:"scaleX(.05)"},{transform:"scaleX(1)"}],650,100+i*100));}
+function stopMotion(){for(const animation of motionAnimations.values())animation.cancel();motionAnimations.clear();}
+function animateMotion(el,frames,duration=320,delay=0){
+  if(!el||!motionEnabled())return;
+  motionAnimations.get(el)?.cancel();
+  if(!el.animate){el.style.setProperty("--fallback-duration",duration+"ms");el.style.setProperty("--fallback-delay",delay+"ms");el.classList.remove("motion-fallback");void el.offsetWidth;el.classList.add("motion-fallback");return;}
+  let animation;try{animation=el.animate(frames,{duration,delay,easing:"cubic-bezier(.22,.75,.22,1)",fill:"backwards"});}catch(e){return;}
+  motionAnimations.set(el,animation);
+  const cleanup=()=>{if(motionAnimations.get(el)===animation)motionAnimations.delete(el);};animation.onfinish=cleanup;animation.oncancel=cleanup;
+}
+function revealMotion(el,delay=0,distance=22,duration=520){animateMotion(el,[{opacity:.15,transform:`translateY(${distance}px)`},{opacity:1,transform:"translateY(0)"}],duration,delay);}
+function animateView(v){
+  const view=document.getElementById("v-"+v);if(!view)return;
+  if(v==="accueil"){
+    animateMotion($(".hero .scene",view),[{opacity:.8,transform:"scale(1.025)"},{opacity:1,transform:"scale(1)"}],650);
+    revealMotion($(".hero .over",view),40,20,650);
+    $$(".stat",view).forEach((el,i)=>revealMotion(el,100+i*90,22,540));
+    $$(".wrap>.card",view).slice(0,2).forEach((el,i)=>revealMotion(el,170+i*90,24,600));
+  }else{
+    revealMotion($(".vh",view),0,18,480);
+    const items=$$(".wrap>.card,.wrap>.find",view).filter(el=>!el.hidden).slice(0,3);
+    items.forEach((el,i)=>revealMotion(el,90+i*75,22,500));
+    const pane=$(".wrap>[data-pane]:not([hidden])",view);if(pane)animatePane(pane,140);
+  }
+}
+function animatePane(pane,delay=0){
+  const items=Array.from(pane.children).filter(el=>!el.hidden).slice(0,3);
+  items.forEach((el,i)=>{if(el.tagName==="UL")Array.from(el.children).filter(row=>!row.hidden).slice(0,5).forEach((row,j)=>revealMotion(row,delay+j*20,6,240));else revealMotion(el,delay+i*55,16,430);});
+}
+function popMotion(el){animateMotion(el,[{transform:"scale(1)"},{transform:"scale(1.09)",offset:.45},{transform:"scale(1)"}],270);}
+function systemMotionChanged(){updateMotionStatus();if(!motionEnabled())stopMotion();}
+if(reducedMotion.addEventListener)reducedMotion.addEventListener("change",systemMotionChanged);
+else if(reducedMotion.addListener)reducedMotion.addListener(systemMotionChanged);
+function setMarkup(el,markup){if(renderedMarkup.get(el)!==markup){el.innerHTML=markup;renderedMarkup.set(el,markup);return true}return false}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const sp=(t,cls="")=>`<span class="sp ${cls}" role="button" tabindex="0" aria-label="Spoiler, touche pour révéler">${t}</span>`;
+const sp=(t,cls="")=>`<span class="sp ${cls}" role="button" tabindex="0" aria-pressed="${!!S.reveal}" aria-label="${S.reveal?esc(t.replace(/<[^>]*>/g,"")):"Spoiler, activer pour révéler"}">${t}</span>`;
+function syncSpoilers(root=document){$$(".sp",root).forEach(el=>{const shown=S.reveal||el.classList.contains("on");el.setAttribute("aria-pressed",String(shown));el.setAttribute("aria-label",shown?el.textContent:"Spoiler, activer pour révéler")});}
+function toggleSpoiler(el){if(S.reveal)return;el.classList.toggle("on");syncSpoilers(el.parentElement);}
 const CHECK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const ck=(k,id,label)=>`<button class="ck" data-k="${k}" data-id="${esc(id)}" aria-pressed="${!!S[k][id]}" aria-label="${esc(label)}">${CHECK}</button>`;
 const money=n=>n.toLocaleString("fr-FR").replace(/ /g," ")+" $";
@@ -795,22 +1029,38 @@ const WHO={J:"Jason",L:"Lucia",JL:"Jason + Lucia"};
 const whoTag=w=>w?`<span class="who ${w==="JL"?"":w}">${WHO[w]}</span>`:"";
 
 /* ---------------- MISSIONS ---------------- */
+function missionMatches(done,who,status,character,hide){
+  const effective=status==="default"?(hide?"remaining":"all"):status;
+  return (effective==="all"||(effective==="complete"?done:!done))&&(character==="all"||who===character||who==="JL");
+}
+function activeMissionPane(){return $("#v-missions [data-pane]:not([hidden])")}
+function updateMissionFilters(){
+  if(!renderedViews.has("missions"))return;
+  const pane=activeMissionPane();if(!pane)return;
+  const story=pane.id==="storyPane",status=$("#missionFilter").value,character=story?$("#characterFilter").value:"all";
+  $("#characterFilterLabel").hidden=!story;
+  document.body.classList.toggle("mission-filter-override",status!=="default");
+  const rows=$$("li",pane).filter(el=>el.firstElementChild&&el.firstElementChild.classList.contains("ck"));let visible=0,done=0;
+  rows.forEach(el=>{const completed=el.classList.contains("done"),match=missionMatches(completed,el.dataset.character,status,character,S.hide);el.classList.toggle("mission-filtered",!match);if(completed)done++;if(match||el.classList.contains("search-target"))visible++;});
+  setMarkup($("#missionSummary"),`<b>${done} / ${rows.length} terminées</b><div class="progress-track"><i style="width:${rows.length?done/rows.length*100:0}%"></i></div><span class="small mute">${visible} mission${visible===1?"":"s"} affichée${visible===1?"":"s"}</span>`);
+  $("#missionEmpty").hidden=visible>0;
+}
 function renderStory(){
-  const cur=chOf((MIS.find(m=>!S.done[m[0]])||MIS[90])[0]);
+  const cur=chOf((MIS.find(m=>!S.done[m[0]])||MIS[MIS.length-1])[0]);
   $("#storyPane").innerHTML=CHAP.map(c=>{
     const list=MIS.filter(m=>m[0]>=c.a&&m[0]<=c.b);
     const rows=list.map(m=>{
       const late=c.n>=4,name=c.n===5?sp(esc(m[1])):esc(m[1]);
       const desc=late?sp(esc(m[3])):esc(m[3]);
       const chips=(m[4]||[]).map(([k,t])=>`<span class="tag ${k}">${esc(t)}</span>`).join("");
-      return `<li id="m${m[0]}" class="${S.done[m[0]]?"done":""}">${ck("done",m[0],"Mission "+m[0]+" terminée")}<div><div class="mt"><span class="n">${m[0]}</span>${name}${whoTag(m[2])}</div><p>${desc}</p>${chips?`<div class="chips">${chips}</div>`:""}</div></li>`;
+      return `<li id="m${m[0]}" data-character="${esc(m[2]||"")}" class="${S.done[m[0]]?"done":""}">${ck("done",m[0],"Mission "+m[0]+" terminée")}<div><div class="mt"><span class="n">${m[0]}</span>${name}${whoTag(m[2])}</div><p>${desc}</p>${chips?`<div class="chips">${chips}</div>`:""}</div></li>`;
     }).join("");
     return `<details class="chap" data-ch="${c.n}" ${c.n===cur?"open":""}><summary><span><span class="k">Chapitre ${c.n} · ${list.length} missions</span><br><span class="nm">${c.n===5?sp(esc(c.t)):esc(c.t)}</span></span><span class="pc" data-pc="${c.n}"></span><span class="bar"><i data-bar="${c.n}"></i></span></summary><ul class="ml">${rows}</ul></details>`;
   }).join("")+`<p class="note">Selon les guides, l'ordre de certaines missions peut varier d'une partie à l'autre.</p>`;
 }
 function renderSide(){
   const grp=SIDE.map((g,gi)=>`<details class="chap" open><summary><span><span class="k">Chapitre ${g.c}</span><br><span class="nm">${esc(g.w)}</span></span><span class="pc" data-side="${gi}"></span></summary>${g.note?`<p class="note" style="margin:0 16px 6px">${esc(g.note)}</p>`:""}<ul class="ml">${g.i.map((t,i)=>{const id="s"+gi+"-"+i;return `<li id="${id}" class="${S.side[id]?"done":""}">${ck("side",id,t)}<div><div class="mt">${esc(t)}</div></div></li>`}).join("")}</ul></details>`).join("");
-  const opt=OPT.map((g,gi)=>`<details class="chap"><summary><span><span class="k">Missions optionnelles</span><br><span class="nm">${g.c?"Chapitre "+g.c:esc(g.t)}</span></span></summary><ul class="ml">${g.i.map((t,i)=>{const id="o"+gi+"-"+i;return `<li id="${id}" class="${S.side[id]?"done":""}">${ck("side",id,t)}<div><div class="mt">${esc(t)}</div>${t==="Missing Person"?'<p>Les touristes disparus de Port Gellhorn : deux dénouements.</p>':""}${t.startsWith("This is a Free")?'<div class="chips"><span class="tag m">Manquable</span></div>':""}</div></li>`}).join("")}</ul></details>`).join("");
+  const opt=OPT.map((g,gi)=>`<details class="chap"><summary><span><span class="k">Missions optionnelles</span><br><span class="nm">${g.c?"Chapitre "+g.c:esc(g.t)}</span></span><span class="pc" data-opt="${gi}"></span></summary><ul class="ml">${g.i.map((t,i)=>{const id="o"+gi+"-"+i;return `<li id="${id}" class="${S.side[id]?"done":""}">${ck("side",id,t)}<div><div class="mt">${esc(t)}</div>${t==="Missing Person"?'<p>Les touristes disparus de Port Gellhorn : deux dénouements.</p>':""}${t.startsWith("This is a Free")?'<div class="chips"><span class="tag m">Manquable</span></div>':""}</div></li>`}).join("")}</ul></details>`).join("");
   $("#sidePane").innerHTML=`<h3 style="margin:10px 4px 0">Étrangers &amp; excentriques</h3>${grp}<h3 style="margin:18px 4px 0">Missions optionnelles</h3>${opt}<div class="card"><h3>Les 30 activités</h3><div class="acts">${ACTS.map(a=>`<span class="tag">${esc(a)}</span>`).join("")}</div><p class="small mute" style="margin:10px 0 0">Pas de casino, de golf complet, de bourse ni de commerces à acheter dans cette version.</p></div>`;
 }
 function renderHidden(){
@@ -837,7 +1087,10 @@ function renderSim(){
   $("#finalQ").innerHTML=fq;
   const id=simulate(s),e=ENDS.find(x=>x.id===id);
   const tips=bestGap(s);
-  $("#simRes").innerHTML=`<span class="g ${e.ok?"":"bad"}">${esc(e.g)}</span><h3>${sp(esc(e.t))}</h3><p>${sp(esc(e.o))}</p>${tips.length?`<p class="tip"><b>Pour viser la meilleure fin :</b> ${tips.map(esc).join(" · ")}</p>`:`<p class="tip">Tu coches tout : c'est la meilleure fin possible.</p>`}`;
+  const result=$("#simRes"),previous=result.dataset.ending;
+  result.dataset.ending=id;
+  result.innerHTML=`<span class="g">Estimation · à vérifier en jeu</span><h3>${sp(esc(e.t))}</h3><p>${sp(esc(e.o))}</p><details class="end-conditions"><summary>Conseils pour viser la meilleure fin (spoilers)</summary>${tips.length?`<p class="tip">${tips.map(esc).join(" · ")}</p>`:`<p class="tip">Les paramètres du modèle correspondent à la meilleure fin estimée.</p>`}</details>${+s.broke&&+s.sav>=1?`<p class="small mute">Les guides divergent sur le choix final après une rupture ; cette estimation est particulièrement incertaine.</p>`:""}`;
+  if(previous&&previous!==id)revealMotion(result,0,7,260);
 }
 function simulate(s){
   const rough=p=>+p>=2;
@@ -857,8 +1110,14 @@ function bestGap(s){
   else if(+s.rel>=3&&!+s.broke){if(s.br!=="swim")g.push("choisis « Nage qui peut »");else if(!+s.exit)g.push("appuie sur Sortir");}
   return g;
 }
+function updateEndProgress(){
+  if(!renderedViews.has("fins"))return;
+  const count=ENDS.filter(e=>S.end[e.id]).length,mode=$("#endFilter").value;
+  setMarkup($("#endProgress"),`<b>${count} / ${ENDS.length} fins découvertes</b><div class="progress-track"><i style="width:${count/ENDS.length*100}%"></i></div>`);
+  let visible=0;ENDS.forEach(e=>{const el=document.getElementById("f-"+e.id),seen=!!S.end[e.id];el.hidden=mode==="complete"?!seen:mode==="remaining"?seen:false;if(!el.hidden)visible++;});$("#endEmpty").hidden=visible>0;
+}
 function renderEnds(){
-  $("#endList").innerHTML=ENDS.map(e=>`<li id="f-${e.id}">${ck("end",e.id,"Fin vue")}<div><span class="tag ${e.ok?"u":"n"}">${esc(e.g)}</span><h4 style="margin-top:6px">${sp(esc(e.t))}</h4><p style="margin:4px 0 0">${sp(esc(e.o))}</p><ul>${e.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></li>`).join("");
+  $("#endList").innerHTML=ENDS.map(e=>`<li id="f-${e.id}" data-ending="${e.id}">${ck("end",e.id,"Fin vue")}<div><span class="tag">Scénario ${ENDS.indexOf(e)+1}</span><div class="small mute ending-rating">${sp(esc(e.g))}</div><h4 style="margin-top:6px">${sp(esc(e.t))}</h4><p style="margin:4px 0 0">${sp(esc(e.o))}</p><details class="end-conditions"><summary>Afficher les conditions (spoilers)</summary><ul>${e.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details></div></li>`).join("");
 }
 
 /* ---------------- TENUES ---------------- */
@@ -870,23 +1129,36 @@ function renderGenOpts(){
   $("#gBud").innerHTML=BUD.map(([v,l])=>`<button data-g="bud" data-v="${v}" aria-pressed="${G.bud===v}">${l}</button>`).join("");
 }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function pickPiece(pool,bud){const f=bud===3?pool:pool.filter(p=>p[1]===bud);return pick(f.length?f:pool)}
+function eligiblePieces(pool,bud){return bud===3?pool:pool.filter(p=>p[1]===bud)}
+function pickPiece(pool,bud){const f=eligiblePieces(pool,bud);return f.length?pick(f):null}
+function missingPieces(st,who,bud){return who.flatMap(w=>SLOTS.filter(([k])=>!eligiblePieces(st[w][k],bud).length).map(([,lab])=>`${WHO[w]} : ${lab}`))}
 function genFor(st,who,pal){
   return SLOTS.map(([k,lab],i)=>{const p=pickPiece(st[who][k],G.bud);const col=k==="top"?pal[0][0].toLowerCase():k==="bot"?pal[1][0].toLowerCase():"";return {lab,n:p[0]+(col?" · "+col:""),shop:p[2]}});
 }
 function generate(){
-  const st=G.sty==="any"?pick(STY):STY.find(s=>s.id===G.sty);
-  const pal=[...st.pal].sort(()=>Math.random()-.5);
   const who=G.who==="D"?["L","J"]:[G.who];
+  const candidates=G.sty==="any"?STY:STY.filter(s=>s.id===G.sty);
+  const compatible=candidates.filter(s=>!missingPieces(s,who,G.bud).length);
+  if(!compatible.length){
+    G.cur=null;$("#gSave").disabled=true;
+    const missing=candidates.length===1?missingPieces(candidates[0],who,G.bud):[];
+    $("#gOut").innerHTML=`<div class="card" role="status"><b>Aucune tenue complète pour ce budget.</b><p class="small mute">${missing.length?"Pièces indisponibles : "+missing.map(esc).join(" · ")+". ":""}Choisis un autre style, personnage ou budget.</p></div>`;return;
+  }
+  const st=pick(compatible);
+  const pal=[...st.pal].sort(()=>Math.random()-.5);
   G.cur={sty:st.t,pal:pal.map(p=>p[1]),parts:who.map(w=>({w,items:genFor(st,w,pal)}))};
   showLook();$("#gSave").disabled=false;
 }
 function showLook(){
   const c=G.cur;if(!c){$("#gOut").innerHTML="";return}
   $("#gOut").innerHTML=`<div class="look"><header><b>${esc(c.sty)}</b><span class="pal">${c.pal.map(h=>`<i style="background:${esc(h)}"></i>`).join("")}</span></header>${c.parts.map(p=>`${c.parts.length>1?`<div class="who2">${p.w==="L"?"Lucia":"Jason"}</div>`:""}<div class="pcs">${p.items.map(it=>`<div><small>${esc(it.lab)}</small>${esc(it.n)}<em>${esc(it.shop)}</em></div>`).join("")}</div>`).join("")}</div>`;
+  revealMotion($("#gOut .look"),0,24,620);
+  $$("#gOut .pal i").forEach((el,i)=>animateMotion(el,[{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1)"}],300,75+i*45));
+  $$("#gOut .pcs>div").forEach((el,i)=>revealMotion(el,140+Math.min(i,7)*65,16,480));
 }
 function renderFavs(){
-  $("#favList").innerHTML=S.favs.length?S.favs.map((f,i)=>`<li><div><b>${esc(f.sty)}</b> <span class="small mute">· ${f.parts.map(p=>p.w==="L"?"Lucia":"Jason").join(" + ")}</span><div class="small mute">${esc(f.parts.map(p=>p.items.map(x=>x.n+" ("+x.shop+")").join(", ")).join(" | "))}</div></div><button data-del="${i}" aria-label="Supprimer ce look"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/></svg></button></li>`).join(""):`<li class="mute" style="grid-template-columns:1fr">Aucun look gardé pour l'instant. Génère-en un et touche « Garder ce look ».</li>`;
+  $("#favCount").textContent=S.favs.length+" / 40";
+  $("#favList").innerHTML=S.favs.length?S.favs.map((f,i)=>`<li><div><b>${esc(f.sty)}</b> <span class="small mute">· ${f.parts.map(p=>p.w==="L"?"Lucia":"Jason").join(" + ")}</span><details class="fav-detail"><summary>Voir les pièces</summary>${f.parts.map(p=>`<b class="small">${p.w==="L"?"Lucia":"Jason"}</b><ul>${p.items.map(x=>`<li>${esc(x.lab)} : ${esc(x.n)} <span class="small mute">· ${esc(x.shop)}</span></li>`).join("")}</ul>`).join("")}</details></div><button data-del="${i}" aria-label="Supprimer ce look"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/></svg></button></li>`).join(""):`<li class="mute" style="grid-template-columns:1fr">Aucun look gardé pour l'instant. Génère-en un et touche « Garder ce look ».</li>`;
 }
 function renderLooks(){
   $("#lookList").innerHTML=LOOKS.map((l,i)=>`<li id="k${i}"><b>${esc(l[0])}</b>${l[2]?` <span class="price">${esc(l[2])}</span>`:""}<div class="small mute">${esc(l[1])}</div></li>`).join("");
@@ -900,59 +1172,109 @@ function renderShops(){
   $("#gunPane").innerHTML=byCounty(GUN.map(g=>({n:g[0],t:g[1],cty:g[2],a:g[3]})),(g,i)=>`<li id="g-${esc(g.n.replace(/\W+/g,""))}-${esc(g.cty)}" data-s="${esc((g.n+" "+g.a+" "+g.cty+" "+TIERFR[g.t]).toLowerCase())}"><b>${esc(g.n)}</b><span class="a">${esc(g.a||"Comté de "+g.cty)}</span><span class="r"><span class="tier ${g.t}">${TIERFR[g.t]}</span></span></li>`)+`<div class="card"><h3>Les 4 types d'armurerie</h3><ul class="facts"><li><b>Limitée</b> : la toute première (chap. 1).</li><li><b>Standard</b> : armes, munitions et équipement courants ; tous les prêteurs sur gages.</li><li><b>Étendue</b> : les seules avec mitrailleuses, fusils de sniper, lance-grenades et lance-roquettes.</li><li><b>Chasse</b> : armes et équipement de chasse.</li></ul><p class="small mute" style="margin:6px 0 0">Chaque Ammu-Nation vend au moins une variante d'arme unique.</p></div>`;
   const spent=GAR.reduce((a,g)=>a+(S.gar[g[0]]?g[3]:0),0);
   $("#carPane").innerHTML=`<div class="card"><h3>Garages à acheter</h3><p class="small mute" style="margin:0 0 6px">Dans l'appli Vice City Real Estate, après Daily Driver (chap. 2). 1 place chacun. Les 8 donnent le trophée « Little Boxes ».</p><ul class="sl" style="box-shadow:none">${GAR.map(g=>`<li class="buy" id="r-${g[0]}" data-s="${esc((g[1]+" "+g[2]).toLowerCase())}">${ck("gar",g[0],"Acheté : "+g[1])}<b>${esc(g[1])}</b><span class="a">${esc(g[2])}</span><span class="r">${money(g[3])}</span></li>`).join("")}</ul><p style="margin:10px 0 0"><b id="garSum">${money(spent)}</b> <span class="mute">dépensés sur 160 000 $</span></p></div>
-  <div class="grp"><h4>Garages offerts (histoire et éditions)</h4><ul class="sl">${GARFREE.map(g=>`<li data-s="${esc(g.join(" ").toLowerCase())}"><b>${esc(g[0])}</b><span class="a">${esc(g[1])}</span></li>`).join("")}</ul></div>
+  <div class="grp"><h4>Garages à débloquer (histoire, exploration et éditions)</h4><ul class="sl">${GARFREE.map(g=>`<li data-s="${esc(g.join(" ").toLowerCase())}"><b>${esc(g[0])}</b><span class="a">${esc(g[1])}</span></li>`).join("")}</ul></div>
   <div class="grp"><h4>Planques (offertes par l'histoire)</h4><ul class="sl">${SAFE.map(g=>`<li data-s="${esc(g.join(" ").toLowerCase())}"><b>${esc(g[0])}</b><span class="a">${esc(g[1])}</span><span class="r">${esc(g[2])}</span></li>`).join("")}</ul></div>
   <div class="grp"><h4>Garages de mods · 14</h4><ul class="sl">${MOD.map((m,i)=>`<li id="d${i}" data-s="${esc(m.join(" ").toLowerCase())}"><b>${esc(m[0])}</b><span class="a">${esc(m[1])} · ${esc(m[2])}</span><span class="r">${m[3]?'<span class="tier Limited">Ultimate</span>':""}</span></li>`).join("")}</ul></div>
   <div class="card"><h3>À savoir</h3><ul class="facts"><li>On ne peut acheter ni maison, ni appartement, ni commerce : seulement des garages.</li><li>Pas de concession : les voitures des showrooms se volent, elles ne s'achètent pas.</li><li>19 Pay 'n' Spray pour réparer et repeindre (4 à Mariana, 10 à Vice-Dale, 1 à Leonard, 2 à Kelly, 2 à Lummox).</li><li>Une clé bleue sur l'icône d'un garage de mods veut dire qu'il est spécialisé dans ta voiture.</li><li>Abonnés GTA+ : −10 % dans les garages de mods.</li></ul></div>`;
 }
+function normalizeSearch(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
+function matchesSearch(text,query){const s=normalizeSearch(text),q=normalizeSearch(query);return !q||q.split(/\s+/).every(w=>s.includes(w))}
 function filterShops(){
-  const q=$("#shopFind").value.trim().toLowerCase();
-  $$("#v-boutiques li[data-s]").forEach(li=>{li.hidden=!!q&&!li.dataset.s.includes(q)});
+  if(!renderedViews.has("boutiques"))return;
+  const q=$("#shopFind").value;
+  $$("#v-boutiques li[data-s]").forEach(li=>{li.hidden=!matchesSearch(li.dataset.s,q)});
   $$("#v-boutiques .grp").forEach(g=>{const l=$$("li[data-s]",g);if(l.length)g.hidden=l.every(x=>x.hidden)});
+  const pane=$("#v-boutiques [data-pane]:not([hidden])");if(!pane)return;
+  const rows=$$("li[data-s]",pane),visible=rows.filter(el=>!el.hidden).length;
+  $("#shopCount").textContent=visible+" / "+rows.length+" lieux affichés";$("#shopClear").hidden=!q.trim();$("#shopEmpty").hidden=visible>0;
 }
 
 /* ---------------- ACCUEIL ---------------- */
+function collectionProgress(state){
+  return CNT.reduce((a,[k,n,need])=>{if((state.cnt[k]||0)>=need)a.complete++;a.total++;return a;},{complete:0,total:0});
+}
+function updateCollections(){
+  const p=collectionProgress(S),mode=$("#collectionFilter").value;
+  setMarkup($("#collectionOverview"),`<b>${p.complete} / ${p.total} objectifs atteints</b><div class="progress-track"><i style="width:${p.complete/p.total*100}%"></i></div><span class="small mute">Catégories suivies, pas le pourcentage global du jeu.</span>`);
+  let visible=0;CNT.forEach(([k,n,need])=>{const done=(S.cnt[k]||0)>=need,el=document.getElementById("n-"+k);el.hidden=mode==="complete"?!done:mode==="remaining"?done:false;if(!el.hidden)visible++;});
+  $("#collectionEmpty").hidden=visible>0;
+}
 function renderCounters(){
   $("#counters").innerHTML=CNT.map(([k,n,need,tot])=>{const v=S.cnt[k]||0,p=Math.min(100,v/need*100);return `<div class="cnt" id="n-${k}"><div><b>${esc(n)}</b><div class="small mute">Objectif ${need}${tot!==need?" sur "+tot:""}${CNTNOTE[k]?" · "+esc(CNTNOTE[k]):""}</div></div><div class="stp"><button data-c="${k}" data-d="-1" aria-label="Retirer 1">−</button><output>${v} / ${need}</output><button data-c="${k}" data-d="1" aria-label="Ajouter 1">+</button>${need>=50?`<button data-c="${k}" data-d="10" aria-label="Ajouter 10">+10</button>`:""}</div><div class="bar"><i class="${v>=need?"full":""}" style="width:${p}%"></i></div></div>`}).join("");
 }
 function updateStats(){
-  const done=MIS.filter(m=>S.done[m[0]]).length,pct=Math.round(done/91*100);
-  $("#ringPct").textContent=pct+" %";
+  const done=MIS.filter(m=>S.done[m[0]]).length,pct=Math.round(done/MIS.length*100);
+  const ringPct=$("#ringPct");if(ringPct.textContent!==pct+" %"){ringPct.textContent=pct+" %";if(renderedViews.has("accueil"))popMotion(ringPct);}
   $("#ringArc").setAttribute("stroke-dasharray",(pct/100*314.16).toFixed(1)+" 400");$("#ringArc").setAttribute("stroke-opacity",done?1:0);
   $("#ringBox").setAttribute("aria-label","Histoire terminée à "+pct+" %");
   const secN=SEC.filter(s=>S.sec[s.id]).length,endN=ENDS.filter(e=>S.end[e.id]).length,garN=GAR.filter(g=>S.gar[g[0]]).length;
-  $("#stats").innerHTML=[[done+"/91","missions"],[secN+"/"+SEC.length,"secrets"],[endN+"/8","fins vues"],[garN+"/8","garages"]].map(([b,l])=>`<div class="stat"><b>${b}</b><span>${l}</span></div>`).join("");
+  setMarkup($("#stats"),[[done+"/91","missions","missions:story"],[secN+"/"+SEC.length,"secrets","missions:hidden"],[endN+"/8","fins vues","fins"],[garN+"/8","garages","boutiques:car"]].map(([b,l,dest])=>`<button class="stat" data-dest="${dest}" aria-label="${l} : ${b}"><b>${b}</b><span>${l}</span></button>`).join(""));
   const nx=MIS.find(m=>!S.done[m[0]]);
+  $("#resumeMission").textContent=nx?"Reprendre dans les missions":"Explorer les fins";
   $("#heroLine").textContent=done===0?"Ta cavale, mission par mission.":done===91?"Histoire bouclée. Reste le 100 %.":"Chapitre "+chOf(nx[0])+" en cours.";
-  $("#nextBox").innerHTML=nx?`<span class="num">${nx[0]}</span><div style="flex:1"><b>${chOf(nx[0])===5?sp(esc(nx[1])):esc(nx[1])}</b>${whoTag(nx[2])}<div class="small mute">Chapitre ${chOf(nx[0])} · ${chOf(nx[0])>=4?sp(esc(nx[3])):esc(nx[3])}</div></div><button class="btn teal" data-k="done" data-id="${nx[0]}" aria-pressed="false">Fait</button>`:`<div><b>Toutes les missions sont cochées.</b><div class="small mute">Va voir les fins que tu n'as pas encore débloquées.</div></div>`;
+  setMarkup($("#nextBox"),nx?`<span class="num">${nx[0]}</span><div style="flex:1"><b>${chOf(nx[0])===5?sp(esc(nx[1])):esc(nx[1])}</b>${whoTag(nx[2])}<div class="small mute">Chapitre ${chOf(nx[0])} · ${chOf(nx[0])>=4?sp(esc(nx[3])):esc(nx[3])}</div></div><button class="btn teal" data-k="done" data-id="${nx[0]}" aria-pressed="false">Fait</button>`:`<div><b>Toutes les missions sont cochées.</b><div class="small mute">Va voir les fins que tu n'as pas encore débloquées.</div></div>`);
   for(const c of CHAP){const n=MIS.filter(m=>m[0]>=c.a&&m[0]<=c.b),d=n.filter(m=>S.done[m[0]]).length;const pc=$(`[data-pc="${c.n}"]`),br=$(`[data-bar="${c.n}"]`);if(pc)pc.textContent=d+"/"+n.length;if(br)br.style.width=(d/n.length*100)+"%";}
   SIDE.forEach((g,gi)=>{const el=$(`[data-side="${gi}"]`);if(el)el.textContent=g.i.filter((_,i)=>S.side["s"+gi+"-"+i]).length+"/"+g.i.length});
+  OPT.forEach((g,gi)=>{const el=$(`[data-opt="${gi}"]`);if(el)el.textContent=g.i.filter((_,i)=>S.side["o"+gi+"-"+i]).length+"/"+g.i.length});
   const sp2=$("#secPc");if(sp2){sp2.textContent=secN+"/"+SEC.length;$("#secBar").style.width=(secN/SEC.length*100)+"%"}
   const gs=$("#garSum");if(gs)gs.textContent=money(GAR.reduce((a,g)=>a+(S.gar[g[0]]?g[3]:0),0));
+  updateCollections();updateMissionFilters();updateEndProgress();
 }
 function applyPrefs(){
+  if(S.theme==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=S.theme;
+  $("#themeSelect").value=S.theme;
+  updateMotionStatus();$("#swMotion").setAttribute("aria-pressed",String(S.motion!==false));if(!motionEnabled())stopMotion();
   document.body.classList.toggle("reveal",!!S.reveal);document.body.classList.toggle("hidedone",!!S.hide);
-  $("#swReveal").setAttribute("aria-pressed",!!S.reveal);$("#swHide").setAttribute("aria-pressed",!!S.hide);
+  $("#swReveal").setAttribute("aria-pressed",!!S.reveal);$("#swHide").setAttribute("aria-pressed",!!S.hide);syncSpoilers();updateMissionFilters();
 }
-function renderAll(){renderStory();renderSide();renderHidden();renderSim();renderEnds();renderGenOpts();renderFavs();renderLooks();renderShops();renderCounters();updateStats();applyPrefs();filterShops();}
+const renderedViews=new Set();
+function ensureView(v){
+  if(renderedViews.has(v))return;
+  if(v==="accueil")renderCounters();
+  else if(v==="missions"){renderStory();renderSide();renderHidden();}
+  else if(v==="fins"){renderSim();renderEnds();}
+  else if(v==="tenues"){renderGenOpts();renderFavs();renderLooks();}
+  else if(v==="boutiques")renderShops();
+  renderedViews.add(v);
+}
+function renderAll(){
+  renderedViews.clear();renderedMarkup.delete($("#nextBox"));
+  for(const id of ["storyPane","sidePane","hiddenPane","endList","favList","lookList","cloPane","shoPane","gunPane","carPane"])document.getElementById(id).replaceChildren();
+  ensureView("accueil");
+  const current=location.hash.slice(1)||"accueil";if(VIEWS.includes(current))ensureView(current);
+  updateStats();applyPrefs();filterShops();
+}
 
 /* ---------------- NAVIGATION ---------------- */
 const VIEWS=["accueil","missions","fins","tenues","boutiques"];
+let activeView=null;
 function show(v){
   if(!VIEWS.includes(v))v="accueil";
+  const fresh=!renderedViews.has(v);ensureView(v);
   $$(".view").forEach(s=>s.hidden=s.dataset.v!==v);
+  if(fresh){updateStats();if(v==="boutiques")filterShops();syncSpoilers(document.getElementById("v-"+v));}
   $$(".tabs a").forEach(a=>{if(a.dataset.tab===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  $(".tabs .in").style.setProperty("--active-tab",String(VIEWS.indexOf(v)));
+  if(activeView!==v){stopMotion();activeView=v;animateView(v);popMotion($(`.tabs a[data-tab="${v}"] svg`));}
 }
 function setSeg(key){
   const [v]=key.split(":");
   $$(`[data-seg^="${v}:"]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.seg===key));
-  $$(`[data-pane^="${v}:"]`).forEach(p=>p.hidden=p.dataset.pane!==key);
+  $$(`[data-pane^="${v}:"]`).forEach(p=>{const wasHidden=p.hidden;p.hidden=p.dataset.pane!==key;if(wasHidden&&!p.hidden)animatePane(p);});
+  if(v==="missions")updateMissionFilters();if(v==="boutiques")filterShops();
 }
-function route(){show(location.hash.slice(1)||"accueil");window.scrollTo(0,0)}
+function clearSearchTarget(){$$(".search-target").forEach(el=>el.classList.remove("search-target"))}
+function route(){clearSearchTarget();const v=location.hash.slice(1)||"accueil";show(v);if(v==="missions")updateMissionFilters();window.scrollTo(0,0)}
 function go(v,seg,id){
   if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);
-  show(v);if(seg)setSeg(v+":"+seg);
-  if(id){const el=document.getElementById(id);if(el){const d=el.closest("details");if(d)d.open=true;el.hidden=false;requestAnimationFrame(()=>{el.scrollIntoView({block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")})}}
+  clearSearchTarget();show(v);if(seg)setSeg(v+":"+seg);
+  if(id){const el=document.getElementById(id);if(el){
+    if(v==="boutiques"&&(el.hidden||el.closest(".grp[hidden]"))){$("#shopFind").value="";filterShops();toast("Filtre des boutiques réinitialisé.");}
+    if(v==="missions"){el.classList.add("search-target");updateMissionFilters();}
+    for(let d=el.closest("details");d;d=d.parentElement.closest("details"))d.open=true;
+    if(v==="fins"&&el.hidden){$("#endFilter").value="all";updateEndProgress();}
+    if(v==="accueil"&&el.hidden&&id.startsWith("n-")){$("#collectionFilter").value="all";updateCollections();}
+    el.hidden=false;requestAnimationFrame(()=>{el.setAttribute("tabindex","-1");el.focus({preventScroll:true});el.scrollIntoView({block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")})}}
   else window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
@@ -960,14 +1282,14 @@ window.addEventListener("hashchange",route);
 /* ---------------- RECHERCHE ---------------- */
 let IDX=[];
 function buildIdx(){
-  const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  const norm=normalizeSearch;
   IDX=[];
-  MIS.forEach(m=>{const c=chOf(m[0]);IDX.push({k:"Mission "+m[0]+" · chap. "+c,t:c===5?"Mission de fin (spoiler)":m[1],d:c>=4?"":m[3],s:norm(m[1]+" "+m[3]),v:"missions",g:"story",id:"m"+m[0]})});
+  MIS.forEach(m=>{const c=chOf(m[0]);IDX.push({k:"Mission "+m[0]+" · chap. "+c,t:c===5?"Mission de fin (spoiler)":m[1],d:c>=4?"":m[3],spoilerTitle:c===5?m[1]:"",spoilerDetail:c>=4?m[3]:"",s:norm(m[0]+" "+m[1]+" "+m[3]),v:"missions",g:"story",id:"m"+m[0]})});
   SIDE.forEach((g,gi)=>g.i.forEach((t,i)=>IDX.push({k:"Secondaire · "+g.w,t,d:g.note||"",s:norm(t+" "+g.w),v:"missions",g:"side",id:"s"+gi+"-"+i})));
   OPT.forEach((g,gi)=>g.i.forEach((t,i)=>IDX.push({k:"Optionnelle",t,d:g.c?"Chapitre "+g.c:g.t,s:norm(t),v:"missions",g:"side",id:"o"+gi+"-"+i})));
   SEC.forEach(s=>IDX.push({k:"Secret",t:s.t,d:s.w,s:norm(s.t+" "+s.w+" "+(s.code||"")),v:"missions",g:"hidden",id:"x-"+s.id}));
   EGGS.forEach((e,i)=>IDX.push({k:"Easter egg",t:e[0],d:e[1],s:norm(e[0]+" "+e[1]),v:"missions",g:"hidden",id:"e"+i}));
-  ENDS.forEach(e=>IDX.push({k:"Fin · "+e.g,t:"Fin (spoiler)",d:e.c.join(" · "),s:norm(e.t+" "+e.c.join(" ")+" fin ending"),v:"fins",id:"f-"+e.id}));
+  ENDS.forEach(e=>IDX.push({k:"Fin",t:"Fin (spoiler)",d:"",spoilerTitle:e.t,spoilerDetail:e.c.join(" · "),s:norm(e.t+" "+e.c.join(" ")+" fin ending"),v:"fins",id:"f-"+e.id}));
   CLO.forEach((g,gi)=>g.l.forEach((s,i)=>IDX.push({k:"Vêtements · "+g.g,t:s[0],d:[s[1],s[2]].filter(Boolean).join(" · "),s:norm(s.join(" ")+" vetements "+g.g),v:"boutiques",g:"clo",id:"c"+gi+"-"+i})));
   SHO.forEach((s,i)=>IDX.push({k:"Chaussures",t:s[0],d:s[1]+" · "+s[2],s:norm(s.join(" ")+" chaussures"),v:"boutiques",g:"sho",id:"h"+i}));
   GUN.forEach(g=>IDX.push({k:"Armurerie · "+TIERFR[g[1]],t:g[0],d:g[3]||"Comté de "+g[2],s:norm(g.join(" ")+" armes ammu-nation"),v:"boutiques",g:"gun",id:"g-"+g[0].replace(/\W+/g,"")+"-"+g[2]}));
@@ -980,56 +1302,73 @@ function buildIdx(){
 }
 function doSearch(){
   const q=IDX.norm($("#q").value.trim());
-  const out=$("#sres");
-  if(q.length<2){out.innerHTML=`<li class="mute" style="padding:14px 4px">Tape au moins 2 lettres. Exemples : Nola, Mendez, bunker, 7304, Capri, garage.</li>`;return}
+  const out=$("#sres"),category=$("#searchCategory")?.value||"all",count=$("#searchCount");
+  if(q.length<2){if(count)count.textContent="";out.innerHTML=`<li class="mute" style="padding:14px 4px">Tape au moins 2 lettres. Exemples : Nola, Mendez, bunker, 7304, Capri, garage.</li>`;return}
   const words=q.split(/\s+/);
-  const r=IDX.filter(x=>words.every(w=>x.s.includes(w))).slice(0,60);
-  out.innerHTML=r.length?r.map((x,i)=>`<li><button data-r="${IDX.indexOf(x)}"><small>${esc(x.k)}</small><b>${esc(x.t)}</b>${x.d?`<span>${esc(x.d)}</span>`:""}</button></li>`).join(""):`<li class="mute" style="padding:14px 4px">Rien trouvé pour « ${esc($("#q").value)} ».</li>`;
+  const matches=IDX.filter(x=>(category==="all"||x.v===category)&&words.every(w=>x.s.includes(w))),r=matches.slice(0,60);
+  if(count)count.textContent=matches.length+" résultat"+(matches.length===1?"":"s")+(matches.length>60?" · 60 affichés, précise ta recherche":"");
+  out.innerHTML=r.length?r.map((x,i)=>`<li><button data-r="${IDX.indexOf(x)}"><small>${esc(x.k)}</small><b>${esc(S.reveal&&x.spoilerTitle?x.spoilerTitle:x.t)}</b>${(S.reveal&&x.spoilerDetail)||x.d?`<span>${esc((S.reveal&&x.spoilerDetail)||x.d)}</span>`:""}</button></li>`).join(""):`<li class="mute" style="padding:14px 4px">Rien trouvé pour « ${esc($("#q").value)} ».</li>`;
 }
-function openSearch(){$("#search").hidden=false;$("#q").value="";doSearch();setTimeout(()=>$("#q").focus(),30)}
-function closeSearch(){$("#search").hidden=true}
+function openSearch(){$("#search").hidden=false;$("#q").value="";$("#searchCategory").value="all";doSearch();setTimeout(()=>$("#q").focus(),30)}
+function closeSearch(restoreFocus=true){$("#search").hidden=true;if(restoreFocus)$("#openSearch").focus()}
 
 /* ---------------- ÉVÉNEMENTS ---------------- */
 document.addEventListener("click",e=>{
   const t=e.target;
+  if(destructiveBusy){e.preventDefault();return;}
   const spo=t.closest(".sp");
-  if(spo&&!document.body.classList.contains("reveal")&&!spo.classList.contains("on")){spo.classList.add("on");e.stopPropagation();e.preventDefault();return}
+  if(spo&&!S.reveal){toggleSpoiler(spo);e.stopPropagation();e.preventDefault();return}
+  const dest=t.closest("[data-dest]");if(dest){const [v,seg]=dest.dataset.dest.split(":");go(v,seg);return;}
   const b=t.closest("[data-k]");
   if(b){const k=b.dataset.k,id=b.dataset.id;S[k][id]=!S[k][id];if(!S[k][id])delete S[k][id];save();
     $$(`[data-k="${k}"][data-id="${CSS.escape(id)}"]`).forEach(x=>{if(!x.classList.contains("btn"))x.setAttribute("aria-pressed",!!S[k][id])});
     const li=b.closest("li");if(li&&!b.classList.contains("btn"))li.classList.toggle("done",!!S[k][id]);
     if(b.classList.contains("btn")){const row=document.getElementById("m"+id);if(row){row.classList.add("done");$(".ck",row).setAttribute("aria-pressed","true")}}
-    updateStats();return}
+    const checked=!!S[k][id];updateStats();if(checked){popMotion(b.isConnected?b:$("#nextBox .num"));if(k==="done")popMotion($("#stats [data-dest='missions:story'] b"));}return}
   const o=t.closest("[data-o]");
-  if(o){S.sim[o.dataset.o]=isNaN(+o.dataset.v)?o.dataset.v:+o.dataset.v;save();renderSim();return}
+  if(o){const {o:field,v:value}=o.dataset;S.sim[field]=isNaN(+value)?value:+value;save();renderSim();const next=$(`[data-o="${CSS.escape(field)}"][data-v="${CSS.escape(value)}"]`);if(next)next.focus({preventScroll:true});return}
   const sg=t.closest("[data-seg]");
-  if(sg){setSeg(sg.dataset.seg);return}
+  if(sg){clearSearchTarget();setSeg(sg.dataset.seg);return}
   const gb=t.closest("[data-g]");
-  if(gb){const f=gb.dataset.g;G[f]=f==="bud"?+gb.dataset.v:gb.dataset.v;renderGenOpts();return}
+  if(gb){const f=gb.dataset.g,value=f==="bud"?+gb.dataset.v:gb.dataset.v;if(G[f]!==value){G[f]=value;G.cur=null;$("#gSave").disabled=true;showLook();}renderGenOpts();const next=$(`[data-g="${CSS.escape(f)}"][data-v="${CSS.escape(String(value))}"]`);if(next)next.focus({preventScroll:true});return}
   const c=t.closest("[data-c]");
   if(c){const k=c.dataset.c,need=CNT.find(x=>x[0]===k)[3];S.cnt[k]=Math.max(0,Math.min(need,(S.cnt[k]||0)+ +c.dataset.d));save();
-    const row=document.getElementById("n-"+k),v=S.cnt[k],nd=CNT.find(x=>x[0]===k)[2];$("output",row).textContent=v+" / "+nd;const bar=$(".bar i",row);bar.style.width=Math.min(100,v/nd*100)+"%";bar.classList.toggle("full",v>=nd);return}
+    const row=document.getElementById("n-"+k),v=S.cnt[k],nd=CNT.find(x=>x[0]===k)[2];$("output",row).textContent=v+" / "+nd;const bar=$(".bar i",row);bar.style.width=Math.min(100,v/nd*100)+"%";bar.classList.toggle("full",v>=nd);popMotion($("output",row));updateCollections();return}
   const d=t.closest("[data-del]");
-  if(d){S.favs.splice(+d.dataset.del,1);save();renderFavs();return}
+  if(d){if(!window.confirm("Supprimer ce look de tes favoris ?"))return;S.favs.splice(+d.dataset.del,1);save();renderFavs();return}
   const r=t.closest("[data-r]");
-  if(r){const x=IDX[+r.dataset.r];closeSearch();if(x.sty){G.sty=x.sty;renderGenOpts();go("tenues")}else go(x.v,x.g,x.id);return}
+  if(r){const x=IDX[+r.dataset.r];closeSearch(false);if(x.sty){G.sty=x.sty;G.cur=null;$("#gSave").disabled=true;showLook();renderGenOpts();go("tenues")}else go(x.v,x.g,x.id);return}
 });
 document.addEventListener("keydown",e=>{
-  if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("sp")){e.preventDefault();e.target.classList.add("on")}
-  if(e.key==="Escape"){if(!$("#search").hidden)closeSearch();if(!$("#dlg").hidden)$("#dlg").hidden=true;if(!$("#bk").hidden)$("#bk").hidden=true}
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("sp")){e.preventDefault();toggleSpoiler(e.target)}
+  if(e.key==="Escape"){if(destructiveBusy)return;if(!$("#search").hidden)closeSearch();if(!$("#dlg").hidden)closeModal("dlg");if(!$("#bk").hidden)closeModal("bk");}
+  if(e.key==="Tab"){const modal=["bk","dlg","search"].map(id=>document.getElementById(id)).find(el=>!el.hidden);if(!modal)return;const focusable=$$("button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex=\"0\"]",modal).filter(el=>el.getClientRects().length);if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&(document.activeElement===first||!modal.contains(document.activeElement))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||!modal.contains(document.activeElement))){e.preventDefault();first.focus()}}
 });
+$("#simReset").addEventListener("click",()=>{if(!window.confirm("Réinitialiser uniquement les paramètres du simulateur ? Tes fins découvertes seront conservées."))return;S.sim=blank().sim;save();renderSim();toast("Simulateur réinitialisé.");});
+$("#endFilter").addEventListener("change",updateEndProgress);
 $("#pj").addEventListener("change",e=>{S.sim.pj=+e.target.value;save();renderSim()});
 $("#pl").addEventListener("change",e=>{S.sim.pl=+e.target.value;save();renderSim()});
 $("#gGo").addEventListener("click",generate);
-$("#gSave").addEventListener("click",()=>{if(!G.cur)return;S.favs.unshift(JSON.parse(JSON.stringify(G.cur)));S.favs=S.favs.slice(0,40);save();renderFavs();$("#gSave").disabled=true;$("#gSave").textContent="Look gardé";setTimeout(()=>{$("#gSave").textContent="Garder ce look"},1500)});
-$("#swReveal").addEventListener("click",()=>{S.reveal=!S.reveal;save();applyPrefs()});
-$("#swHide").addEventListener("click",()=>{S.hide=!S.hide;save();applyPrefs()});
-$("#resetBtn").addEventListener("click",()=>{$("#dlg").hidden=false;$("#dlgNo").focus()});
-$("#dlgNo").addEventListener("click",()=>{$("#dlg").hidden=true});
-$("#dlgYes").addEventListener("click",()=>{S=blank();save();$("#dlg").hidden=true;G.cur=null;showLook();renderAll()});
+$("#gSave").addEventListener("click",()=>{if(!G.cur)return;S.favs.unshift(JSON.parse(JSON.stringify(G.cur)));S.favs=S.favs.slice(0,40);save();renderFavs();$("#gSave").disabled=true;$("#gSave").textContent="Look gardé";popMotion($("#favCount"));revealMotion($("#favList>li"),0,8,300);setTimeout(()=>{$("#gSave").textContent="Garder ce look"},1500)});
+$("#resumeMission").addEventListener("click",()=>{const nx=MIS.find(m=>!S.done[m[0]]);if(nx)go("missions","story","m"+nx[0]);else go("fins");});
+$("#collectionFilter").addEventListener("change",updateCollections);
+for(const id of ["missionFilter","characterFilter"])document.getElementById(id).addEventListener("change",()=>{clearSearchTarget();updateMissionFilters();});
+for(const [id,open] of [["expandChapters",true],["collapseChapters",false]])document.getElementById(id).addEventListener("click",()=>{const pane=activeMissionPane();if(pane)$$("details.chap",pane).forEach(d=>d.open=open);});
+$("#swMotion").addEventListener("click",()=>{S.motion=!S.motion;save();applyPrefs();if(motionEnabled())previewMotion();});
+$("#motionPreview").addEventListener("click",previewMotion);
+$("#themeSelect").addEventListener("change",e=>{S.theme=e.target.value;save();applyPrefs();});
+$("#swReveal").addEventListener("click",()=>{S.reveal=!S.reveal;if(!S.reveal)$$(".sp.on").forEach(el=>el.classList.remove("on"));save();applyPrefs()});
+$("#swHide").addEventListener("click",()=>{S.hide=!S.hide;clearSearchTarget();save();applyPrefs()});
+const modalOrigins={};
+function rememberModal(id){modalOrigins[id]=document.activeElement;}
+function closeModal(id){document.getElementById(id).hidden=true;const el=modalOrigins[id];if(el&&el.isConnected)el.focus({preventScroll:true});delete modalOrigins[id];}
+$("#resetBtn").addEventListener("click",()=>{rememberModal("dlg");$("#dlg").hidden=false;$("#dlgNo").focus()});
+$("#dlgNo").addEventListener("click",()=>{if(!destructiveBusy)closeModal("dlg");});
+$("#dlgYes").addEventListener("click",async()=>{if(await replaceProgress(blank())){closeModal("dlg");toast("Progression remise à zéro. Annulation disponible.");}});
 let toastT=null;
 function toast(msg){const el=$("#toast");el.textContent=msg;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},2600)}
 function openBk(kind,code){
+  if($("#bk").hidden)rememberModal("bk");
   const ta=$("#bkTxt");$("#bkErr").textContent="";$("#bk").dataset.kind=kind;
   if(kind==="show"){$("#bkT").textContent="Ta sauvegarde";$("#bkMsg").textContent="Sélectionne tout le code, copie-le, puis garde-le dans tes Notes.";ta.value=code;ta.readOnly=true;$("#bkYes").hidden=true;$("#bkNo").textContent="Fermer";}
   else{$("#bkT").textContent="Restaurer une sauvegarde";$("#bkMsg").textContent="Colle ton code de sauvegarde. Il remplacera ta progression actuelle sur cet appareil.";ta.value="";ta.readOnly=false;$("#bkYes").hidden=false;$("#bkNo").textContent="Annuler";}
@@ -1041,18 +1380,43 @@ $("#bkCopy").addEventListener("click",()=>{
   try{const pr=navigator.clipboard&&navigator.clipboard.writeText(code);if(pr&&pr.then)pr.then(done,()=>openBk("show",code));else openBk("show",code);}catch(e){openBk("show",code)}
 });
 $("#bkRestore").addEventListener("click",()=>openBk("restore"));
-$("#bkNo").addEventListener("click",()=>{$("#bk").hidden=true});
-$("#bkYes").addEventListener("click",()=>{
+$("#bkNo").addEventListener("click",()=>{if(!destructiveBusy)closeModal("bk");});
+$("#bkYes").addEventListener("click",async()=>{
   const d=readCode($("#bkTxt").value);
   if(!d){$("#bkErr").textContent="Ce code n'est pas valide. Vérifie qu'il commence par "+PFX+" et qu'il est complet.";return}
-  S=d;save();$("#bk").hidden=true;G.cur=null;showLook();renderAll();toast("Progression restaurée.");
+  if(!window.confirm("Remplacer ta progression actuelle ?\nActuelle : "+summary(S)+"\nImportée : "+summary(d)))return;
+  if(await replaceProgress(d)){closeModal("bk");toast("Progression restaurée. Annulation disponible.");}
+});
+$("#bkUndo").addEventListener("click",async()=>{
+  const d=recovery&&clean(recovery.state);if(!d)return;
+  if(!window.confirm("Rétablir la copie de secours ?\n"+summary(d)))return;
+  if(await replaceProgress(d))toast("Copie de secours rétablie.");
+});
+$("#bkExport").addEventListener("click",async()=>{
+  const code=backupCode(),name="carnet-de-cavale-"+new Date().toISOString().slice(0,10)+".txt";
+  try{
+    const file=new File([code],name,{type:"text/plain"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){await navigator.share({files:[file]});return;}
+    if(PREF){openBk("show",code);return;}
+    const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }catch(e){if(e.name!=="AbortError")openBk("show",code);}
+});
+$("#bkImport").addEventListener("click",()=>$("#bkFile").click());
+$("#bkFile").addEventListener("change",async e=>{
+  const file=e.target.files[0];e.target.value="";if(!file)return;
+  if(file.size>1000000){toast("Fichier trop volumineux.");return;}
+  try{const raw=await file.text();let d=readCode(raw);if(!d){try{d=importState(JSON.parse(raw))}catch(e){}}if(!d){toast("Fichier de sauvegarde invalide.");return;}
+    openBk("restore");$("#bkTxt").value=PFX+toB64(JSON.stringify(d));
+  }catch(e){toast("Impossible de lire ce fichier.");}
 });
 $("#openSearch").addEventListener("click",openSearch);
-$("#closeSearch").addEventListener("click",closeSearch);
+$("#closeSearch").addEventListener("click",()=>closeSearch());
 $("#q").addEventListener("input",doSearch);
+$("#searchCategory").addEventListener("change",doSearch);
 $("#shopFind").addEventListener("input",filterShops);
+$("#shopClear").addEventListener("click",()=>{$("#shopFind").value="";filterShops();$("#shopFind").focus();});
 
-buildIdx();renderAll();route();syncLine.textContent=mode();
+buildIdx();renderAll();route();updateSaveDate();syncLine.textContent=unreadableSave?"Sauvegarde existante illisible : restaure une copie valide avant de poursuivre.":mode();
 }
 </script>
 </body>
