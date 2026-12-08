@@ -153,9 +153,11 @@ button{font:inherit;color:inherit}
       <h3>Réglages</h3>
       <div class="set"><div><b>Afficher tous les spoilers</b><div class="small mute">Sinon, touche un texte flouté pour le lire.</div></div><button class="sw" id="swReveal" aria-pressed="false" aria-label="Afficher tous les spoilers"></button></div>
       <div class="set"><div><b>Masquer les missions terminées</b></div><button class="sw" id="swHide" aria-pressed="false" aria-label="Masquer les missions terminées"></button></div>
-      <div class="set"><div><b>Sauvegarde</b><div class="small mute" id="syncLine">Enregistrée sur cet appareil.</div></div></div>
+      <div class="set"><div><b>Sauvegarde</b><div class="small mute" id="syncLine" role="status">Enregistrée sur cet appareil.</div><div class="small mute" id="saveDate"></div></div></div>
       <p class="small mute" style="margin:0 0 10px">Pour changer d'appareil ou réinstaller l'appli, copie ton code de sauvegarde et garde-le dans tes Notes.</p>
       <div class="row" style="margin:0 0 8px"><button class="btn teal" id="bkCopy">Copier ma sauvegarde</button><button class="btn alt" id="bkRestore">Restaurer</button></div>
+      <div class="row" style="margin:0 0 8px"><button class="btn alt" id="bkExport">Exporter un fichier</button><button class="btn alt" id="bkImport">Importer un fichier</button><input id="bkFile" type="file" accept=".json,.txt,application/json,text/plain" hidden></div>
+      <button class="btn alt" id="bkUndo" hidden>Annuler la dernière restauration ou remise à zéro</button>
       <div class="set"><div><b>Tout effacer</b><div class="small mute">Missions, compteurs, fins et looks.</div></div><button class="btn alt" id="resetBtn">Remettre à zéro</button></div>
     </div>
 
@@ -451,7 +453,7 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
   <ul class="sres" id="sres"></ul>
 </div>
 <div class="dlg" id="dlg" hidden role="alertdialog" aria-labelledby="dlgT">
-  <div><h3 id="dlgT">Tout remettre à zéro ?</h3><p>Missions cochées, compteurs, fins vues et looks gardés seront effacés. Impossible d'annuler.</p><div class="row"><button class="btn alt" id="dlgNo">Annuler</button><button class="btn" id="dlgYes">Effacer</button></div></div>
+  <div><h3 id="dlgT">Tout remettre à zéro ?</h3><p>Missions cochées, compteurs, fins vues et looks gardés seront effacés. Une copie de secours sera conservée avant l’opération.</p><div class="row"><button class="btn alt" id="dlgNo">Annuler</button><button class="btn" id="dlgYes">Effacer</button></div></div>
 </div>
 <div class="dlg" id="bk" hidden role="dialog" aria-labelledby="bkT">
   <div><h3 id="bkT">Sauvegarde</h3><p id="bkMsg"></p><textarea id="bkTxt" rows="5" aria-label="Code de sauvegarde" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><p class="small" id="bkErr" role="alert" style="color:var(--pinkd);margin:6px 0 0"></p><div class="row"><button class="btn alt" id="bkNo">Fermer</button><button class="btn" id="bkYes">Restaurer</button></div></div>
@@ -714,12 +716,13 @@ const LOOKS=[
  ["Maillots de bain à composer","Hauts et bas vendus séparément chez De'luge Swimwear, à l'étage.",""]];
 
 /* ---------------- ÉTAT & SAUVEGARDE ---------------- */
-const KEY="carnet-cavale-v1",OLDKEY="codex-leonida-v1",PFX="CAVALE1:";
-const blank=()=>({done:{},side:{},sec:{},end:{},gar:{},cnt:{},favs:[],reveal:false,hide:false,sim:{rel:4,broke:0,pj:0,pl:0,sav:2,mendez:"shoot",br:"swim",exit:1,tw:"defend"},t:0});
+const KEY="carnet-cavale-v1",OLDKEY="codex-leonida-v1",PFX="CAVALE1:",RECOVERY=KEY+"-recovery",SCHEMA=1;
+const blank=()=>({version:SCHEMA,done:{},side:{},sec:{},end:{},gar:{},cnt:{},favs:[],reveal:false,hide:false,sim:{rel:4,broke:0,pj:0,pl:0,sav:2,mendez:"shoot",br:"swim",exit:1,tw:"defend"},t:0});
 const isObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
 // Remet toute sauvegarde (locale, native, compte ou code collé) dans un format sûr.
 function clean(d){
-  if(!isObj(d))return null;
+  if(!isObj(d)|| (d.version!==undefined&&d.version!==SCHEMA))return null;
+  if(!["done","side","sec","end","gar","cnt"].every(k=>isObj(d[k]))||!Array.isArray(d.favs)||!isObj(d.sim))return null;
   const o=blank();
   for(const k of ["done","side","sec","end","gar"])if(isObj(d[k]))for(const [i,v] of Object.entries(d[k]))if(v===true&&i.length<40)o[k][i]=true;
   if(isObj(d.cnt))for(const [i,v] of Object.entries(d.cnt))if(Number.isFinite(v)&&v>=0&&v<100000)o.cnt[i]=Math.floor(v);
@@ -736,17 +739,42 @@ let S=blank();
 try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLDKEY);if(raw)S=clean(JSON.parse(raw))||blank();}catch(e){}
 // Stockage natif iOS (UserDefaults) quand l'appli tourne dans Capacitor.
 const PREF=(()=>{try{const C=window.Capacitor,P=window.capacitorPreferences;if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Preferences)return P.Preferences}catch(e){}return null})();
-let dbRef=null,dbBusy=false,dbAgain=false,saveT=null;
+let dbRef=null,dbBusy=false,dbAgain=false,saveT=null,nativeQueue=Promise.resolve(),saveSeq=0,recovery=null,destructiveBusy=false;
 const syncLine=document.getElementById("syncLine");
-const mode=()=>dbRef?"Synchronisée avec ton compte Claude.":PREF?"Enregistrée dans l'appli, sur cet appareil.":"Enregistrée dans ce navigateur, sur cet appareil.";
+const mode=()=>dbRef?"Enregistrée sur cet appareil · synchro du compte.":PREF?"Enregistrée dans l’appli, sur cet appareil.":"Enregistrée dans ce navigateur, sur cet appareil.";
+function storeLocal(key,value){try{localStorage.setItem(key,value);return true}catch(e){return false}}
+function storeNative(key,value){if(!PREF)return Promise.resolve(false);const job=nativeQueue.then(()=>PREF.set({key,value})).then(()=>true,()=>false);nativeQueue=job;return job}
+function updateSaveDate(){document.getElementById("saveDate").textContent=S.t?"Dernière modification : "+new Date(S.t).toLocaleString("fr-FR"):"Aucune sauvegarde enregistrée."}
 function save(){
-  S.t=Date.now();
-  const json=JSON.stringify(S);
-  try{localStorage.setItem(KEY,json);}catch(e){}
-  if(PREF)PREF.set({key:KEY,value:json}).catch(()=>{});
+  S.t=Math.max(Date.now(),S.t+1);
+  const json=JSON.stringify(S),seq=++saveSeq;
+  const local=storeLocal(KEY,json);
+  syncLine.textContent=local?mode():"Enregistrement en cours…";
+  updateSaveDate();
+  const native=storeNative(KEY,json);
+  native.then(ok=>{if(seq===saveSeq)syncLine.textContent=ok||local?mode():"Échec de sauvegarde sur cet appareil. Copie ton code avant de quitter."});
   clearTimeout(saveT);saveT=setTimeout(pushDb,900);
+  return native.then(ok=>ok||local);
 }
-function adopt(d,raw){S=d;try{localStorage.setItem(KEY,raw||JSON.stringify(S));}catch(e){}renderAll();}
+function adopt(d,raw){S=d;const json=JSON.stringify(S);storeLocal(KEY,json);storeNative(KEY,json);renderAll();updateSaveDate();}
+function summary(d){return Object.keys(d.done).length+" missions, "+Object.keys(d.sec).length+" secrets, "+Object.keys(d.end).length+" fins, "+d.favs.length+" looks";}
+function showRecovery(){document.getElementById("bkUndo").hidden=!recovery;}
+try{const raw=localStorage.getItem(RECOVERY);if(raw){const r=JSON.parse(raw);if(clean(r.state))recovery=r;}}catch(e){}
+showRecovery();
+async function replaceProgress(d){
+  if(destructiveBusy)return false;
+  destructiveBusy=true;
+  const previous={at:Date.now(),state:JSON.parse(JSON.stringify(S))},json=JSON.stringify(previous);
+  try{
+    const local=storeLocal(RECOVERY,json),native=await storeNative(RECOVERY,json);
+    if(!local&&!native){toast("Copie de secours impossible. Opération annulée.");return false;}
+    recovery=previous;showRecovery();
+    const oldT=S.t;S=d;S.t=Math.max(oldT||0,S.t||0);
+    const persisted=await save();
+    if(!persisted){S=previous.state;renderAll();updateSaveDate();toast("Échec de sauvegarde. Progression précédente rétablie.");return false;}
+    G.cur=null;showLook();$("#gSave").disabled=true;renderAll();return true;
+  }finally{destructiveBusy=false;}
+}
 async function pushDb(){
   if(!dbRef)return;
   if(dbBusy){dbAgain=true;return}
@@ -760,7 +788,8 @@ if(PREF)(async()=>{
     const r=await PREF.get({key:KEY});
     const d=r&&r.value?clean(JSON.parse(r.value)):null;
     if(d&&d.t>(S.t||0))adopt(d,r.value);
-    else if(S.t)await PREF.set({key:KEY,value:JSON.stringify(S)});
+    else if(S.t)await storeNative(KEY,JSON.stringify(S));
+    const rr=await PREF.get({key:RECOVERY});if(rr&&rr.value){const x=JSON.parse(rr.value);if(clean(x.state)&&(!recovery||x.at>recovery.at)){recovery=x;showRecovery();}}
   }catch(e){}
 })();
 (async()=>{
@@ -1040,7 +1069,7 @@ $("#swReveal").addEventListener("click",()=>{S.reveal=!S.reveal;save();applyPref
 $("#swHide").addEventListener("click",()=>{S.hide=!S.hide;clearSearchTarget();save();applyPrefs()});
 $("#resetBtn").addEventListener("click",()=>{$("#dlg").hidden=false;$("#dlgNo").focus()});
 $("#dlgNo").addEventListener("click",()=>{$("#dlg").hidden=true});
-$("#dlgYes").addEventListener("click",()=>{S=blank();save();$("#dlg").hidden=true;G.cur=null;showLook();renderAll()});
+$("#dlgYes").addEventListener("click",async()=>{if(await replaceProgress(blank())){$("#dlg").hidden=true;toast("Progression remise à zéro. Annulation disponible.");}});
 let toastT=null;
 function toast(msg){const el=$("#toast");el.textContent=msg;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},2600)}
 function openBk(kind,code){
@@ -1056,17 +1085,40 @@ $("#bkCopy").addEventListener("click",()=>{
 });
 $("#bkRestore").addEventListener("click",()=>openBk("restore"));
 $("#bkNo").addEventListener("click",()=>{$("#bk").hidden=true});
-$("#bkYes").addEventListener("click",()=>{
+$("#bkYes").addEventListener("click",async()=>{
   const d=readCode($("#bkTxt").value);
   if(!d){$("#bkErr").textContent="Ce code n'est pas valide. Vérifie qu'il commence par "+PFX+" et qu'il est complet.";return}
-  S=d;save();$("#bk").hidden=true;G.cur=null;showLook();renderAll();toast("Progression restaurée.");
+  if(!window.confirm("Remplacer ta progression actuelle ?\nActuelle : "+summary(S)+"\nImportée : "+summary(d)))return;
+  if(await replaceProgress(d)){$("#bk").hidden=true;toast("Progression restaurée. Annulation disponible.");}
+});
+$("#bkUndo").addEventListener("click",async()=>{
+  const d=recovery&&clean(recovery.state);if(!d)return;
+  if(!window.confirm("Rétablir la copie de secours ?\n"+summary(d)))return;
+  if(await replaceProgress(d))toast("Copie de secours rétablie.");
+});
+$("#bkExport").addEventListener("click",async()=>{
+  const code=backupCode(),name="carnet-de-cavale-"+new Date().toISOString().slice(0,10)+".txt";
+  try{
+    const file=new File([code],name,{type:"text/plain"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){await navigator.share({files:[file]});return;}
+    if(PREF){openBk("show",code);return;}
+    const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }catch(e){if(e.name!=="AbortError")openBk("show",code);}
+});
+$("#bkImport").addEventListener("click",()=>$("#bkFile").click());
+$("#bkFile").addEventListener("change",async e=>{
+  const file=e.target.files[0];e.target.value="";if(!file)return;
+  if(file.size>1000000){toast("Fichier trop volumineux.");return;}
+  try{const raw=await file.text();let d=readCode(raw);if(!d){try{d=clean(JSON.parse(raw))}catch(e){}}if(!d){toast("Fichier de sauvegarde invalide.");return;}
+    openBk("restore");$("#bkTxt").value=PFX+toB64(JSON.stringify(d));
+  }catch(e){toast("Impossible de lire ce fichier.");}
 });
 $("#openSearch").addEventListener("click",openSearch);
 $("#closeSearch").addEventListener("click",closeSearch);
 $("#q").addEventListener("input",doSearch);
 $("#shopFind").addEventListener("input",filterShops);
 
-buildIdx();renderAll();route();syncLine.textContent=mode();
+buildIdx();renderAll();route();updateSaveDate();syncLine.textContent=mode();
 }
 </script>
 </body>
