@@ -792,8 +792,8 @@ const isObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
 function clean(d){
   if(!isObj(d)|| (d.version!==undefined&&d.version!==SCHEMA))return null;
   const o=blank();
-  for(const k of ["done","side","sec","end","gar"])if(isObj(d[k]))for(const [i,v] of Object.entries(d[k]))if(v===true&&i.length<40)o[k][i]=true;
-  if(isObj(d.cnt))for(const [i,v] of Object.entries(d.cnt))if(Number.isFinite(v)&&v>=0&&v<100000)o.cnt[i]=Math.floor(v);
+  for(const k of ["done","side","sec","end","gar"])if(isObj(d[k]))for(const [i,v] of Object.entries(d[k]))if(v===true&&i.length<40&&!["__proto__","constructor","prototype"].includes(i))o[k][i]=true;
+  if(isObj(d.cnt))for(const [i,v] of Object.entries(d.cnt))if(Number.isFinite(v)&&v>=0&&v<100000&&!["__proto__","constructor","prototype"].includes(i))o.cnt[i]=Math.floor(v);
   if(Array.isArray(d.favs))o.favs=d.favs.filter(f=>isObj(f)&&typeof f.sty==="string"&&Array.isArray(f.parts)).slice(0,40).map(f=>({
     sty:f.sty.slice(0,60),
     pal:(Array.isArray(f.pal)?f.pal:[]).filter(h=>typeof h==="string"&&/^#[0-9a-f]{3,8}$/i.test(h)).slice(0,4),
@@ -804,8 +804,9 @@ function clean(d){
   o.t=Number.isFinite(d.t)&&d.t>=0&&d.t<=8640000000000000?d.t:0;
   return o;
 }
-let S=blank();
-try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLDKEY);if(raw)S=clean(JSON.parse(raw))||blank();}catch(e){}
+function parseState(raw){try{return raw?clean(JSON.parse(raw)):null}catch(e){return null}}
+let S=blank(),unreadableSave=false;
+try{const raw=localStorage.getItem(KEY),old=localStorage.getItem(OLDKEY),current=parseState(raw),legacy=parseState(old);S=current||legacy||blank();unreadableSave=!!raw&&!current&&!legacy;}catch(e){}
 // Stockage natif iOS (UserDefaults) quand l'appli tourne dans Capacitor.
 const PREF=(()=>{try{const C=window.Capacitor,P=window.capacitorPreferences;if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Preferences)return P.Preferences}catch(e){}return null})();
 let dbRef=null,dbBusy=false,dbAgain=false,saveT=null,nativeQueue=Promise.resolve(),saveSeq=0,recovery=null,destructiveBusy=false;
@@ -815,6 +816,7 @@ function storeLocal(key,value){try{localStorage.setItem(key,value);return true}c
 function storeNative(key,value){if(!PREF)return Promise.resolve(false);const job=nativeQueue.then(()=>PREF.set({key,value})).then(()=>true,()=>false);nativeQueue=job;return job}
 function updateSaveDate(){document.getElementById("saveDate").textContent=S.t?"Dernière modification : "+new Date(S.t).toLocaleString("fr-FR"):"Aucune sauvegarde enregistrée."}
 function save(){
+  if(unreadableSave){syncLine.textContent="Sauvegarde existante illisible : exporte ta progression ou restaure une copie valide avant de l’écraser.";return Promise.resolve(false);}
   S.t=Math.max(Date.now(),Math.min(S.t+1,Date.now()+60000));
   const json=JSON.stringify(S),seq=++saveSeq;
   const local=storeLocal(KEY,json);
@@ -825,7 +827,7 @@ function save(){
   clearTimeout(saveT);saveT=setTimeout(pushDb,900);
   return native.then(ok=>ok||local);
 }
-function adopt(d,raw){S=d;const json=JSON.stringify(S);storeLocal(KEY,json);storeNative(KEY,json);renderAll();updateSaveDate();}
+function adopt(d,raw){unreadableSave=false;S=d;const json=JSON.stringify(S);storeLocal(KEY,json);storeNative(KEY,json);renderAll();updateSaveDate();}
 function summary(d){return Object.keys(d.done).length+" missions, "+Object.keys(d.sec).length+" secrets, "+Object.keys(d.end).length+" fins, "+d.favs.length+" looks";}
 function showRecovery(){document.getElementById("bkUndo").hidden=!recovery;}
 try{const raw=localStorage.getItem(RECOVERY);if(raw){const r=JSON.parse(raw);if(clean(r.state))recovery=r;}}catch(e){}
@@ -839,9 +841,9 @@ async function replaceProgress(d){
     if(!local&&!native){toast("Copie de secours impossible. Opération annulée.");return false;}
     recovery=previous;showRecovery();
     if(S.t!==previous.state.t){toast("La progression a changé pendant la copie. Réessaie sans modifier les données.");return false;}
-    const oldT=S.t;S=d;S.t=Math.max(oldT||0,S.t||0);
+    const oldT=S.t,oldUnreadable=unreadableSave;unreadableSave=false;S=d;S.t=Math.max(oldT||0,S.t||0);
     const persisted=await save();
-    if(!persisted){clearTimeout(saveT);S=previous.state;renderAll();updateSaveDate();toast("Échec de sauvegarde. Progression précédente rétablie.");return false;}
+    if(!persisted){clearTimeout(saveT);unreadableSave=oldUnreadable;S=previous.state;renderAll();updateSaveDate();toast("Échec de sauvegarde. Progression précédente rétablie.");return false;}
     G.cur=null;showLook();$("#gSave").disabled=true;renderAll();return true;
   }finally{destructiveBusy=false;}
 }
@@ -856,9 +858,10 @@ async function pushDb(){
 if(PREF)(async()=>{
   try{
     const r=await PREF.get({key:KEY});
-    const d=r&&r.value?clean(JSON.parse(r.value)):null;
-    if(d&&d.t>(S.t||0))adopt(d,r.value);
-    else if(S.t)await storeNative(KEY,JSON.stringify(S));
+    const d=parseState(r&&r.value);
+    if(d&&(unreadableSave||d.t>(S.t||0)))adopt(d,r.value);
+    else if(S.t&&!unreadableSave&&(!r?.value||d))await storeNative(KEY,JSON.stringify(S));
+    else if(r?.value&&!d&&!S.t){unreadableSave=true;syncLine.textContent="Sauvegarde native illisible : restaure une copie valide avant de poursuivre.";}
     const rr=await PREF.get({key:RECOVERY});if(rr&&rr.value){const x=JSON.parse(rr.value);if(clean(x.state)&&(!recovery||x.at>recovery.at)){recovery=x;showRecovery();}}
   }catch(e){}
 })();
@@ -882,7 +885,7 @@ const toB64=str=>{const u=new TextEncoder().encode(str);let r="";for(let i=0;i<u
 const fromB64=str=>new TextDecoder().decode(Uint8Array.from(atob(str),c=>c.charCodeAt(0)));
 const backupCode=()=>PFX+toB64(JSON.stringify(S));
 function importState(d){if(!isObj(d)||!["done","side","sec","end","gar","cnt"].some(k=>isObj(d[k]))&&!Array.isArray(d.favs)&&!isObj(d.sim))return null;return clean(d)}
-function readCode(txt){const t=String(txt||"").replace(/\s+/g,"");const i=t.indexOf(PFX);if(i<0)return null;try{return importState(JSON.parse(fromB64(t.slice(i+PFX.length))))}catch(e){return null}}
+function readCode(txt){if(String(txt||"").length>1000000)return null;const t=String(txt||"").replace(/\s+/g,"");const i=t.indexOf(PFX);if(i<0)return null;try{return importState(JSON.parse(fromB64(t.slice(i+PFX.length))))}catch(e){return null}}
 
 /* ---------------- OUTILS ---------------- */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -1249,7 +1252,7 @@ $("#searchCategory").addEventListener("change",doSearch);
 $("#shopFind").addEventListener("input",filterShops);
 $("#shopClear").addEventListener("click",()=>{$("#shopFind").value="";filterShops();$("#shopFind").focus();});
 
-buildIdx();renderAll();route();updateSaveDate();syncLine.textContent=mode();
+buildIdx();renderAll();route();updateSaveDate();syncLine.textContent=unreadableSave?"Sauvegarde existante illisible : restaure une copie valide avant de poursuivre.":mode();
 }
 </script>
 </body>
