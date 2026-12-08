@@ -4,7 +4,7 @@
 - Branche de développement : `feature/ui-ux-recovery`.
 - Base de référence : `main` (1.0.1), commit `074d00c6eb7cf4b477fcb1407293133ab326674b`.
 - Les données, identifiants de progression et le préfixe CAVALE1 sont conservés.
-- Aucun changement sur main, sur le workflow Codemagic, ni sur App Store Connect. Ne pas fusionner ni publier avant validation sur appareils physiques.
+- Aucun changement sur main ni sur App Store Connect. Sur la branche de développement, seul le numéro de version du workflow Codemagic a été actualisé. Ne pas fusionner ni publier avant validation sur appareils physiques.
 
 ## Périmètre réalisé
 - **Accueil** : statistiques cliquables, reprise directe de la prochaine mission, suivi et filtres des objectifs de collections. Il s’agit d’un sous-ensemble des conditions du 100 % du jeu.
@@ -46,8 +46,8 @@ Constats : le guide PowerPyx confirme 67 boutiques de vêtements, 17 de chaussur
 
 ## TestFlight — actions nécessaires
 1. Ouvrir la pull request en brouillon et vérifier la dernière CI verte et les captures disponibles.
-2. Choisir la prochaine version bêta (par exemple 1.0.2 si elle est disponible dans App Store Connect). La configuration Codemagic existante vise encore 1.0.1 ; ne pas relancer ce workflow tel quel si 1.0.1 est en cours de validation ou si son numéro n'est plus disponible.
-3. Préparer un numéro de version distinct dans la branche, puis lancer un build Codemagic depuis cette branche. Ne pas sélectionner main. Ne pas soumettre le build à la publication App Store.
+2. La version candidate 1.0.2 est configurée dans codemagic.yaml et package.json. Vérifier sa disponibilité dans App Store Connect avant de lancer le build.
+3. Lancer un build Codemagic depuis cette branche, en conservant un numéro de build inédit. Ne pas sélectionner main. Ne pas soumettre le build à la publication App Store.
 4. Installer via TestFlight sur iPhone/iPad physiques, idéalement après une installation 1.0.1 contenant une progression de test. Conserver un code de sauvegarde externe. Ne pas désinstaller l'application pour vérifier la migration.
 5. Contrôler démarrage hors connexion, navigation, progression persistante après fermeture et mise à jour, import/export fichier, partage iOS, annulation, VoiceOver, clavier, tailles du texte, portrait/paysage, thèmes.
 6. Tester les conditions du simulateur et les informations éditoriales non confirmées dans le jeu. Signaler les écarts avant diffusion publique.
