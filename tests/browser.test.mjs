@@ -123,4 +123,46 @@ test('iPad paysage WebKit : fins, tenues, boutiques, filtres et mode sombre',asy
     await visible(page,'#cloPane');
   });
 });
+test('sauvegarde illisible : ne pas écraser sans confirmation et conserver le fichier brut',async()=>{
+  await withPage(chromium,{width:320,height:568},'light',async page=>{
+    await page.evaluate(()=>localStorage.setItem('carnet-cavale-v1','{"version":99,"future":true}'));
+    await page.reload();
+    assert.match(await page.locator('#syncLine').innerText(),/illisible/);
+    await page.locator('#n-cards [data-d="1"]').click();
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('carnet-cavale-v1')).version),99);
+    await page.locator('#resetBtn').click();
+    await page.locator('#dlgYes').click();
+    await hidden(page,'#dlg');
+    assert.equal((await state(page)).version,1);
+    const raw=await page.evaluate(()=>JSON.parse(localStorage.getItem('carnet-cavale-v1-unreadable')).local);
+    assert.equal(JSON.parse(raw).version,99);
+  });
+});
+test('migration stockage natif simulé et sauvegarde de secours',async()=>{
+  const browser=await webkit.launch();
+  try{
+    const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+    await context.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+    await context.addInitScript(()=>{
+      window.Capacitor={isNativePlatform:()=>true};
+      window.capacitorPreferences={Preferences:{
+        get:async({key})=>({value:localStorage.getItem('native:'+key)}),
+        set:async({key,value})=>{localStorage.setItem('native:'+key,value)}
+      }};
+      if(!localStorage.getItem('native:carnet-cavale-v1')){
+        localStorage.setItem('native:carnet-cavale-v1',JSON.stringify({done:{1:true},cnt:{cards:2},t:Date.now()}));
+      }
+    });
+    const page=await context.newPage();page.on('dialog',d=>d.accept());
+    await page.goto(origin);
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('carnet-cavale-v1')||'{}').done?.['1']===true);
+    await page.locator('#n-cards [data-d="1"]').click();
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('native:carnet-cavale-v1')).cnt.cards===3);
+    await page.locator('#resetBtn').click();
+    await page.locator('#dlgYes').click();
+    await hidden(page,'#dlg');
+    await page.locator('#bkUndo').click();
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('native:carnet-cavale-v1')).cnt.cards===3);
+  }finally{await browser.close()}
+});
 test.after(()=>new Promise(resolve=>server.close(resolve)));
