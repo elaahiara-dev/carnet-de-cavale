@@ -54,6 +54,49 @@ try{
       }finally{await context.close()}
     }
   }finally{await browser.close()}
+  // Démonstration réelle du mouvement, distincte des captures statiques et des tests.
+  // Les pauses sont uniquement destinées à rendre la vidéo lisible.
+  let demoBrowser,demoContext;
+  try{
+    demoBrowser=await chromium.launch();
+    demoContext=await demoBrowser.newContext({
+      viewport:{width:390,height:844},colorScheme:'light',hasTouch:true,locale:'fr-FR',
+      reducedMotion:'no-preference',recordVideo:{dir:dir+'/motion-raw',size:{width:390,height:844}}
+    });
+    await demoContext.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+    const page=await demoContext.newPage(),video=page.video();
+    await page.goto(origin+'/after');
+    await page.locator('#resumeMission').waitFor();
+    await page.waitForTimeout(1000);
+    await page.locator('#nextBox .btn').click();
+    await page.waitForTimeout(850);
+    await page.locator('.tabs [data-tab="missions"]').click();
+    await page.waitForTimeout(900);
+    await page.locator('#m2 .ck').click();
+    await page.waitForTimeout(700);
+    await page.locator('.tabs [data-tab="tenues"]').click();
+    await page.waitForTimeout(750);
+    await page.locator('#gGo').click();
+    await page.locator('#gOut .look').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
+    await page.locator('#gSave').click();
+    await page.waitForTimeout(700);
+    await page.locator('.tabs [data-tab="boutiques"]').click();
+    await page.waitForTimeout(800);
+    await page.locator('#openSearch').click();
+    await page.waitForTimeout(450);
+    await page.locator('#q').fill('Nola');
+    await page.waitForTimeout(1000);
+    await page.locator('#sres button').first().click();
+    await page.waitForTimeout(900);
+    await page.locator('.tabs [data-tab="accueil"]').click();
+    await page.waitForTimeout(1000);
+    await demoContext.close();demoContext=null;
+    await video.saveAs(dir+'/motion-preview.webm');
+    await video.delete();
+    console.log('Aperçu animé généré : motion-preview.webm');
+  }catch(e){console.warn('Aperçu animé indisponible : '+e.message);}
+  finally{if(demoContext)await demoContext.close();if(demoBrowser)await demoBrowser.close();}
   const bench=await chromium.launch();
   try{
     for(const [name,width,height] of [devices[0],devices[3]]){
