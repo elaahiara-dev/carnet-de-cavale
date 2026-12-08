@@ -460,6 +460,63 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
+<!-- ===================== POLISSAGE UI / ACCESSIBILITÉ ===================== -->
+<style>
+:root{--pinkd:#b92343;--teal:#08746e;--action:#b92343;--on-teal:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--pinkd:#ff8297;--teal:#54d5ca;--action:#b92343;--on-teal:#0b2023}}
+:root[data-theme=dark]{--pinkd:#ff8297;--teal:#54d5ca;--action:#b92343;--on-teal:#0b2023}
+.top{background:linear-gradient(115deg,#a91f42,#bd2b48);box-shadow:0 2px 12px #13282a24}
+.hero .over{background:linear-gradient(110deg,#3b132b85 0%,#3b132b44 45%,transparent 80%)}
+.card,details.chap{border:1px solid var(--line);border-radius:20px}
+.btn{background:var(--action);white-space:normal;text-align:center;line-height:1.25;padding:10px 16px}
+.btn.alt{background:var(--chip);border:1px solid var(--line)}
+.btn.teal,.next .num,.opts button[aria-pressed=true]{color:var(--on-teal)}
+.ck[aria-pressed=true] svg{stroke:var(--on-teal)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.seg button,.stp button{min-height:44px}
+.stp button{min-width:44px}
+.sw{height:44px;width:52px;background:transparent}
+.sw::before{content:"";position:absolute;inset:6px 0;background:var(--line);border-radius:20px}
+.sw[aria-pressed=true]{background:transparent}
+.sw[aria-pressed=true]::before{background:var(--teal)}
+.sw::after{top:9px}
+.tabs a{position:relative;padding:5px 2px}
+.tabs a[aria-current=page]::before{content:"";position:absolute;top:3px;width:30px;height:3px;border-radius:4px;background:var(--pinkd)}
+.tabs a[aria-current=page]{font-weight:700}
+details.chap>summary .nm::after{content:" ＋";font:600 16px Inter,sans-serif;color:var(--mute)}
+details.chap[open]>summary .nm::after{content:" −"}
+.search-target{outline:2px solid var(--teal);outline-offset:-2px}
+.dlg>div{max-height:calc(100dvh - 40px);overflow:auto}
+#bkUndo{white-space:normal;max-width:100%;margin-bottom:10px}
+@media(max-width:390px){
+  .wrap{padding-inline:12px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:-16px}
+  .hero .over{padding-inline:12px;gap:6px}
+  .hero h1{font-size:clamp(25px,7vw,34px)}
+  .hero p{font-size:14px}
+  .ring{width:96px}
+  .next{flex-wrap:wrap}
+  .next>.btn{flex-basis:100%}
+  .cnt{grid-template-columns:minmax(0,1fr)}
+  .stp{justify-self:start}
+  .set{flex-wrap:wrap}
+  .tabs a{font-size:11px}
+}
+@media(min-width:1000px){
+  .wrap,.top .wrap,.tabs .in{max-width:1040px}
+  #v-accueil>.wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  #v-accueil>.wrap>.stats,#v-accueil>.wrap>#about{grid-column:1/-1}
+  #v-accueil>.wrap>.card{margin:0}
+  #v-accueil>.wrap>.stats{margin-bottom:2px}
+  .hero .over{padding-inline:max(16px,calc(50% - 504px))}
+  .hero svg.scene{max-height:320px}
+  #v-fins>.wrap{max-width:920px}
+}
+@media(hover:hover) and (pointer:fine){
+  .btn:not(:disabled):hover,.tabs a:hover{filter:brightness(.93)}
+}
+</style>
+
 <script>
 {
 /* ---------------- DONNÉES ---------------- */
@@ -1030,7 +1087,7 @@ function doSearch(){
   out.innerHTML=r.length?r.map((x,i)=>`<li><button data-r="${IDX.indexOf(x)}"><small>${esc(x.k)}</small><b>${esc(S.reveal&&x.spoilerTitle?x.spoilerTitle:x.t)}</b>${(S.reveal&&x.spoilerDetail)||x.d?`<span>${esc((S.reveal&&x.spoilerDetail)||x.d)}</span>`:""}</button></li>`).join(""):`<li class="mute" style="padding:14px 4px">Rien trouvé pour « ${esc($("#q").value)} ».</li>`;
 }
 function openSearch(){$("#search").hidden=false;$("#q").value="";doSearch();setTimeout(()=>$("#q").focus(),30)}
-function closeSearch(){$("#search").hidden=true}
+function closeSearch(restoreFocus=true){$("#search").hidden=true;if(restoreFocus)$("#openSearch").focus()}
 
 /* ---------------- ÉVÉNEMENTS ---------------- */
 document.addEventListener("click",e=>{
@@ -1056,7 +1113,7 @@ document.addEventListener("click",e=>{
   const d=t.closest("[data-del]");
   if(d){S.favs.splice(+d.dataset.del,1);save();renderFavs();return}
   const r=t.closest("[data-r]");
-  if(r){const x=IDX[+r.dataset.r];closeSearch();if(x.sty){G.sty=x.sty;renderGenOpts();go("tenues")}else go(x.v,x.g,x.id);return}
+  if(r){const x=IDX[+r.dataset.r];closeSearch(false);if(x.sty){G.sty=x.sty;renderGenOpts();go("tenues")}else go(x.v,x.g,x.id);return}
 });
 document.addEventListener("keydown",e=>{
   if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("sp")){e.preventDefault();e.target.classList.add("on")}
@@ -1115,7 +1172,7 @@ $("#bkFile").addEventListener("change",async e=>{
   }catch(e){toast("Impossible de lire ce fichier.");}
 });
 $("#openSearch").addEventListener("click",openSearch);
-$("#closeSearch").addEventListener("click",closeSearch);
+$("#closeSearch").addEventListener("click",()=>closeSearch());
 $("#q").addEventListener("input",doSearch);
 $("#shopFind").addEventListener("input",filterShops);
 
