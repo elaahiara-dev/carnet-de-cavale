@@ -18,7 +18,6 @@ workflows:
         bundle_identifier: com.elaahiara.carnetcavale
       vars:
         BUNDLE_ID: com.elaahiara.carnetcavale
-        APP_VERSION: "1.0.1"
       node: 22
       xcode: latest
       cocoapods: default
@@ -179,6 +178,38 @@ workflows:
 
       - name: Numéro de version
         script: |
+          set -e
+          # package.json est la source unique de la version publique iOS.
+          APP_VERSION=$(node -p "require('./package.json').version")
+          if ! printf '%s\n' "$APP_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+
+
+      - name: Compiler l'appli (.ipa)
+        script: |
+          cd ios/App
+          if [ -d App.xcworkspace ]; then SRC="--workspace App.xcworkspace"; else SRC="--project App.xcodeproj"; fi
+          if ! xcode-project build-ipa $SRC --scheme App; then
+            echo ""
+            echo "===== ERREURS XCODE (a envoyer a Claude) ====="
+            grep -h -E "error:|Code Signing Error|No profiles|No signing certificate|provisioning profile|doesn't include|doesn't match" /tmp/xcodebuild_logs/*.log | sort -u | head -n 30
+            echo "===== FIN DU JOURNAL ====="
+            tail -n 25 /tmp/xcodebuild_logs/*.log
+            exit 1
+          fi
+
+    artifacts:
+      - ios/App/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false
+; then
+            echo "Version invalide dans package.json : $APP_VERSION"
+            exit 1
+          fi
+          echo "Version iOS : $APP_VERSION ; build : $BUILD_NUMBER"
           cd ios/App
           agvtool new-marketing-version "$APP_VERSION"
           agvtool new-version -all "$BUILD_NUMBER"
