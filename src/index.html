@@ -32,6 +32,10 @@ button{font:inherit;color:inherit}
 .sp{filter:blur(6px);cursor:pointer;border-radius:4px;transition:filter .25s;user-select:none;-webkit-user-select:none}.sp.on,body.reveal .sp{filter:none;user-select:text}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+/* Apparence choisie dans Réglages (clair ou sombre), appliquée avant le premier affichage pour éviter un éclair de la mauvaise couleur. */
+try{var th=JSON.parse(localStorage.getItem("carnet-cavale-v1")||"{}").theme;if(th==="dark"||th==="light")document.documentElement.setAttribute("data-theme",th)}catch(e){}
+</script>
 </head>
 <body>
 
@@ -121,49 +125,60 @@ button{font:inherit;color:inherit}
       <div><h1>Bonne cavale.</h1><p id="heroLine">Ta cavale, mission par mission.</p></div>
       <div class="ring" role="img" id="ringBox" aria-label="Progression de l'histoire">
         <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#13282acc" stroke="#ffffff33" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#ffd34d" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 400"/></svg>
-        <b><span id="ringPct">0 %</span><small>histoire</small></b>
+        <b><span id="ringPct">0&nbsp;%</span><small>histoire</small></b>
       </div>
     </div>
   </div>
   <div class="wrap">
     <div class="stats" id="stats"></div>
 
+    <!-- Première ouverture seulement : explique le flou et laisse choisir. Disparaît dès qu'on a touché à quelque chose. -->
+    <div class="card hello" id="hello" hidden>
+      <h3>Bienvenue à Leonida</h3>
+      <p>Coche tes missions au fil de la cavale, l'appli fait les comptes. Les spoilers sont floutés&nbsp;: touche un texte flouté pour le lire.</p>
+      <div class="row eq"><button class="btn" data-hello="blur">Garder le flou</button><button class="btn alt" data-hello="all">Tout afficher</button></div>
+    </div>
+
     <div class="card">
       <h3>Prochaine mission</h3>
-      <div class="next" id="nextBox"></div>
+      <div id="nextBox"></div>
+      <div class="nextf" id="nextF" hidden><span id="nextCh"></span><span class="bar"><i id="nextBar"></i></span><button class="lnk" id="nextSee">Voir la liste</button></div>
     </div>
 
     <div class="card">
       <h3>Avant de foncer</h3>
       <ul class="warn">
-        <li><i>!</i><div><b>Tourist Trap</b> (chap. 1) est un point de non-retour : tu perds l'accès à la maison de Jason et le cash en poche. Dépose ton argent sur BuckMe avant.</div></li>
-        <li><i>!</i><div><b>Checking Out</b> (chap. 2) ferme le motel pour de bon. Sauvegarde avant, idéalement avec 15 000 $ ou plus.</div></li>
-        <li><i>!</i><div>Avant <b>Protective Custody</b> (chap. 5), fais une sauvegarde manuelle : c'est là que se joue ta fin.</div></li>
+        <li data-m="20"><i>!</i><div><b>Tourist Trap</b> (chap. 1) est un point de non-retour&nbsp;: tu perds l'accès à la maison de Jason et le cash en poche. Dépose ton argent sur BuckMe avant.</div></li>
+        <li data-m="33"><i>!</i><div><b>Checking Out</b> (chap. 2) ferme le motel pour de bon. Sauvegarde avant, idéalement avec 15&nbsp;000&nbsp;$ ou plus.</div></li>
+        <li data-m="90"><i>!</i><div>Avant <b>Protective Custody</b> (chap. 5), fais une sauvegarde manuelle&nbsp;: c'est là que se joue ta fin.</div></li>
         <li><i>♥</i><div>La fin dépend de la relation Jason/Lucia, de leurs profils criminels et de l'épargne familiale. Prépare-les dès le chapitre 1 (onglet <a href="#fins">Fins</a>).</div></li>
       </ul>
     </div>
 
-    <div class="card">
-      <h3>Objectif 100 %</h3>
-      <p class="small mute" style="margin:0 0 4px">Ce que la liste du jeu exige (Progression › Collections). Le trophée « A Long Road » tombe à 100 %. Les codes de triche ne marchent qu'après l'histoire.</p>
+    <div class="card wide" id="goals">
+      <h3>Objectif 100&nbsp;%<span class="pc" id="cntPc"></span></h3>
+      <p class="small mute" style="margin:0 0 4px">Ce que la liste du jeu exige (Progression › Collections). Le trophée «&nbsp;A Long Road&nbsp;» tombe à 100&nbsp;%. Les codes de triche ne marchent qu'après l'histoire. Touche un nombre pour le saisir directement.</p>
       <div id="counters"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="settings">
       <h3>Réglages</h3>
+      <div class="set"><div><b>Apparence</b><div class="small mute">Auto suit le réglage de ton appareil.</div></div></div>
+      <div class="segc" role="group" aria-label="Apparence"><button data-th="auto" aria-pressed="true">Auto</button><button data-th="light" aria-pressed="false">Clair</button><button data-th="dark" aria-pressed="false">Sombre</button></div>
       <div class="set"><div><b>Afficher tous les spoilers</b><div class="small mute">Sinon, touche un texte flouté pour le lire.</div></div><button class="sw" id="swReveal" aria-pressed="false" aria-label="Afficher tous les spoilers"></button></div>
       <div class="set"><div><b>Masquer les missions terminées</b></div><button class="sw" id="swHide" aria-pressed="false" aria-label="Masquer les missions terminées"></button></div>
       <div class="set"><div><b>Sauvegarde</b><div class="small mute" id="syncLine">Enregistrée sur cet appareil.</div></div></div>
       <p class="small mute" style="margin:0 0 10px">Pour changer d'appareil ou réinstaller l'appli, copie ton code de sauvegarde et garde-le dans tes Notes.</p>
-      <div class="row" style="margin:0 0 8px"><button class="btn teal" id="bkCopy">Copier ma sauvegarde</button><button class="btn alt" id="bkRestore">Restaurer</button></div>
+      <div class="row eq" style="margin:0 0 8px"><button class="btn teal" id="bkCopy">Copier ma sauvegarde</button><button class="btn alt" id="bkRestore">Restaurer</button></div>
       <div class="set"><div><b>Tout effacer</b><div class="small mute">Missions, compteurs, fins et looks.</div></div><button class="btn alt" id="resetBtn">Remettre à zéro</button></div>
     </div>
 
     <div class="card" id="about">
       <h3>À propos</h3>
       <p class="small" style="margin:0 0 8px">Carnet de Cavale est une appli de fan non officielle, sans lien avec Rockstar Games ni Take-Two Interactive. Les noms de lieux, de personnages, de missions, de marques et de boutiques cités appartiennent à leurs propriétaires. Les textes sont écrits pour l'appli à partir d'informations publiques, et l'appli ne contient aucune image ni aucun logo du jeu.</p>
-      <p class="small mute" style="margin:0 0 8px">Informations recoupées dans les guides publiés depuis la sortie du jeu, le 19 novembre 2026. Certaines conditions sont encore discutées et marquées « à confirmer ».</p>
-      <p class="small mute" style="margin:0"><b>Logiciels libres :</b> polices Inter et Righteous (SIL Open Font License 1.1) et Capacitor (licence MIT). Les textes complets des licences sont fournis avec l'appli iOS.</p>
+      <p class="small" style="margin:0 0 8px"><b>Confidentialité&nbsp;:</b> aucune publicité, aucun traceur, aucune donnée collectée. L'appli iOS fonctionne sans connexion et garde ta progression sur ton appareil.</p>
+      <p class="small mute" style="margin:0 0 8px">Informations recoupées dans les guides publiés depuis la sortie du jeu, le 19 novembre 2026. Certaines conditions sont encore discutées et marquées «&nbsp;à confirmer&nbsp;».</p>
+      <p class="small mute" style="margin:0"><b>Logiciels libres&nbsp;:</b> polices Inter et Righteous (SIL Open Font License 1.1) et Capacitor (licence MIT). Les textes complets des licences sont fournis avec l'appli iOS.</p>
     </div>
   </div>
 </section>
@@ -214,6 +229,7 @@ body.hidedone .ml li.done{display:none}
       <button data-seg="missions:side" aria-pressed="false">Secondaires</button>
       <button data-seg="missions:hidden" aria-pressed="false">Cachées &amp; secrets</button>
     </div>
+    <div class="mtools"><span class="small mute" id="mCount" role="status"></span><button class="chipsw" id="hideQuick" aria-pressed="false"><i></i>Masquer les terminées</button></div>
     <div data-pane="missions:story" id="storyPane"></div>
     <div data-pane="missions:side" id="sidePane" hidden></div>
     <div data-pane="missions:hidden" id="hiddenPane" hidden></div>
@@ -251,21 +267,23 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
 <section class="view" id="v-fins" data-v="fins" hidden>
   <div class="wrap">
     <div class="vh"><h2>Fins &amp; simulateur</h2><p>Règle tes paramètres, l'appli te dit quelle fin t'attend. Le résultat reste flouté tant que tu ne touches pas.</p></div>
+    <!-- Rappel de la fin prévue : reste collé sous l'en-tête pendant qu'on règle les paramètres plus bas. -->
+    <div class="predbar" id="simPred"><span>Fin prévue</span><b class="g" id="predTag"></b><button type="button" class="lnk" id="predBtn">Voir le détail</button></div>
 
     <div class="card sim" id="sim">
-      <h3>Quelle fin vais-je avoir ?</h3>
+      <h3>Quelle fin vais-je avoir&nbsp;?</h3>
       <div class="q">Relation Jason / Lucia</div>
-      <div class="opts" data-f="rel"></div>
-      <div class="q">Ils se sont séparés avant la mission finale ?</div>
-      <div class="opts" data-f="broke"></div>
+      <div class="opts g2 rel" data-f="rel"></div>
+      <div class="q">Ils se sont séparés avant la mission finale&nbsp;?</div>
+      <div class="opts g2" data-f="broke"></div>
       <div class="two">
         <div><label class="q" for="pj">Profil de Jason</label><select id="pj" data-f="pj"></select></div>
         <div><label class="q" for="pl">Profil de Lucia</label><select id="pl" data-f="pl"></select></div>
       </div>
       <div class="q">Épargne familiale BuckMe</div>
-      <div class="opts" data-f="sav"></div>
+      <div class="opts g3" data-f="sav"></div>
       <div class="q">À la fin de <i>Protective Custody</i></div>
-      <div class="opts" data-f="mendez"></div>
+      <div class="opts g2" data-f="mendez"></div>
       <div id="finalQ"></div>
       <div class="res" id="simRes" aria-live="polite"></div>
     </div>
@@ -273,17 +291,17 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
     <div class="card">
       <h3>Check-list de la meilleure fin</h3>
       <ol class="best">
-        <li>Relation au maximum : <b>4/4 Hot Together</b> au début de <i>Protective Custody</i>.</li>
+        <li>Relation au maximum&nbsp;: <b>4/4 Hot Together</b> au début de <i>Protective Custody</i>.</li>
         <li>Profil <b>Professionnel</b> (ou au pire Endurci) pour Jason <u>et</u> Lucia.</li>
-        <li><b>2 000 000 $</b> déposés sur l'épargne familiale BuckMe avant <i>Protective Custody</i>.</li>
+        <li><b>2&nbsp;000&nbsp;000&nbsp;$</b> déposés sur l'épargne familiale BuckMe avant <i>Protective Custody</i>.</li>
         <li>Tirer sur Mendez quand le choix apparaît.</li>
-        <li>Sur le pont : « Nage qui peut » (<i>Swim for it</i>), puis appuyer sur <b>Sortir</b> à temps.</li>
-        <li class="mute">Conseillé par certains guides : avoir donné de l'argent à la tante de Lucia pour Tomás.</li>
+        <li>Sur le pont&nbsp;: «&nbsp;Nage qui peut&nbsp;» (<i>Swim for it</i>), puis appuyer sur <b>Sortir</b> à temps.</li>
+        <li class="mute">Conseillé par certains guides&nbsp;: avoir donné de l'argent à la tante de Lucia pour Tomás.</li>
       </ol>
     </div>
 
-    <div class="card">
-      <h3>Les 8 fins</h3>
+    <div class="card" id="endCard">
+      <h3>Les 8 fins<span class="pc" id="endPc"></span></h3>
       <p class="small mute" style="margin:0 0 6px">Coche celles que tu as vues. Noms et dénouements floutés.</p>
       <ul class="endl" id="endList"></ul>
     </div>
@@ -291,10 +309,10 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
     <div class="card">
       <h3>La relation</h3>
       <div class="lvl"><div><b>1/4</b>Running on Empty</div><div><b>2/4</b>Partners in Crime</div><div><b>3/4</b>Crazy in Love</div><div><b>4/4</b>Hot Together</div></div>
-      <p class="small mute" style="margin:0 0 6px">Le niveau 2 apparaît aussi sous le nom « Not So Hot » selon les guides. Pour voir le niveau, maintiens la flèche droite de la croix directionnelle.</p>
+      <p class="small mute" style="margin:0 0 6px">Le niveau 2 apparaît aussi sous le nom «&nbsp;Not So Hot&nbsp;» selon les guides. Pour voir le niveau, maintiens la flèche droite de la croix directionnelle.</p>
       <ul>
-        <li>Passe du temps ensemble <b>hors missions</b> : sorties, danse, activités en duo, braquages à deux.</li>
-        <li>Petits gestes : bisous, partager un repas. Un cœur rose s'affiche quand ça monte.</li>
+        <li>Passe du temps ensemble <b>hors missions</b>&nbsp;: sorties, danse, activités en duo, braquages à deux.</li>
+        <li>Petits gestes&nbsp;: bisous, partager un repas. Un cœur rose s'affiche quand ça monte.</li>
         <li>Réponds aux appels et messages, et fais tôt les missions optionnelles du couple (fleurs, collier, courses…).</li>
         <li>Négliger l'autre fait baisser le niveau.</li>
       </ul>
@@ -305,10 +323,10 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
       <div class="prof"><div style="background:#ffd34d">Pro</div><div style="background:#ffa23a">Endurci</div><div style="background:#ff7a59">Violent</div><div style="background:#ff5470;color:#fff">Psycho</div><div style="background:#13282a;color:#fff">Irrécup.</div></div>
       <ul>
         <li>Jason et Lucia ont chacun <b>leur propre profil</b>.</li>
-        <li>Pro et Endurci : le Focus se recharge avec les neutralisations non létales et les bonnes actions.</li>
-        <li>Violent et Psycho : le Focus se recharge avec les tirs à la tête. En Psycho, la police n'accepte plus ta reddition.</li>
+        <li>Pro et Endurci&nbsp;: le Focus se recharge avec les neutralisations non létales et les bonnes actions.</li>
+        <li>Violent et Psycho&nbsp;: le Focus se recharge avec les tirs à la tête. En Psycho, la police n'accepte plus ta reddition.</li>
         <li>Rester Psycho trop longtemps te bloque en <b>Irrécupérable</b> pour toute la partie, sans bonus.</li>
-        <li>Pour rester Pro : épargne civils, animaux et policiers, neutralise plutôt que tuer, joue discret.</li>
+        <li>Pour rester Pro&nbsp;: épargne civils, animaux et policiers, neutralise plutôt que tuer, joue discret.</li>
       </ul>
     </div>
   </div>
@@ -342,15 +360,15 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
     <div class="vh"><h2>Tenues</h2><p>Un générateur de looks pour Lucia, Jason ou le duo, avec la boutique où chercher chaque pièce.</p></div>
     <div class="card gen">
       <h3>Générateur</h3>
-      <div class="q" style="font-weight:700;margin:10px 0 6px">Pour qui ?</div>
-      <div class="opts" id="gWho"></div>
+      <div class="q" style="font-weight:700;margin:10px 0 6px">Pour qui&nbsp;?</div>
+      <div class="opts g3" id="gWho"></div>
       <div class="q" style="font-weight:700;margin:14px 0 6px">Style</div>
-      <div class="opts" id="gSty"></div>
+      <div class="opts sty" id="gSty"></div>
       <div class="q" style="font-weight:700;margin:14px 0 6px">Budget</div>
-      <div class="opts" id="gBud"></div>
-      <div class="row"><button class="btn" id="gGo">Générer un look</button><button class="btn alt" id="gSave" disabled>Garder ce look</button></div>
+      <div class="opts g2 bud" id="gBud"></div>
+      <div class="row eq"><button class="btn" id="gGo">Générer un look</button><button class="btn alt" id="gSave" disabled>Garder ce look</button></div>
       <div id="gOut"></div>
-      <p class="small mute" style="margin:10px 0 0">Les pièces sont des idées de style : la boutique indiquée est celle dont le rayon correspond. Les noms exacts des vêtements varient en jeu.</p>
+      <p class="small mute" style="margin:10px 0 0">Les pièces sont des idées de style&nbsp;: la boutique indiquée est celle dont le rayon correspond. Les noms exacts des vêtements varient en jeu.</p>
     </div>
     <div class="card">
       <h3>Mes looks gardés</h3>
@@ -359,15 +377,15 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
     <div class="card">
       <h3>Tenues repérées en boutique</h3>
       <ul class="ll" id="lookList"></ul>
-      <p class="small mute" style="margin:8px 0 0">Prix relevés en jeu par la communauté ; ils peuvent varier.</p>
+      <p class="small mute" style="margin:8px 0 0">Prix relevés en jeu par la communauté&nbsp;; ils peuvent varier.</p>
     </div>
     <div class="card">
       <h3>Astuces de style</h3>
       <ul>
-        <li>Pendant un braquage, la police retient ta tenue : garde une tenue de rechange dans le coffre.</li>
+        <li>Pendant un braquage, la police retient ta tenue&nbsp;: garde une tenue de rechange dans le coffre.</li>
         <li>Les maillots de bain de Lucia se composent pièce par pièce chez <b>De'luge Swimwear</b> (Ocean Beach, à l'étage).</li>
-        <li>18 salons de coiffure et 3 salons de tatouage : The Inked Mermaid (Key Lento), Cross My Heart Tattoos (Vice City) et Electric Fang (Stockyard, Édition Ultimate).</li>
-        <li>Les magazines de tatouages et les montres de luxe se scannent avec WAiNK et débloquent des styles (70 sur 79 pour le 100 %).</li>
+        <li>18 salons de coiffure et 3 salons de tatouage&nbsp;: The Inked Mermaid (Key Lento), Cross My Heart Tattoos (Vice City) et Electric Fang (Stockyard, Édition Ultimate).</li>
+        <li>Les magazines de tatouages et les montres de luxe se scannent avec WAiNK et débloquent des styles (70 sur 79 pour le 100&nbsp;%).</li>
       </ul>
     </div>
   </div>
@@ -393,12 +411,14 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
   <div class="wrap">
     <div class="vh"><h2>Boutiques &amp; lieux</h2><p>Toutes les boutiques de Leonida, rangées par comté.</p></div>
     <div class="seg" role="group" aria-label="Catégorie de boutiques">
-      <button data-seg="boutiques:clo" aria-pressed="true">Vêtements</button>
-      <button data-seg="boutiques:sho" aria-pressed="false">Chaussures</button>
-      <button data-seg="boutiques:gun" aria-pressed="false">Armes</button>
-      <button data-seg="boutiques:car" aria-pressed="false">Garages &amp; mods</button>
+      <button data-seg="boutiques:clo" aria-pressed="true">Vêtements<span class="nb" hidden></span></button>
+      <button data-seg="boutiques:sho" aria-pressed="false">Chaussures<span class="nb" hidden></span></button>
+      <button data-seg="boutiques:gun" aria-pressed="false">Armes<span class="nb" hidden></span></button>
+      <button data-seg="boutiques:car" aria-pressed="false">Garages &amp; mods<span class="nb" hidden></span></button>
     </div>
-    <input class="find" id="shopFind" type="search" placeholder="Filtrer : Nola, Ocean Beach, Capri…" aria-label="Filtrer les boutiques">
+    <input class="find" id="shopFind" type="search" placeholder="Filtrer : Nola, Ocean Beach, Capri…" aria-label="Filtrer les boutiques" autocomplete="off" autocapitalize="off" enterkeyhint="search">
+    <p class="small mute finfo" id="shopInfo" role="status" hidden></p>
+    <div class="empty" id="shopEmpty" hidden></div>
     <div data-pane="boutiques:clo" id="cloPane"></div>
     <div data-pane="boutiques:sho" id="shoPane" hidden></div>
     <div data-pane="boutiques:gun" id="gunPane" hidden></div>
@@ -447,14 +467,18 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:70;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:600;max-width:min(92vw,420px);text-align:center;box-shadow:0 6px 20px #0004}
 </style>
 <div class="sheet" id="search" hidden role="dialog" aria-label="Recherche">
-  <div class="bar"><input id="q" type="search" placeholder="Mission, boutique, secret, code…" aria-label="Rechercher dans l'appli" autocomplete="off"><button class="x" id="closeSearch">Fermer</button></div>
+  <div class="bar"><input id="q" type="search" placeholder="Mission, boutique, secret…" aria-label="Rechercher dans l'appli" autocomplete="off" autocapitalize="off" enterkeyhint="search"><button class="x" id="closeSearch">Fermer</button></div>
   <ul class="sres" id="sres"></ul>
 </div>
-<div class="dlg" id="dlg" hidden role="alertdialog" aria-labelledby="dlgT">
-  <div><h3 id="dlgT">Tout remettre à zéro ?</h3><p>Missions cochées, compteurs, fins vues et looks gardés seront effacés. Impossible d'annuler.</p><div class="row"><button class="btn alt" id="dlgNo">Annuler</button><button class="btn" id="dlgYes">Effacer</button></div></div>
+<div class="dlg" id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT">
+  <div><h3 id="dlgT">Tout remettre à zéro&nbsp;?</h3><p>Missions cochées, compteurs, fins vues et looks gardés seront effacés. Tu auras dix secondes pour annuler.</p><div class="row"><button class="btn alt" id="dlgNo">Annuler</button><button class="btn" id="dlgYes">Effacer</button></div></div>
 </div>
-<div class="dlg" id="bk" hidden role="dialog" aria-labelledby="bkT">
+<div class="dlg up" id="bk" hidden role="dialog" aria-modal="true" aria-labelledby="bkT">
   <div><h3 id="bkT">Sauvegarde</h3><p id="bkMsg"></p><textarea id="bkTxt" rows="5" aria-label="Code de sauvegarde" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><p class="small" id="bkErr" role="alert" style="color:var(--pinkd);margin:6px 0 0"></p><div class="row"><button class="btn alt" id="bkNo">Fermer</button><button class="btn" id="bkYes">Restaurer</button></div></div>
+</div>
+<!-- Saisie directe d'un compteur du 100 % (plus rapide que trente appuis sur « +10 »). -->
+<div class="dlg up" id="num" hidden role="dialog" aria-modal="true" aria-labelledby="numT">
+  <div><h3 id="numT"></h3><p class="small mute" id="numMsg"></p><input id="numIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Nombre" autocomplete="off"><div class="row"><button class="btn alt" id="numNo">Annuler</button><button class="btn" id="numYes">Valider</button></div></div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -588,6 +612,165 @@ details.chap[open]>summary{border-bottom:1px solid var(--line)}
 @media (min-width:1100px){.wrap,.sheet .bar,.sres{max-width:1000px}.hero .over{padding:28px max(24px,calc(50% - 500px))}}
 @media (hover:hover){.btn:hover{filter:brightness(1.05)}.seg button:hover,.opts button:hover{border-color:#ff5470}.tabs a:hover{color:var(--ink)}}
 @media (prefers-reduced-motion:reduce){.view:not([hidden]),.toast,.dlg>div{animation:none!important}}
+</style>
+
+<!-- ===================== FINITION : dernière couche, par-dessus le design 1.1 ===================== -->
+<style id="finition">
+/* Mêmes écrans et mêmes couleurs que le design 1.1. Cette couche range les grilles de choix et les
+   compteurs du 100 %, et ajoute les retours visuels, les états vides et le réglage d'apparence. */
+
+/* --- Base : liens, listes, appui long, encoches --- */
+a{color:var(--pinkd);font-weight:600;text-underline-offset:3px}
+a,button{-webkit-touch-callout:none}
+button,.tabs a,summary{-webkit-user-select:none;user-select:none}
+.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.card>ul:not([class]),.card>ol{padding-left:22px;margin:8px 0 0}
+.card>ul:not([class])>li,.card>ol>li{margin:6px 0}
+.card>ul:not([class])>li::marker{color:var(--pinkd)}
+.card>ol>li::marker{color:var(--pinkd);font-weight:700}
+.card>:last-child{margin-bottom:0}
+.row.eq>.btn{flex:1 1 auto;padding:0 10px}
+.set>.btn{flex:none}
+.card>h3 .pc{margin-left:auto;font:700 14px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;background:var(--chip);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.lnk{border:0;background:none;padding:10px 0 10px 6px;margin:-10px 0;color:var(--pinkd);font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap}
+
+/* --- Accueil : tuiles-raccourcis, mot de bienvenue, prochaine mission --- */
+button.stat{display:block;width:100%;font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;transition:transform .15s}
+button.stat:active{transform:scale(.95)}
+.hello{background:linear-gradient(160deg,#173a3b,#0b2023);color:#fbeee6;border-color:rgba(255,255,255,.1)}
+.hello p{margin:0 0 4px;font-size:15.5px}
+.hello .btn.alt{background:rgba(255,255,255,.14);color:#fff}
+.warn li.past{opacity:.55}
+.warn li.past i{font-size:0;box-shadow:none;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/15px no-repeat}
+.btn:disabled{opacity:.5;box-shadow:none;cursor:default}
+.next>div{flex:1}
+.next .chips{margin-top:6px}
+#nextBox .next{animation:nextIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes nextIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.nextf{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.nextf .bar{flex:1;height:6px;border-radius:6px;background:var(--chip);overflow:hidden}
+.nextf .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#ff5470,#ff9b4a,#ffb81c);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+
+/* --- Accueil : compteurs du 100 % (titre et nombre, barre, puis note et boutons) --- */
+.cnt{display:block;padding:13px 0 12px}
+.ct{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ct b{line-height:1.25}
+.cv{flex:none;border:0;background:var(--chip);border-radius:999px;min-height:34px;padding:0 12px;font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;transition:transform .15s,background .2s}
+.cv:active{transform:scale(.94)}
+.cnt.full .cv{background:var(--sun);color:#13282a}
+.cnt .bar{margin:9px 0 8px}
+.cb{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cb>.small{flex:1;line-height:1.35}
+.stp{flex:none}
+.stp button{width:44px;height:40px;border-radius:12px;font-size:17px}
+.stp button.ten{font-size:13.5px}
+
+/* --- Accueil : réglage d'apparence --- */
+.segc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:var(--chip);margin:0 0 12px}
+.segc button{min-height:40px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:14.5px;cursor:pointer;transition:background .2s,box-shadow .2s}
+.segc button[aria-pressed=true]{background:var(--card);color:var(--pinkd);font-weight:700;box-shadow:0 1px 3px rgba(19,40,42,.2),0 0 0 1px var(--ring)}
+
+/* --- Missions : interrupteur rapide, chevron, chapitre bouclé, mission à suivre --- */
+.mtools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-height:44px;margin:0 0 2px}
+.chipsw{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px 0 10px;border-radius:999px;border:1.5px solid var(--ring);background:var(--card);font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.chipsw i{position:relative;flex:none;width:30px;height:18px;border-radius:10px;background:var(--line);transition:background .2s}
+.chipsw i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.chipsw[aria-pressed=true] i{background:#12a39b}
+.chipsw[aria-pressed=true] i::after{transform:translateX(12px)}
+details.chap>summary{grid-template-columns:minmax(0,1fr) auto auto}
+details.chap>summary::after{content:"";grid-row:1;grid-column:3;align-self:center;width:9px;height:9px;margin:-4px 3px 0 0;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);border-radius:1px;transform:rotate(45deg);transition:transform .25s;opacity:.75}
+details.chap[open]>summary::after{transform:translateY(4px) rotate(225deg)}
+details.chap.full .pc{background:var(--sun);color:#13282a}
+.ml li>.ck{align-self:start}
+.ml li>div{align-self:center}
+.ml li.next{background:linear-gradient(90deg,rgba(255,84,112,.1),rgba(255,84,112,0) 75%)}
+.ml li.next .mt::after{content:"À suivre";display:inline-block;margin-left:8px;padding:4px 8px;border-radius:999px;background:var(--pink);color:#fff;font:700 11.5px/1 Inter,sans-serif;vertical-align:2px}
+body.hidedone .ml li.done.show{display:grid}
+body.hidedone details.chap.full>.ml::after{content:"Tout est coché ici.";display:block;padding:14px 10px 8px;color:var(--mute);font-size:14.5px}
+
+/* --- Choix rangés en grille (Fins, Tenues) et listes déroulantes --- */
+.opts.g2,.opts.g3,.opts.sty{display:grid;gap:8px}
+.opts.g2,.opts.sty{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.g2 button,.opts.g3 button,.opts.sty button{min-height:48px;padding:8px 6px;line-height:1.25}
+.opts.rel button,.opts.sty button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;text-align:left;padding:10px 12px}
+.opts.rel b{font:400 20px/1 Righteous,sans-serif;color:var(--pinkd)}
+.opts.rel small{font-size:13px;font-weight:600}
+.opts.rel button[aria-pressed=true] b{color:#fff}
+.two{gap:8px}
+select{-webkit-appearance:none;appearance:none;min-height:48px;padding:0 28px 0 12px;border-radius:14px;font-weight:500;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none' stroke='%237d8b8c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+
+/* --- Fins : rappel collant de la fin prévue, retour visuel quand elle change --- */
+.predbar{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:10;display:flex;align-items:center;gap:10px;min-height:52px;margin:0 -16px;padding:6px 16px;background:var(--bg);background:var(--glass);-webkit-backdrop-filter:saturate(160%) blur(16px);backdrop-filter:saturate(160%) blur(16px);font-weight:600;font-size:15px}
+.predbar .g{font:700 12.5px/1 Inter,sans-serif;padding:7px 10px;border-radius:999px;background:var(--sun);color:#13282a;white-space:nowrap}
+.predbar .g.bad{background:var(--pink);color:#fff}
+.predbar .lnk{margin-left:auto}
+.predbar.chg .g{animation:tagPop .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes tagPop{from{transform:scale(.7)}to{transform:none}}
+.res.chg{animation:resIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes resIn{from{opacity:.4;transform:scale(.98)}to{opacity:1;transform:none}}
+
+/* --- Tenues : pastilles de palette, apparition du look --- */
+.dots{display:flex;gap:4px}
+.dots i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.8),0 1px 3px rgba(0,0,0,.3)}
+.look{animation:lookIn .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes lookIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.favs .pal{margin-top:6px}
+.favs .pal i{width:16px;height:16px;border-width:1.5px}
+
+/* --- Boutiques : résultat du filtre, compte par catégorie, liste vide --- */
+.find{margin-bottom:4px}
+.finfo{margin:0 4px 2px;min-height:26px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.seg .nb{display:inline-block;min-width:22px;margin-left:6px;padding:3px 6px;border-radius:999px;background:var(--chip);color:var(--ink);font-size:12px;line-height:1;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed=true] .nb{background:rgba(255,255,255,.3);color:#fff}
+.empty{text-align:center;padding:24px 12px 8px}
+.empty b{display:block;font:400 20px/1.2 Righteous,sans-serif;margin-bottom:6px}
+.empty p{margin:0 0 12px;color:var(--mute)}
+.empty .row{justify-content:center;margin-top:0}
+
+/* --- Recherche : un seul anneau, suggestions à toucher, nombre de résultats --- */
+.sheet input:focus{outline:none;box-shadow:0 0 0 2px #ff5470,0 0 0 6px rgba(255,84,112,.18),var(--sh)}
+.sres .hint{padding:14px 4px}
+.sres .hint p{margin:0 0 10px}
+.sres .sugg{display:flex;flex-wrap:wrap;gap:8px}
+.sres .sugg button{display:inline-flex;align-items:center;width:auto;min-height:40px;margin:0;padding:0 14px;border-radius:999px;border:1.5px solid var(--ring);background:var(--card);box-shadow:none;font-weight:600}
+.sres .cntl{padding:8px 4px 2px;font-size:13px;font-weight:600}
+
+/* --- Message du bas avec bouton (Annuler…), dialogues de saisie placés au-dessus du clavier --- */
+.toast:not([hidden]){display:flex;align-items:center;gap:12px;width:max-content}
+.toast span{flex:1;text-align:left}
+.toast button{flex:none;min-height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--pink);color:#fff;font-weight:700;cursor:pointer}
+.dlg.up{place-items:start center;padding-top:max(16vh,calc(env(safe-area-inset-top) + 64px))}
+.dlg input{width:100%;min-height:52px;margin:4px 0 2px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 20px Inter,system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.dlg input:focus{outline:none;border-color:#ff5470;box-shadow:0 0 0 4px rgba(255,84,112,.18)}
+#numMsg{margin:6px 0 10px}
+
+/* --- Barre d'onglets : hors des encoches en paysage --- */
+.tabs{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right))}
+
+/* --- Plus petit iPhone (320 px de large) --- */
+@media (max-width:340px){
+  .stat b{font-size:20px}
+  .stat span{font-size:11px;white-space:nowrap}
+  .two,.opts[data-f=sav]{grid-template-columns:minmax(0,1fr)}
+  .opts[data-f=sav] br{display:none}
+}
+
+/* --- iPad et grands écrans --- */
+@media (min-width:820px){
+  .tabs{left:50%;right:auto}
+  #v-accueil .wrap{columns:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
+  #v-accueil .card{display:block;width:auto}
+  #v-accueil .stats,#v-accueil .hello,#v-accueil .card.wide{grid-column:1/-1}
+  .row.eq{max-width:520px}
+  #counters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+  #counters .cnt:nth-child(2){border-top:0}
+  .opts.g2{max-width:480px}
+  .opts.g3{max-width:640px}
+  .opts.rel,.opts.bud{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}
+  .opts.sty{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .opts br{display:none}
+}
 </style>
 
 <script>
@@ -847,7 +1030,7 @@ const LOOKS=[
 
 /* ---------------- ÉTAT & SAUVEGARDE ---------------- */
 const KEY="carnet-cavale-v1",OLDKEY="codex-leonida-v1",PFX="CAVALE1:";
-const blank=()=>({done:{},side:{},sec:{},end:{},gar:{},cnt:{},favs:[],reveal:false,hide:false,sim:{rel:4,broke:0,pj:0,pl:0,sav:2,mendez:"shoot",br:"swim",exit:1,tw:"defend"},t:0});
+const blank=()=>({done:{},side:{},sec:{},end:{},gar:{},cnt:{},favs:[],reveal:false,hide:false,theme:"auto",sim:{rel:4,broke:0,pj:0,pl:0,sav:2,mendez:"shoot",br:"swim",exit:1,tw:"defend"},t:0});
 const isObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
 // Remet toute sauvegarde (locale, native, compte ou code collé) dans un format sûr.
 function clean(d){
@@ -860,6 +1043,7 @@ function clean(d){
     pal:(Array.isArray(f.pal)?f.pal:[]).filter(h=>typeof h==="string"&&/^#[0-9a-f]{3,8}$/i.test(h)).slice(0,4),
     parts:f.parts.filter(isObj).slice(0,2).map(q=>({w:q.w==="J"?"J":"L",items:(Array.isArray(q.items)?q.items:[]).filter(isObj).slice(0,6).map(x=>({lab:String(x.lab||"").slice(0,30),n:String(x.n||"").slice(0,90),shop:String(x.shop||"").slice(0,60)}))}))}));
   o.reveal=d.reveal===true;o.hide=d.hide===true;
+  o.theme=d.theme==="light"||d.theme==="dark"?d.theme:"auto"; // absent des anciennes sauvegardes : auto
   if(isObj(d.sim))for(const k of Object.keys(o.sim))if(typeof d.sim[k]===typeof o.sim[k])o.sim[k]=d.sim[k];
   o.t=Number.isFinite(d.t)?d.t:0;
   return o;
@@ -873,6 +1057,7 @@ const syncLine=document.getElementById("syncLine");
 const mode=()=>dbRef?"Synchronisée avec ton compte Claude.":PREF?"Enregistrée dans l'appli, sur cet appareil.":"Enregistrée dans ce navigateur, sur cet appareil.";
 function save(){
   S.t=Date.now();
+  const hello=document.getElementById("hello");if(hello)hello.hidden=true; // le mot de bienvenue ne sert qu'avant la première action
   const json=JSON.stringify(S);
   try{localStorage.setItem(KEY,json);}catch(e){}
   if(PREF)PREF.set({key:KEY,value:json}).catch(()=>{});
@@ -887,15 +1072,16 @@ async function pushDb(){
   catch(e){syncLine.textContent="Enregistrée sur cet appareil (synchro indisponible).";}
   dbBusy=false;if(dbAgain){dbAgain=false;pushDb();}
 }
-if(PREF)(async()=>{
+const loaded=[]; // promesses des stockages asynchrones : résolues une fois la sauvegarde la plus récente adoptée
+if(PREF)loaded.push((async()=>{
   try{
     const r=await PREF.get({key:KEY});
     const d=r&&r.value?clean(JSON.parse(r.value)):null;
     if(d&&d.t>(S.t||0))adopt(d,r.value);
     else if(S.t)await PREF.set({key:KEY,value:JSON.stringify(S)});
   }catch(e){}
-})();
-(async()=>{
+})());
+loaded.push((async()=>{
   try{
     if(!window.claude||!window.claude.use)return;
     const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
@@ -909,7 +1095,7 @@ if(PREF)(async()=>{
     else if(S.t)pushDb();
     syncLine.textContent=mode();
   }catch(e){dbRef=null;}
-})();
+})());
 // Code de sauvegarde à copier/coller (changement d'appareil, réinstallation).
 const toB64=str=>{const u=new TextEncoder().encode(str);let r="";for(let i=0;i<u.length;i+=8192)r+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(r)};
 const fromB64=str=>new TextDecoder().decode(Uint8Array.from(atob(str),c=>c.charCodeAt(0)));
@@ -918,7 +1104,10 @@ function readCode(txt){const t=String(txt||"").replace(/\s+/g,"");const i=t.inde
 
 /* ---------------- OUTILS ---------------- */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Minuscules sans accents : sert à la recherche et au filtre des boutiques.
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+// Échappe le HTML. Au passage, espace insécable de la typographie française : avant « : ; ? ! % $ », dans les guillemets et dans les milliers.
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])).replace(/ ([:;?!»%$])/g,"&nbsp;$1").replace(/« /g,"«&nbsp;").replace(/(\d) (?=\d{3}(?!\d))/g,"$1&nbsp;");
 const sp=(t,cls="")=>`<span class="sp ${cls}" role="button" tabindex="0" aria-label="Spoiler, touche pour révéler">${t}</span>`;
 const CHECK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const ck=(k,id,label)=>`<button class="ck" data-k="${k}" data-id="${esc(id)}" aria-pressed="${!!S[k][id]}" aria-label="${esc(label)}">${CHECK}</button>`;
@@ -942,34 +1131,39 @@ function renderStory(){
 }
 function renderSide(){
   const grp=SIDE.map((g,gi)=>`<details class="chap" open><summary><span><span class="k">Chapitre ${g.c}</span><br><span class="nm">${esc(g.w)}</span></span><span class="pc" data-side="${gi}"></span></summary>${g.note?`<p class="note" style="margin:0 16px 6px">${esc(g.note)}</p>`:""}<ul class="ml">${g.i.map((t,i)=>{const id="s"+gi+"-"+i;return `<li id="${id}" class="${S.side[id]?"done":""}">${ck("side",id,t)}<div><div class="mt">${esc(t)}</div></div></li>`}).join("")}</ul></details>`).join("");
-  const opt=OPT.map((g,gi)=>`<details class="chap"><summary><span><span class="k">Missions optionnelles</span><br><span class="nm">${g.c?"Chapitre "+g.c:esc(g.t)}</span></span></summary><ul class="ml">${g.i.map((t,i)=>{const id="o"+gi+"-"+i;return `<li id="${id}" class="${S.side[id]?"done":""}">${ck("side",id,t)}<div><div class="mt">${esc(t)}</div>${t==="Missing Person"?'<p>Les touristes disparus de Port Gellhorn : deux dénouements.</p>':""}${t.startsWith("This is a Free")?'<div class="chips"><span class="tag m">Manquable</span></div>':""}</div></li>`}).join("")}</ul></details>`).join("");
+  const opt=OPT.map((g,gi)=>`<details class="chap"><summary><span><span class="k">Missions optionnelles</span><br><span class="nm">${g.c?"Chapitre "+g.c:esc(g.t)}</span></span><span class="pc" data-opt="${gi}"></span></summary><ul class="ml">${g.i.map((t,i)=>{const id="o"+gi+"-"+i;return `<li id="${id}" class="${S.side[id]?"done":""}">${ck("side",id,t)}<div><div class="mt">${esc(t)}</div>${t==="Missing Person"?'<p>Les touristes disparus de Port Gellhorn&nbsp;: deux dénouements.</p>':""}${t.startsWith("This is a Free")?'<div class="chips"><span class="tag m">Manquable</span></div>':""}</div></li>`}).join("")}</ul></details>`).join("");
   $("#sidePane").innerHTML=`<h3 style="margin:10px 4px 0">Étrangers &amp; excentriques</h3>${grp}<h3 style="margin:18px 4px 0">Missions optionnelles</h3>${opt}<div class="card"><h3>Les 30 activités</h3><div class="acts">${ACTS.map(a=>`<span class="tag">${esc(a)}</span>`).join("")}</div><p class="small mute" style="margin:10px 0 0">Pas de casino, de golf complet, de bourse ni de commerces à acheter dans cette version.</p></div>`;
 }
 function renderHidden(){
-  const sec=SEC.map(s=>`<li id="x-${s.id}" class="${S.sec[s.id]?"done":""}">${ck("sec",s.id,s.t)}<div><div class="mt">${esc(s.t)}${s.c?` <span class="who">${esc(s.c)}</span>`:""}</div><p><span class="where">Où :</span> ${esc(s.w)}</p><p>${sp(esc(s.h))}</p><div class="chips"><span class="tag u">${sp(esc(s.r))}</span>${s.code?`<span class="codes">${sp(esc(s.code))}</span>`:""}</div></div></li>`).join("");
-  $("#hiddenPane").innerHTML=`<p class="note">Missions secrètes et cachettes repérées par les joueurs (Rockstar n'en confirme aucune). Les solutions, codes et récompenses sont floutés.</p><details class="chap" open><summary><span><span class="k">${SEC.length} secrets à récompense</span><br><span class="nm">Missions cachées</span></span><span class="pc" id="secPc"></span><span class="bar"><i id="secBar"></i></span></summary><ul class="ml">${sec}</ul></details><details class="chap"><summary><span><span class="k">Pour le plaisir</span><br><span class="nm">Easter eggs</span></span></summary><ul class="ml">${EGGS.map((e,i)=>`<li id="e${i}" style="grid-template-columns:1fr"><div><div class="mt">${esc(e[0])}</div><p><span class="where">Où :</span> ${esc(e[1])}</p></div></li>`).join("")}</ul></details>`;
+  const sec=SEC.map(s=>`<li id="x-${s.id}" class="${S.sec[s.id]?"done":""}">${ck("sec",s.id,s.t)}<div><div class="mt">${esc(s.t)}${s.c?` <span class="who">${esc(s.c)}</span>`:""}</div><p><span class="where">Où&nbsp;:</span> ${esc(s.w)}</p><p>${sp(esc(s.h))}</p><div class="chips"><span class="tag u">${sp(esc(s.r))}</span>${s.code?`<span class="codes">${sp(esc(s.code))}</span>`:""}</div></div></li>`).join("");
+  $("#hiddenPane").innerHTML=`<p class="note">Missions secrètes et cachettes repérées par les joueurs (Rockstar n'en confirme aucune). Les solutions, codes et récompenses sont floutés.</p><details class="chap" open><summary><span><span class="k">${SEC.length} secrets à récompense</span><br><span class="nm">Missions cachées</span></span><span class="pc" id="secPc"></span><span class="bar"><i id="secBar"></i></span></summary><ul class="ml">${sec}</ul></details><details class="chap"><summary><span><span class="k">Pour le plaisir</span><br><span class="nm">Easter eggs</span></span></summary><ul class="ml">${EGGS.map((e,i)=>`<li id="e${i}" style="grid-template-columns:1fr"><div><div class="mt">${esc(e[0])}</div><p><span class="where">Où&nbsp;:</span> ${esc(e[1])}</p></div></li>`).join("")}</ul></details>`;
 }
 
 /* ---------------- FINS ---------------- */
-const REL=["1/4","2/4","3/4","4/4"];
+const REL=["1/4","2/4","3/4","4/4"],RELN=["Running on Empty","Partners in Crime","Crazy in Love","Hot Together"];
+let lastEnd=null; // dernière fin affichée, pour signaler un changement
 function opts(f,list){return list.map(([v,l])=>`<button data-o="${f}" data-v="${v}" aria-pressed="${String(S.sim[f])===String(v)}">${l}</button>`).join("")}
 function renderSim(){
   const s=S.sim;
-  $('[data-f="rel"]').innerHTML=opts("rel",REL.map((l,i)=>[i+1,l+" "+["Running on Empty","Partners in Crime","Crazy in Love","Hot Together"][i]]));
+  $('[data-f="rel"]').innerHTML=opts("rel",REL.map((l,i)=>[i+1,`<b>${l}</b><small>${RELN[i]}</small>`]));
   $('[data-f="broke"]').innerHTML=opts("broke",[[0,"Non"],[1,"Oui, séparés"]]);
-  $('[data-f="sav"]').innerHTML=opts("sav",[[0,"Moins de 500 k$"],[1,"500 k$ – 2 M$"],[2,"2 M$ ou plus"]]);
+  $('[data-f="sav"]').innerHTML=opts("sav",[[0,"Moins de <br>500 k$"],[1,"De 500 k$ <br>à 2 M$"],[2,"2 M$ <br>ou plus"]]);
   $('[data-f="mendez"]').innerHTML=opts("mendez",[["shoot","Tirer sur Mendez"],["deal","Accepter le deal"]]);
   for(const k of ["pj","pl"]){const el=$("#"+k);el.innerHTML=PROF.map((p,i)=>`<option value="${i}" ${+s[k]===i?"selected":""}>${p}</option>`).join("");}
   const bridge=+s.rel>=3&&!+s.broke;
   let fq="";
   if(s.mendez==="shoot"){
-    fq=bridge?`<div class="q">Sur le pont</div><div class="opts">${opts("br",[["swim","« Nage qui peut »"],["nosurr","« Pas de reddition »"]])}</div>${s.br==="swim"?`<div class="q">Le bouton Sortir</div><div class="opts">${opts("exit",[[1,"J'appuie à temps"],[0,"Je le laisse passer"]])}</div>`:""}`
-    :`<div class="q">Dans la tour, quand Jason est touché</div><div class="opts">${opts("tw",[["defend","« Défendre Jason »"],["down","« Rester à terre »"]])}</div>`;
+    fq=bridge?`<div class="q">Sur le pont</div><div class="opts g2">${opts("br",[["swim","«&nbsp;Nage qui peut&nbsp;»"],["nosurr","«&nbsp;Pas de reddition&nbsp;»"]])}</div>${s.br==="swim"?`<div class="q">Le bouton Sortir</div><div class="opts g2">${opts("exit",[[1,"J'appuie à temps"],[0,"Je le laisse passer"]])}</div>`:""}`
+    :`<div class="q">Dans la tour, quand Jason est touché</div><div class="opts g2">${opts("tw",[["defend","«&nbsp;Défendre Jason&nbsp;»"],["down","«&nbsp;Rester à terre&nbsp;»"]])}</div>`;
   }
   $("#finalQ").innerHTML=fq;
   const id=simulate(s),e=ENDS.find(x=>x.id===id);
   const tips=bestGap(s);
-  $("#simRes").innerHTML=`<span class="g ${e.ok?"":"bad"}">${esc(e.g)}</span><h3>${sp(esc(e.t))}</h3><p>${sp(esc(e.o))}</p>${tips.length?`<p class="tip"><b>Pour viser la meilleure fin :</b> ${tips.map(esc).join(" · ")}</p>`:`<p class="tip">Tu coches tout : c'est la meilleure fin possible.</p>`}`;
+  $("#simRes").innerHTML=`<span class="g ${e.ok?"":"bad"}">${esc(e.g)}</span><h3>${sp(esc(e.t))}</h3><p>${sp(esc(e.o))}</p>${tips.length?`<p class="tip"><b>Pour viser la meilleure fin&nbsp;:</b> ${tips.map(esc).join(" · ")}</p>`:`<p class="tip">Tu coches tout&nbsp;: c'est la meilleure fin possible.</p>`}`;
+  // Rappel collé sous l'en-tête : même étiquette que la carte du résultat. Petit rebond quand la fin prévue change.
+  const tag=$("#predTag");tag.textContent=e.g;tag.className="g"+(e.ok?"":" bad");
+  if(lastEnd&&lastEnd!==id)for(const el of [$("#simPred"),$("#simRes")]){el.classList.remove("chg");void el.offsetWidth;el.classList.add("chg")}
+  lastEnd=id;
 }
 function simulate(s){
   const rough=p=>+p>=2;
@@ -998,7 +1192,8 @@ let G={who:"L",sty:"night",bud:3,cur:null};
 const BUD=[[0,"Petit budget"],[1,"Moyen"],[2,"Luxe"],[3,"Peu importe"]];
 function renderGenOpts(){
   $("#gWho").innerHTML=[["L","Lucia"],["J","Jason"],["D","Duo assorti"]].map(([v,l])=>`<button data-g="who" data-v="${v}" aria-pressed="${G.who===v}">${l}</button>`).join("");
-  $("#gSty").innerHTML=STY.map(s=>`<button data-g="sty" data-v="${s.id}" aria-pressed="${G.sty===s.id}">${esc(s.t)}</button>`).join("")+`<button data-g="sty" data-v="any" aria-pressed="${G.sty==="any"}">Surprise</button>`;
+  const dots=cols=>`<span class="dots" aria-hidden="true">${cols.map(c=>`<i style="background:${c}"></i>`).join("")}</span>`;
+  $("#gSty").innerHTML=STY.map(s=>`<button data-g="sty" data-v="${s.id}" aria-pressed="${G.sty===s.id}">${dots(s.pal.map(c=>c[1]))}${esc(s.t)}</button>`).join("")+`<button data-g="sty" data-v="any" aria-pressed="${G.sty==="any"}">${dots(["#ff5470","#12a39b","#ffb81c"])}Surprise</button>`;
   $("#gBud").innerHTML=BUD.map(([v,l])=>`<button data-g="bud" data-v="${v}" aria-pressed="${G.bud===v}">${l}</button>`).join("");
 }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1012,13 +1207,15 @@ function generate(){
   const who=G.who==="D"?["L","J"]:[G.who];
   G.cur={sty:st.t,pal:pal.map(p=>p[1]),parts:who.map(w=>({w,items:genFor(st,w,pal)}))};
   showLook();$("#gSave").disabled=false;
+  const r=$("#gOut").getBoundingClientRect(),low=innerHeight-118;
+  if(r.bottom>low)window.scrollBy({top:Math.min(r.bottom-low,r.top-130),behavior:smooth()});
 }
 function showLook(){
   const c=G.cur;if(!c){$("#gOut").innerHTML="";return}
   $("#gOut").innerHTML=`<div class="look"><header><b>${esc(c.sty)}</b><span class="pal">${c.pal.map(h=>`<i style="background:${esc(h)}"></i>`).join("")}</span></header>${c.parts.map(p=>`${c.parts.length>1?`<div class="who2">${p.w==="L"?"Lucia":"Jason"}</div>`:""}<div class="pcs">${p.items.map(it=>`<div><small>${esc(it.lab)}</small>${esc(it.n)}<em>${esc(it.shop)}</em></div>`).join("")}</div>`).join("")}</div>`;
 }
 function renderFavs(){
-  $("#favList").innerHTML=S.favs.length?S.favs.map((f,i)=>`<li><div><b>${esc(f.sty)}</b> <span class="small mute">· ${f.parts.map(p=>p.w==="L"?"Lucia":"Jason").join(" + ")}</span><div class="small mute">${esc(f.parts.map(p=>p.items.map(x=>x.n+" ("+x.shop+")").join(", ")).join(" | "))}</div></div><button data-del="${i}" aria-label="Supprimer ce look"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/></svg></button></li>`).join(""):`<li class="mute" style="grid-template-columns:1fr">Aucun look gardé pour l'instant. Génère-en un et touche « Garder ce look ».</li>`;
+  $("#favList").innerHTML=S.favs.length?S.favs.map((f,i)=>`<li><div><b>${esc(f.sty)}</b> <span class="small mute">· ${f.parts.map(p=>p.w==="L"?"Lucia":"Jason").join(" + ")}</span><div class="small mute">${esc(f.parts.map(p=>p.items.map(x=>x.n+" ("+x.shop+")").join(", ")).join(" | "))}</div>${f.pal.length?`<span class="pal" aria-hidden="true">${f.pal.map(h=>`<i style="background:${esc(h)}"></i>`).join("")}</span>`:""}</div><button data-del="${i}" aria-label="Supprimer ce look"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/></svg></button></li>`).join(""):`<li class="mute" style="grid-template-columns:1fr">Aucun look gardé pour l'instant. Génère-en un et touche «&nbsp;Garder ce look&nbsp;».</li>`;
 }
 function renderLooks(){
   $("#lookList").innerHTML=LOOKS.map((l,i)=>`<li id="k${i}"><b>${esc(l[0])}</b>${l[2]?` <span class="price">${esc(l[2])}</span>`:""}<div class="small mute">${esc(l[1])}</div></li>`).join("");
@@ -1027,72 +1224,142 @@ function renderLooks(){
 /* ---------------- BOUTIQUES ---------------- */
 const byCounty=(rows,fn)=>{const o={};rows.forEach(r=>{(o[r.cty]=o[r.cty]||[]).push(r)});return Object.keys(o).map(k=>`<div class="grp"><h4>Comté de ${esc(k)}</h4><ul class="sl">${o[k].map(fn).join("")}</ul></div>`).join("")};
 function renderShops(){
-  $("#cloPane").innerHTML=CLO.map((g,gi)=>`<section class="grp" data-grp><h4 style="font-size:15px;color:var(--ink)">${esc(g.g)} · ${g.l.length}</h4><ul class="sl">${g.l.map((s,i)=>`<li id="c${gi}-${i}" data-s="${esc((s.join(" ")+" "+g.g).toLowerCase())}"><b>${esc(s[0])}</b><span class="a">${esc(s[1]||"Emplacement à préciser")} · ${esc(s[2])}</span><span class="r">${PRICE[s[0]]?esc(PRICE[s[0]]):""}</span></li>`).join("")}</ul></section>`).join("")+`<p class="note">67 boutiques de vêtements au total. Certaines Ammu-Nation et garages de mods vendent aussi des vêtements.</p>`;
-  $("#shoPane").innerHTML=`<ul class="sl" style="margin-top:12px">${SHO.map((s,i)=>`<li id="h${i}" data-s="${esc(s.join(" ").toLowerCase())}"><b>${esc(s[0])}</b><span class="a">${esc(s[1])} · ${esc(s[2])}</span><span class="r mute">${esc((SHOTYPE[s[0]]||"").split(":")[0])}</span></li>`).join("")}</ul><div class="card"><h3>Quelle enseigne ?</h3><ul class="facts">${Object.entries(SHOTYPE).map(([k,v])=>`<li><b>${esc(k)}</b> — ${esc(v.split(": ")[1]||v)}</li>`).join("")}</ul></div>`;
-  $("#gunPane").innerHTML=byCounty(GUN.map(g=>({n:g[0],t:g[1],cty:g[2],a:g[3]})),(g,i)=>`<li id="g-${esc(g.n.replace(/\W+/g,""))}-${esc(g.cty)}" data-s="${esc((g.n+" "+g.a+" "+g.cty+" "+TIERFR[g.t]).toLowerCase())}"><b>${esc(g.n)}</b><span class="a">${esc(g.a||"Comté de "+g.cty)}</span><span class="r"><span class="tier ${g.t}">${TIERFR[g.t]}</span></span></li>`)+`<div class="card"><h3>Les 4 types d'armurerie</h3><ul class="facts"><li><b>Limitée</b> : la toute première (chap. 1).</li><li><b>Standard</b> : armes, munitions et équipement courants ; tous les prêteurs sur gages.</li><li><b>Étendue</b> : les seules avec mitrailleuses, fusils de sniper, lance-grenades et lance-roquettes.</li><li><b>Chasse</b> : armes et équipement de chasse.</li></ul><p class="small mute" style="margin:6px 0 0">Chaque Ammu-Nation vend au moins une variante d'arme unique.</p></div>`;
+  $("#cloPane").innerHTML=CLO.map((g,gi)=>`<section class="grp" data-grp><h4 style="font-size:15px;color:var(--ink)">${esc(g.g)} · ${g.l.length}</h4><ul class="sl">${g.l.map((s,i)=>`<li id="c${gi}-${i}" data-s="${esc(norm(s.join(" ")+" "+g.g))}"><b>${esc(s[0])}</b><span class="a">${esc(s[1]||"Emplacement à préciser")} · ${esc(s[2])}</span><span class="r">${PRICE[s[0]]?esc(PRICE[s[0]]):""}</span></li>`).join("")}</ul></section>`).join("")+`<p class="note">67 boutiques de vêtements au total. Certaines Ammu-Nation et garages de mods vendent aussi des vêtements.</p>`;
+  $("#shoPane").innerHTML=`<ul class="sl" style="margin-top:12px">${SHO.map((s,i)=>`<li id="h${i}" data-s="${esc(norm(s.join(" ")))}"><b>${esc(s[0])}</b><span class="a">${esc(s[1])} · ${esc(s[2])}</span><span class="r mute">${esc((SHOTYPE[s[0]]||"").split(":")[0])}</span></li>`).join("")}</ul><div class="card"><h3>Quelle enseigne&nbsp;?</h3><ul class="facts">${Object.entries(SHOTYPE).map(([k,v])=>`<li><b>${esc(k)}</b> — ${esc(v.split(": ")[1]||v)}</li>`).join("")}</ul></div>`;
+  $("#gunPane").innerHTML=byCounty(GUN.map(g=>({n:g[0],t:g[1],cty:g[2],a:g[3]})),(g,i)=>`<li id="g-${esc(g.n.replace(/\W+/g,""))}-${esc(g.cty)}" data-s="${esc(norm(g.n+" "+g.a+" "+g.cty+" "+TIERFR[g.t]))}"><b>${esc(g.n)}</b><span class="a">${esc(g.a||"Comté de "+g.cty)}</span><span class="r"><span class="tier ${g.t}">${TIERFR[g.t]}</span></span></li>`)+`<div class="card"><h3>Les 4 types d'armurerie</h3><ul class="facts"><li><b>Limitée</b>&nbsp;: la toute première (chap. 1).</li><li><b>Standard</b>&nbsp;: armes, munitions et équipement courants&nbsp;; tous les prêteurs sur gages.</li><li><b>Étendue</b>&nbsp;: les seules avec mitrailleuses, fusils de sniper, lance-grenades et lance-roquettes.</li><li><b>Chasse</b>&nbsp;: armes et équipement de chasse.</li></ul><p class="small mute" style="margin:6px 0 0">Chaque Ammu-Nation vend au moins une variante d'arme unique.</p></div>`;
   const spent=GAR.reduce((a,g)=>a+(S.gar[g[0]]?g[3]:0),0);
-  $("#carPane").innerHTML=`<div class="card"><h3>Garages à acheter</h3><p class="small mute" style="margin:0 0 6px">Dans l'appli Vice City Real Estate, après Daily Driver (chap. 2). 1 place chacun. Les 8 donnent le trophée « Little Boxes ».</p><ul class="sl" style="box-shadow:none">${GAR.map(g=>`<li class="buy" id="r-${g[0]}" data-s="${esc((g[1]+" "+g[2]).toLowerCase())}">${ck("gar",g[0],"Acheté : "+g[1])}<b>${esc(g[1])}</b><span class="a">${esc(g[2])}</span><span class="r">${money(g[3])}</span></li>`).join("")}</ul><p style="margin:10px 0 0"><b id="garSum">${money(spent)}</b> <span class="mute">dépensés sur 160 000 $</span></p></div>
-  <div class="grp"><h4>Garages offerts (histoire et éditions)</h4><ul class="sl">${GARFREE.map(g=>`<li data-s="${esc(g.join(" ").toLowerCase())}"><b>${esc(g[0])}</b><span class="a">${esc(g[1])}</span></li>`).join("")}</ul></div>
-  <div class="grp"><h4>Planques (offertes par l'histoire)</h4><ul class="sl">${SAFE.map(g=>`<li data-s="${esc(g.join(" ").toLowerCase())}"><b>${esc(g[0])}</b><span class="a">${esc(g[1])}</span><span class="r">${esc(g[2])}</span></li>`).join("")}</ul></div>
-  <div class="grp"><h4>Garages de mods · 14</h4><ul class="sl">${MOD.map((m,i)=>`<li id="d${i}" data-s="${esc(m.join(" ").toLowerCase())}"><b>${esc(m[0])}</b><span class="a">${esc(m[1])} · ${esc(m[2])}</span><span class="r">${m[3]?'<span class="tier Limited">Ultimate</span>':""}</span></li>`).join("")}</ul></div>
-  <div class="card"><h3>À savoir</h3><ul class="facts"><li>On ne peut acheter ni maison, ni appartement, ni commerce : seulement des garages.</li><li>Pas de concession : les voitures des showrooms se volent, elles ne s'achètent pas.</li><li>19 Pay 'n' Spray pour réparer et repeindre (4 à Mariana, 10 à Vice-Dale, 1 à Leonard, 2 à Kelly, 2 à Lummox).</li><li>Une clé bleue sur l'icône d'un garage de mods veut dire qu'il est spécialisé dans ta voiture.</li><li>Abonnés GTA+ : −10 % dans les garages de mods.</li></ul></div>`;
+  $("#carPane").innerHTML=`<div class="card" id="garCard"><h3>Garages à acheter</h3><p class="small mute" style="margin:0 0 6px">Dans l'appli Vice City Real Estate, après Daily Driver (chap. 2). 1 place chacun. Les 8 donnent le trophée «&nbsp;Little Boxes&nbsp;».</p><ul class="sl" style="box-shadow:none">${GAR.map(g=>`<li class="buy" id="r-${g[0]}" data-s="${esc(norm(g[1]+" "+g[2]))}">${ck("gar",g[0],"Acheté : "+g[1])}<b>${esc(g[1])}</b><span class="a">${esc(g[2])}</span><span class="r">${money(g[3])}</span></li>`).join("")}</ul><p style="margin:10px 0 0"><b id="garSum">${money(spent)}</b> <span class="mute">dépensés sur 160&nbsp;000&nbsp;$</span></p></div>
+  <div class="grp"><h4>Garages offerts (histoire et éditions)</h4><ul class="sl">${GARFREE.map(g=>`<li data-s="${esc(norm(g.join(" ")))}"><b>${esc(g[0])}</b><span class="a">${esc(g[1])}</span></li>`).join("")}</ul></div>
+  <div class="grp"><h4>Planques (offertes par l'histoire)</h4><ul class="sl">${SAFE.map(g=>`<li data-s="${esc(norm(g.join(" ")))}"><b>${esc(g[0])}</b><span class="a">${esc(g[1])}</span><span class="r">${esc(g[2])}</span></li>`).join("")}</ul></div>
+  <div class="grp"><h4>Garages de mods · 14</h4><ul class="sl">${MOD.map((m,i)=>`<li id="d${i}" data-s="${esc(norm(m.join(" ")))}"><b>${esc(m[0])}</b><span class="a">${esc(m[1])} · ${esc(m[2])}</span><span class="r">${m[3]?'<span class="tier Limited">Ultimate</span>':""}</span></li>`).join("")}</ul></div>
+  <div class="card"><h3>À savoir</h3><ul class="facts"><li>On ne peut acheter ni maison, ni appartement, ni commerce&nbsp;: seulement des garages.</li><li>Pas de concession&nbsp;: les voitures des showrooms se volent, elles ne s'achètent pas.</li><li>19 Pay 'n' Spray pour réparer et repeindre (4 à Mariana, 10 à Vice-Dale, 1 à Leonard, 2 à Kelly, 2 à Lummox).</li><li>Une clé bleue sur l'icône d'un garage de mods veut dire qu'il est spécialisé dans ta voiture.</li><li>Abonnés GTA+&nbsp;: −10&nbsp;% dans les garages de mods.</li></ul></div>`;
 }
 function filterShops(){
-  const q=$("#shopFind").value.trim().toLowerCase();
-  $$("#v-boutiques li[data-s]").forEach(li=>{li.hidden=!!q&&!li.dataset.s.includes(q)});
+  // Plusieurs mots possibles, sans tenir compte des accents ni des majuscules.
+  const raw=$("#shopFind").value.trim(),words=norm(raw).split(/\s+/).filter(Boolean),on=words.length>0;
+  $$("#v-boutiques li[data-s]").forEach(li=>{li.hidden=on&&!words.every(w=>li.dataset.s.includes(w))});
   $$("#v-boutiques .grp").forEach(g=>{const l=$$("li[data-s]",g);if(l.length)g.hidden=l.every(x=>x.hidden)});
+  // Tant qu'un filtre est actif : nombre de résultats sur chaque sous-onglet, et message si la catégorie ouverte est vide.
+  let here=0;const other=[];
+  $$('[data-pane^="boutiques:"]').forEach(p=>{
+    const n=$$("li[data-s]:not([hidden])",p).length,b=$(`[data-seg="${p.dataset.pane}"]`),nb=$(".nb",b);
+    nb.textContent=n;nb.hidden=!on;
+    if(!p.hidden)here=n;else if(n)other.push([p.dataset.pane,b.firstChild.textContent.trim(),n]);
+  });
+  const info=$("#shopInfo"),empty=$("#shopEmpty");
+  info.hidden=!on||!here;info.textContent=here>1?here+" résultats dans cette catégorie":"1 résultat dans cette catégorie";
+  empty.hidden=!on||here>0;
+  if(!empty.hidden)empty.innerHTML=`<b>Rien ici pour «&nbsp;${esc(raw)}&nbsp;»</b><p>${other.length?"Mais il y a des résultats ailleurs&nbsp;:":"Essaie une enseigne, un quartier ou un comté."}</p><div class="row">${other.map(([k,l,n])=>`<button class="btn teal" data-seg="${k}">${esc(l)} · ${n}</button>`).join("")}<button class="btn alt" data-clear>Effacer le filtre</button></div>`;
 }
 
 /* ---------------- ACCUEIL ---------------- */
 function renderCounters(){
-  $("#counters").innerHTML=CNT.map(([k,n,need,tot])=>{const v=S.cnt[k]||0,p=Math.min(100,v/need*100);return `<div class="cnt" id="n-${k}"><div><b>${esc(n)}</b><div class="small mute">Objectif ${need}${tot!==need?" sur "+tot:""}${CNTNOTE[k]?" · "+esc(CNTNOTE[k]):""}</div></div><div class="stp"><button data-c="${k}" data-d="-1" aria-label="Retirer 1">−</button><output>${v} / ${need}</output><button data-c="${k}" data-d="1" aria-label="Ajouter 1">+</button>${need>=50?`<button data-c="${k}" data-d="10" aria-label="Ajouter 10">+10</button>`:""}</div><div class="bar"><i class="${v>=need?"full":""}" style="width:${p}%"></i></div></div>`}).join("");
+  // Un compteur : titre et nombre (à toucher pour saisir), barre, puis note et boutons − / + / +10.
+  $("#counters").innerHTML=CNT.map(([k,n,need,tot])=>{const v=S.cnt[k]||0,ok=v>=need;return `<div class="cnt${ok?" full":""}" id="n-${k}"><div class="ct"><b>${esc(n)}</b><button class="cv" data-cv="${k}" aria-label="${esc(n)} : ${v} sur ${need}. Saisir le nombre">${v} / ${need}</button></div><div class="bar"><i class="${ok?"full":""}" style="width:${Math.min(100,v/need*100)}%"></i></div><div class="cb"><span class="small mute">Objectif ${need}${tot!==need?" sur "+tot:""}${CNTNOTE[k]?" · "+esc(CNTNOTE[k]):""}</span><div class="stp"><button data-c="${k}" data-d="-1" aria-label="Retirer 1">−</button><button data-c="${k}" data-d="1" aria-label="Ajouter 1">+</button>${need>=50?`<button class="ten" data-c="${k}" data-d="10" aria-label="Ajouter 10">+10</button>`:""}</div></div></div>`}).join("");
+  paintGoals();
 }
+const paintGoals=()=>{$("#cntPc").textContent=CNT.filter(c=>(S.cnt[c[0]]||0)>=c[2]).length+"/"+CNT.length};
+// Change la valeur d'un compteur et met à jour sa ligne (nombre, barre, objectif atteint) sans tout redessiner.
+function setCnt(k,v){
+  const c=CNT.find(x=>x[0]===k),was=S.cnt[k]||0;
+  v=Math.max(0,Math.min(c[3],Math.floor(v)||0));
+  if(v===was)return;
+  S.cnt[k]=v;save();
+  const row=document.getElementById("n-"+k),bar=$(".bar i",row),btn=$(".cv",row),ok=v>=c[2];
+  btn.textContent=v+" / "+c[2];btn.setAttribute("aria-label",c[1]+" : "+v+" sur "+c[2]+". Saisir le nombre");
+  bar.style.width=Math.min(100,v/c[2]*100)+"%";bar.classList.toggle("full",ok);row.classList.toggle("full",ok);
+  paintGoals();
+  if(was<c[2]&&ok)toast("Objectif atteint : "+c[1]+".");
+}
+let lastNx=null; // prochaine mission affichée sur l'accueil : la carte n'est redessinée que si elle change
 function updateStats(){
   const done=MIS.filter(m=>S.done[m[0]]).length,pct=Math.round(done/91*100);
   $("#ringPct").textContent=pct+" %";
   $("#ringArc").setAttribute("stroke-dasharray",(pct/100*314.16).toFixed(1)+" 400");$("#ringArc").setAttribute("stroke-opacity",done?1:0);
   $("#ringBox").setAttribute("aria-label","Histoire terminée à "+pct+" %");
   const secN=SEC.filter(s=>S.sec[s.id]).length,endN=ENDS.filter(e=>S.end[e.id]).length,garN=GAR.filter(g=>S.gar[g[0]]).length;
-  $("#stats").innerHTML=[[done+"/91","missions"],[secN+"/"+SEC.length,"secrets"],[endN+"/8","fins vues"],[garN+"/8","garages"]].map(([b,l])=>`<div class="stat"><b>${b}</b><span>${l}</span></div>`).join("");
+  // Les quatre tuiles servent aussi de raccourcis : data-go = vue:sous-onglet:repère.
+  $("#stats").innerHTML=[[done+"/91","missions","missions:story"],[secN+"/"+SEC.length,"secrets","missions:hidden"],[endN+"/8","fins vues","fins::endCard"],[garN+"/8","garages","boutiques:car:garCard"]].map(([b,l,to])=>`<button class="stat" data-go="${to}" aria-label="${b} ${l} : ouvrir"><b>${b}</b><span>${l}</span></button>`).join("");
   const nx=MIS.find(m=>!S.done[m[0]]);
   $("#heroLine").textContent=done===0?"Ta cavale, mission par mission.":done===91?"Histoire bouclée. Reste le 100 %.":"Chapitre "+chOf(nx[0])+" en cours.";
-  $("#nextBox").innerHTML=nx?`<span class="num">${nx[0]}</span><div style="flex:1"><b>${chOf(nx[0])===5?sp(esc(nx[1])):esc(nx[1])}</b>${whoTag(nx[2])}<div class="small mute">Chapitre ${chOf(nx[0])} · ${chOf(nx[0])>=4?sp(esc(nx[3])):esc(nx[3])}</div></div><button class="btn teal" data-k="done" data-id="${nx[0]}" aria-pressed="false">Fait</button>`:`<div><b>Toutes les missions sont cochées.</b><div class="small mute">Va voir les fins que tu n'as pas encore débloquées.</div></div>`;
-  for(const c of CHAP){const n=MIS.filter(m=>m[0]>=c.a&&m[0]<=c.b),d=n.filter(m=>S.done[m[0]]).length;const pc=$(`[data-pc="${c.n}"]`),br=$(`[data-bar="${c.n}"]`);if(pc)pc.textContent=d+"/"+n.length;if(br)br.style.width=(d/n.length*100)+"%";}
-  SIDE.forEach((g,gi)=>{const el=$(`[data-side="${gi}"]`);if(el)el.textContent=g.i.filter((_,i)=>S.side["s"+gi+"-"+i]).length+"/"+g.i.length});
-  const sp2=$("#secPc");if(sp2){sp2.textContent=secN+"/"+SEC.length;$("#secBar").style.width=(secN/SEC.length*100)+"%"}
+  if(lastNx!==(nx?nx[0]:0)){
+    lastNx=nx?nx[0]:0;
+    const chips=nx?(nx[4]||[]).map(([k,t])=>`<span class="tag ${k}">${esc(t)}</span>`).join(""):"";
+    $("#nextBox").innerHTML=nx?`<div class="next"><span class="num">${nx[0]}</span><div><b>${chOf(nx[0])===5?sp(esc(nx[1])):esc(nx[1])}</b>${whoTag(nx[2])}<div class="small mute">${chOf(nx[0])>=4?sp(esc(nx[3])):esc(nx[3])}</div>${chips?`<div class="chips">${chips}</div>`:""}</div><button class="btn teal" data-k="done" data-id="${nx[0]}" aria-pressed="false">Fait</button></div>`:`<div class="next"><div><b>Toutes les missions sont cochées.</b><div class="small mute">Va voir les fins que tu n'as pas encore débloquées.</div></div><button class="btn teal" data-go="fins::endCard">Les fins</button></div>`;
+  }
+  // Pied de la carte : avancement du chapitre en cours et accès direct à la mission dans la liste.
+  $("#nextF").hidden=!nx;
+  if(nx){const c=CHAP.find(c=>c.n===chOf(nx[0])),n=c.b-c.a+1,d=MIS.filter(m=>m[0]>=c.a&&m[0]<=c.b&&S.done[m[0]]).length;$("#nextCh").textContent="Chapitre "+c.n+" · "+d+"/"+n;$("#nextBar").style.width=(d/n*100)+"%";$("#nextSee").dataset.go="missions:story:m"+nx[0]}
+  // Chapitres et groupes : compteur, barre, et repère « full » quand tout est coché.
+  const group=(el,d,n)=>{if(!el)return;el.textContent=d+"/"+n;el.closest("details").classList.toggle("full",d===n)};
+  for(const c of CHAP){const n=c.b-c.a+1,d=MIS.filter(m=>m[0]>=c.a&&m[0]<=c.b&&S.done[m[0]]).length;group($(`[data-pc="${c.n}"]`),d,n);const br=$(`[data-bar="${c.n}"]`);if(br)br.style.width=(d/n*100)+"%";}
+  SIDE.forEach((g,gi)=>group($(`[data-side="${gi}"]`),g.i.filter((_,i)=>S.side["s"+gi+"-"+i]).length,g.i.length));
+  OPT.forEach((g,gi)=>group($(`[data-opt="${gi}"]`),g.i.filter((_,i)=>S.side["o"+gi+"-"+i]).length,g.i.length));
+  group($("#secPc"),secN,SEC.length);const sb=$("#secBar");if(sb)sb.style.width=(secN/SEC.length*100)+"%";
+  // La mission à suivre est repérée dans la liste.
+  $$(".ml li.next").forEach(x=>x.classList.remove("next"));
+  const li=nx&&document.getElementById("m"+nx[0]);if(li)li.classList.add("next");
+  // Un avertissement de l'accueil s'estompe une fois sa mission passée (data-m = numéro de la mission).
+  $$(".warn li[data-m]").forEach(w=>w.classList.toggle("past",!!S.done[w.dataset.m]));
+  $("#endPc").textContent=endN+"/8";
   const gs=$("#garSum");if(gs)gs.textContent=money(GAR.reduce((a,g)=>a+(S.gar[g[0]]?g[3]:0),0));
+  paintTools();
+}
+// Ligne d'outils de l'onglet Missions : combien de cases cochées dans le sous-onglet ouvert.
+let mseg="story";
+function paintTools(){
+  const sideAll=SIDE.reduce((a,g)=>a+g.i.length,0)+OPT.reduce((a,g)=>a+g.i.length,0);
+  const [d,n,w]=mseg==="story"?[MIS.filter(m=>S.done[m[0]]).length,91,"cochées"]:mseg==="side"?[Object.keys(S.side).length,sideAll,"cochées"]:[SEC.filter(s=>S.sec[s.id]).length,SEC.length,"trouvés"];
+  $("#mCount").textContent=d+" / "+n+" "+w;
 }
 function applyPrefs(){
   document.body.classList.toggle("reveal",!!S.reveal);document.body.classList.toggle("hidedone",!!S.hide);
-  $("#swReveal").setAttribute("aria-pressed",!!S.reveal);$("#swHide").setAttribute("aria-pressed",!!S.hide);
+  $("#swReveal").setAttribute("aria-pressed",!!S.reveal);$("#swHide").setAttribute("aria-pressed",!!S.hide);$("#hideQuick").setAttribute("aria-pressed",!!S.hide);
+  // Apparence : « auto » laisse faire l'appareil, sinon on force le thème clair ou sombre.
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",S.theme);
+  $$("[data-th]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.th===S.theme));
 }
-function renderAll(){renderStory();renderSide();renderHidden();renderSim();renderEnds();renderGenOpts();renderFavs();renderLooks();renderShops();renderCounters();updateStats();applyPrefs();filterShops();}
+function renderAll(){lastNx=null;renderStory();renderSide();renderHidden();renderSim();renderEnds();renderGenOpts();renderFavs();renderLooks();renderShops();renderCounters();updateStats();applyPrefs();filterShops();}
 
 /* ---------------- NAVIGATION ---------------- */
 const VIEWS=["accueil","missions","fins","tenues","boutiques"];
+const smooth=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
+let cur="accueil";const pos={}; // onglet affiché, et hauteur où l'on s'était arrêté dans chaque onglet
 function show(v){
   if(!VIEWS.includes(v))v="accueil";
+  if(v!==cur){pos[cur]=window.scrollY;cur=v}
   $$(".view").forEach(s=>s.hidden=s.dataset.v!==v);
   $$(".tabs a").forEach(a=>{if(a.dataset.tab===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 }
 function setSeg(key){
-  const [v]=key.split(":");
-  $$(`[data-seg^="${v}:"]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.seg===key));
+  const [v,g]=key.split(":");
+  $$(`[data-seg^="${v}:"]`).forEach(b=>{
+    const on=b.dataset.seg===key,row=b.parentElement;b.setAttribute("aria-pressed",on);
+    // Le sous-onglet choisi revient au milieu de sa rangée quand elle défile.
+    if(on&&row.classList.contains("seg"))row.scrollTo({left:b.offsetLeft-(row.clientWidth-b.offsetWidth)/2,behavior:smooth()});
+  });
   $$(`[data-pane^="${v}:"]`).forEach(p=>p.hidden=p.dataset.pane!==key);
+  if(v==="missions"){mseg=g;paintTools()}
+  if(v==="boutiques")filterShops();
 }
-function route(){show(location.hash.slice(1)||"accueil");window.scrollTo(0,0)}
+// Changer d'onglet ramène là où l'on s'était arrêté dans cet onglet.
+function route(){show(location.hash.slice(1)||"accueil");window.scrollTo(0,pos[cur]||0)}
+// Aller à un endroit précis : vue, sous-onglet éventuel, puis élément repéré (déplié, amené à l'écran et surligné).
 function go(v,seg,id){
   if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);
   show(v);if(seg)setSeg(v+":"+seg);
-  if(id){const el=document.getElementById(id);if(el){const d=el.closest("details");if(d)d.open=true;el.hidden=false;requestAnimationFrame(()=>{el.scrollIntoView({block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")})}}
-  else window.scrollTo(0,0);
+  const el=id?document.getElementById(id):null;
+  if(!el){window.scrollTo(0,0);return}
+  if(v==="boutiques"&&$("#shopFind").value){$("#shopFind").value="";filterShops()} // un filtre en cours pourrait cacher la cible
+  const d=el.closest("details");if(d)d.open=true;
+  el.hidden=false;el.classList.add("show"); // « show » : reste visible même si « Masquer les missions terminées » est activé
+  requestAnimationFrame(()=>{el.scrollIntoView({block:el.offsetHeight>innerHeight*.5?"start":"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")});
 }
 window.addEventListener("hashchange",route);
 
 /* ---------------- RECHERCHE ---------------- */
 let IDX=[];
 function buildIdx(){
-  const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
   IDX=[];
   MIS.forEach(m=>{const c=chOf(m[0]);IDX.push({k:"Mission "+m[0]+" · chap. "+c,t:c===5?"Mission de fin (spoiler)":m[1],d:c>=4?"":m[3],s:norm(m[1]+" "+m[3]),v:"missions",g:"story",id:"m"+m[0]})});
   SIDE.forEach((g,gi)=>g.i.forEach((t,i)=>IDX.push({k:"Secondaire · "+g.w,t,d:g.note||"",s:norm(t+" "+g.w),v:"missions",g:"side",id:"s"+gi+"-"+i})));
@@ -1108,30 +1375,36 @@ function buildIdx(){
   LOOKS.forEach((l,i)=>IDX.push({k:"Look",t:l[0],d:l[2]||"",s:norm(l[0]+" "+l[1]+" tenue look"),v:"tenues",id:"k"+i}));
   STY.forEach(s=>IDX.push({k:"Style de tenue",t:s.t,d:"Ouvre le générateur",s:norm(s.t+" tenue style"),v:"tenues",sty:s.id}));
   CNT.forEach(([k,n])=>IDX.push({k:"Collection 100 %",t:n,d:"",s:norm(n+" 100 collection"),v:"accueil",id:"n-"+k}));
-  IDX.norm=norm;
 }
+const SUGG=["Nola","Mendez","bunker","7304","Capri","garage"]; // idées à toucher quand le champ est vide
 function doSearch(){
-  const q=IDX.norm($("#q").value.trim());
+  const q=norm($("#q").value.trim());
   const out=$("#sres");
-  if(q.length<2){out.innerHTML=`<li class="mute" style="padding:14px 4px">Tape au moins 2 lettres. Exemples : Nola, Mendez, bunker, 7304, Capri, garage.</li>`;return}
+  if(q.length<2){out.innerHTML=`<li class="hint"><p class="mute">Tape au moins 2 lettres, ou essaie&nbsp;:</p><div class="sugg">${SUGG.map(x=>`<button data-q="${x}">${x}</button>`).join("")}</div></li>`;return}
   const words=q.split(/\s+/);
-  const r=IDX.filter(x=>words.every(w=>x.s.includes(w))).slice(0,60);
-  out.innerHTML=r.length?r.map((x,i)=>`<li><button data-r="${IDX.indexOf(x)}"><small>${esc(x.k)}</small><b>${esc(x.t)}</b>${x.d?`<span>${esc(x.d)}</span>`:""}</button></li>`).join(""):`<li class="mute" style="padding:14px 4px">Rien trouvé pour « ${esc($("#q").value)} ».</li>`;
+  const all=IDX.filter(x=>words.every(w=>x.s.includes(w))),r=all.slice(0,60);
+  out.innerHTML=r.length?`<li class="cntl mute">${all.length>1?all.length+" résultats":"1 résultat"}${all.length>60?" · les 60 premiers":""}</li>`+r.map(x=>`<li><button data-r="${IDX.indexOf(x)}"><small>${esc(x.k)}</small><b>${esc(x.t)}</b>${x.d?`<span>${esc(x.d)}</span>`:""}</button></li>`).join(""):`<li class="mute" style="padding:14px 4px">Rien trouvé pour «&nbsp;${esc($("#q").value)}&nbsp;».</li>`;
 }
-function openSearch(){$("#search").hidden=false;$("#q").value="";doSearch();setTimeout(()=>$("#q").focus(),30)}
-function closeSearch(){$("#search").hidden=true}
+function openSearch(){$("#search").hidden=false;$("#q").value="";doSearch();$("#q").focus()}
+function closeSearch(){$("#search").hidden=true;$("#q").blur()}
 
 /* ---------------- ÉVÉNEMENTS ---------------- */
 document.addEventListener("click",e=>{
   const t=e.target;
   const spo=t.closest(".sp");
   if(spo&&!document.body.classList.contains("reveal")&&!spo.classList.contains("on")){spo.classList.add("on");e.stopPropagation();e.preventDefault();return}
+  // Toucher l'onglet déjà ouvert remonte en haut de la page.
+  const tab=t.closest(".tabs a");
+  if(tab&&tab.dataset.tab===cur){e.preventDefault();window.scrollTo({top:0,behavior:smooth()});return}
+  // Toucher le fond sombre d'un dialogue le ferme.
+  if(t.classList.contains("dlg")){t.hidden=true;return}
+  if(t.closest("[data-toast]")){const fn=toastFn;hideToast();if(fn)fn();return}
   const b=t.closest("[data-k]");
   if(b){const k=b.dataset.k,id=b.dataset.id;S[k][id]=!S[k][id];if(!S[k][id])delete S[k][id];save();
     $$(`[data-k="${k}"][data-id="${CSS.escape(id)}"]`).forEach(x=>{if(!x.classList.contains("btn"))x.setAttribute("aria-pressed",!!S[k][id])});
     const li=b.closest("li");if(li&&!b.classList.contains("btn"))li.classList.toggle("done",!!S[k][id]);
     if(b.classList.contains("btn")){const row=document.getElementById("m"+id);if(row){row.classList.add("done");$(".ck",row).setAttribute("aria-pressed","true")}}
-    updateStats();return}
+    updateStats();if(k==="done"&&S.done[id])afterMission(+id);return}
   const o=t.closest("[data-o]");
   if(o){S.sim[o.dataset.o]=isNaN(+o.dataset.v)?o.dataset.v:+o.dataset.v;save();renderSim();return}
   const sg=t.closest("[data-seg]");
@@ -1139,33 +1412,88 @@ document.addEventListener("click",e=>{
   const gb=t.closest("[data-g]");
   if(gb){const f=gb.dataset.g;G[f]=f==="bud"?+gb.dataset.v:gb.dataset.v;renderGenOpts();return}
   const c=t.closest("[data-c]");
-  if(c){const k=c.dataset.c,need=CNT.find(x=>x[0]===k)[3];S.cnt[k]=Math.max(0,Math.min(need,(S.cnt[k]||0)+ +c.dataset.d));save();
-    const row=document.getElementById("n-"+k),v=S.cnt[k],nd=CNT.find(x=>x[0]===k)[2];$("output",row).textContent=v+" / "+nd;const bar=$(".bar i",row);bar.style.width=Math.min(100,v/nd*100)+"%";bar.classList.toggle("full",v>=nd);return}
+  if(c){setCnt(c.dataset.c,(S.cnt[c.dataset.c]||0)+ +c.dataset.d);return}
+  const cv=t.closest("[data-cv]");
+  if(cv){openNum(cv.dataset.cv);return}
   const d=t.closest("[data-del]");
-  if(d){S.favs.splice(+d.dataset.del,1);save();renderFavs();return}
+  if(d){const i=+d.dataset.del,old=S.favs[i];S.favs.splice(i,1);save();renderFavs();
+    toast("Look supprimé.",{label:"Annuler",fn:()=>{S.favs.splice(Math.min(i,S.favs.length),0,old);save();renderFavs()}});return}
   const r=t.closest("[data-r]");
   if(r){const x=IDX[+r.dataset.r];closeSearch();if(x.sty){G.sty=x.sty;renderGenOpts();go("tenues")}else go(x.v,x.g,x.id);return}
+  // Raccourcis (tuiles de l'accueil, « Voir la liste »…) : data-go = vue:sous-onglet:repère.
+  const g=t.closest("[data-go]");
+  if(g){const [v,seg,id]=g.dataset.go.split(":");go(v,seg,id);return}
+  const th=t.closest("[data-th]");
+  if(th){S.theme=th.dataset.th;save();applyPrefs();return}
+  const h=t.closest("[data-hello]");
+  if(h){S.reveal=h.dataset.hello==="all";save();applyPrefs();toast("C'est noté. Ça se change dans Réglages.");return}
+  const q=t.closest("[data-q]");
+  if(q){$("#q").value=q.dataset.q;doSearch();return}
+  if(t.closest("[data-clear]")){$("#shopFind").value="";filterShops();return}
 });
 document.addEventListener("keydown",e=>{
   if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("sp")){e.preventDefault();e.target.classList.add("on")}
-  if(e.key==="Escape"){if(!$("#search").hidden)closeSearch();if(!$("#dlg").hidden)$("#dlg").hidden=true;if(!$("#bk").hidden)$("#bk").hidden=true}
+  if(e.key==="Enter"&&e.target.id==="numIn"){e.preventDefault();$("#numYes").click()}
+  if(e.key==="Escape"){if(!$("#search").hidden)closeSearch();for(const id of ["dlg","bk","num"])$("#"+id).hidden=true}
 });
 $("#pj").addEventListener("change",e=>{S.sim.pj=+e.target.value;save();renderSim()});
 $("#pl").addEventListener("change",e=>{S.sim.pl=+e.target.value;save();renderSim()});
+$("#predBtn").addEventListener("click",()=>$("#simRes").scrollIntoView({block:"center",behavior:smooth()}));
 $("#gGo").addEventListener("click",generate);
 $("#gSave").addEventListener("click",()=>{if(!G.cur)return;S.favs.unshift(JSON.parse(JSON.stringify(G.cur)));S.favs=S.favs.slice(0,40);save();renderFavs();$("#gSave").disabled=true;$("#gSave").textContent="Look gardé";setTimeout(()=>{$("#gSave").textContent="Garder ce look"},1500)});
 $("#swReveal").addEventListener("click",()=>{S.reveal=!S.reveal;save();applyPrefs()});
-$("#swHide").addEventListener("click",()=>{S.hide=!S.hide;save();applyPrefs()});
+const toggleHide=()=>{S.hide=!S.hide;save();applyPrefs()};
+$("#swHide").addEventListener("click",toggleHide);
+$("#hideQuick").addEventListener("click",toggleHide);
 $("#resetBtn").addEventListener("click",()=>{$("#dlg").hidden=false;$("#dlgNo").focus()});
 $("#dlgNo").addEventListener("click",()=>{$("#dlg").hidden=true});
-$("#dlgYes").addEventListener("click",()=>{S=blank();save();$("#dlg").hidden=true;G.cur=null;showLook();renderAll()});
-let toastT=null;
-function toast(msg){const el=$("#toast");el.textContent=msg;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},2600)}
+$("#dlgYes").addEventListener("click",()=>{
+  // On garde l'ancienne progression en mémoire le temps du message, pour pouvoir annuler. L'apparence choisie est conservée.
+  const old=S;S=blank();S.theme=old.theme;save();$("#dlg").hidden=true;G.cur=null;showLook();renderAll();
+  toast("Tout est remis à zéro.",{label:"Annuler",ms:10000,fn:()=>{S=old;save();renderAll();toast("Progression retrouvée.")}});
+});
+// Message bref en bas d'écran. act={label,fn,ms} ajoute un bouton (Annuler, Tout cocher…) et laisse plus de temps pour le toucher.
+let toastT=null,toastFn=null;
+function hideToast(){clearTimeout(toastT);toastFn=null;$("#toast").hidden=true}
+function toast(msg,act){
+  const el=$("#toast");
+  el.innerHTML=`<span>${esc(msg)}</span>${act?`<button data-toast>${esc(act.label)}</button>`:""}`;
+  el.hidden=false;clearTimeout(toastT);toastFn=act?act.fn:null;toastT=setTimeout(hideToast,act?act.ms||7000:2600);
+}
+// Met la liste des missions d'histoire en accord avec la sauvegarde, sans la redessiner (les chapitres restent ouverts ou fermés).
+function syncStory(){
+  for(const m of MIS){const li=document.getElementById("m"+m[0]);if(!li)continue;const on=!!S.done[m[0]];li.classList.toggle("done",on);$(".ck",li).setAttribute("aria-pressed",on)}
+  updateStats();
+}
+// Après avoir coché une mission d'histoire : proposer de cocher celles d'avant (pratique quand on installe l'appli en cours de partie), ou saluer un chapitre bouclé.
+function afterMission(n){
+  const before=MIS.filter(m=>m[0]<n&&!S.done[m[0]]).map(m=>m[0]);
+  if(before.length>=3){
+    toast(before.length+" missions précédentes ne sont pas cochées.",{label:"Tout cocher",fn:()=>{
+      const old={...S.done};before.forEach(i=>{S.done[i]=true});save();syncStory();
+      toast("C'est coché jusqu'à la mission "+n+".",{label:"Annuler",fn:()=>{S.done=old;save();syncStory()}});
+    }});
+    return;
+  }
+  const c=CHAP.find(c=>n>=c.a&&n<=c.b);
+  if(MIS.every(m=>S.done[m[0]]))toast("Histoire bouclée. Reste le 100 %.");
+  else if(MIS.every(m=>m[0]<c.a||m[0]>c.b||S.done[m[0]]))toast("Chapitre "+c.n+" bouclé.");
+}
+// Saisie directe d'un compteur du 100 %.
+let numK=null;
+function openNum(k){
+  const c=CNT.find(x=>x[0]===k),i=$("#numIn");numK=k;
+  $("#numT").textContent=c[1];$("#numMsg").textContent="Objectif "+c[2]+(c[3]!==c[2]?" sur "+c[3]:"")+". Où en es-tu ?";
+  i.value=S.cnt[k]||"";i.placeholder="0";
+  $("#num").hidden=false;i.focus();i.select();
+}
+$("#numNo").addEventListener("click",()=>{$("#num").hidden=true});
+$("#numYes").addEventListener("click",()=>{setCnt(numK,parseInt($("#numIn").value,10));$("#num").hidden=true});
 function openBk(kind,code){
   const ta=$("#bkTxt");$("#bkErr").textContent="";$("#bk").dataset.kind=kind;
   if(kind==="show"){$("#bkT").textContent="Ta sauvegarde";$("#bkMsg").textContent="Sélectionne tout le code, copie-le, puis garde-le dans tes Notes.";ta.value=code;ta.readOnly=true;$("#bkYes").hidden=true;$("#bkNo").textContent="Fermer";}
   else{$("#bkT").textContent="Restaurer une sauvegarde";$("#bkMsg").textContent="Colle ton code de sauvegarde. Il remplacera ta progression actuelle sur cet appareil.";ta.value="";ta.readOnly=false;$("#bkYes").hidden=false;$("#bkNo").textContent="Annuler";}
-  $("#bk").hidden=false;setTimeout(()=>{ta.focus();if(kind==="show")ta.select()},30);
+  $("#bk").hidden=false;ta.focus();if(kind==="show")ta.select();
 }
 $("#bkCopy").addEventListener("click",()=>{
   const code=backupCode();
@@ -1177,7 +1505,8 @@ $("#bkNo").addEventListener("click",()=>{$("#bk").hidden=true});
 $("#bkYes").addEventListener("click",()=>{
   const d=readCode($("#bkTxt").value);
   if(!d){$("#bkErr").textContent="Ce code n'est pas valide. Vérifie qu'il commence par "+PFX+" et qu'il est complet.";return}
-  S=d;save();$("#bk").hidden=true;G.cur=null;showLook();renderAll();toast("Progression restaurée.");
+  const old=S;S=d;save();$("#bk").hidden=true;G.cur=null;showLook();renderAll();
+  toast("Progression restaurée.",{label:"Annuler",ms:10000,fn:()=>{S=old;save();renderAll();toast("Restauration annulée.")}});
 });
 $("#openSearch").addEventListener("click",openSearch);
 $("#closeSearch").addEventListener("click",closeSearch);
@@ -1185,6 +1514,8 @@ $("#q").addEventListener("input",doSearch);
 $("#shopFind").addEventListener("input",filterShops);
 
 buildIdx();renderAll();route();syncLine.textContent=mode();
+// Mot de bienvenue : seulement quand aucune sauvegarde n'existe, une fois les stockages de l'appareil consultés.
+Promise.all(loaded).then(()=>{if(!S.t)$("#hello").hidden=false});
 }
 </script>
 </body>
