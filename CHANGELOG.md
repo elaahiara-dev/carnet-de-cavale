@@ -2,6 +2,23 @@
 
 ## Prochaine version
 
+### Finition
+Mêmes écrans, mêmes couleurs, mêmes polices. Aucune donnée de jeu n'est modifiée et les sauvegardes existantes sont reprises telles quelles.
+
+- **Accueil** : mot de bienvenue à la première ouverture (explique le flou des spoilers et laisse choisir) ; les quatre tuiles mènent à leur écran ; la carte « Prochaine mission » montre l'avancement du chapitre, ses avertissements et un accès direct à la liste.
+- **Objectif 100 %** : compteurs réécrits (titre et nombre, barre, puis note et boutons), nombre à toucher pour le saisir directement, pastille jaune et message quand un objectif est atteint, total des objectifs atteints. Sur iPad, deux colonnes.
+- **Réglages** : nouvelle ligne « Apparence » (Auto, Clair, Sombre), mémorisée avec la sauvegarde et appliquée dès le lancement.
+- **Missions** : chevron et pastille jaune sur les chapitres bouclés, mission « À suivre » repérée, interrupteur « Masquer les terminées » dans l'onglet, nombre de cases cochées par sous-onglet, compteur sur les missions optionnelles. Cocher une mission plus loin propose de cocher les précédentes (avec annulation). Message à chaque chapitre bouclé.
+- **Fins** : choix rangés en grilles régulières, listes déroulantes aux couleurs de l'appli, fin prévue rappelée sous l'en-tête pendant qu'on règle, nombre de fins vues.
+- **Tenues** : styles en grille avec leur palette, look généré amené à l'écran, palette sur les looks gardés, suppression annulable.
+- **Boutiques** : filtre insensible aux accents et à plusieurs mots, nombre de résultats sur chaque sous-onglet, message et raccourcis quand la catégorie ouverte est vide.
+- **Recherche** : suggestions à toucher, nombre de résultats, un seul anneau autour du champ. Un résultat masqué par un filtre s'affiche quand même.
+- **Navigation** : chaque onglet retient sa hauteur ; toucher l'onglet déjà ouvert remonte en haut ; le sous-onglet choisi revient au milieu de sa rangée.
+- **Sécurité des données** : « Tout effacer » et « Restaurer » s'annulent pendant dix secondes.
+- **Typographie** : espaces insécables avant « : ; ? ! » et dans les nombres, pour ne plus avoir de ponctuation seule en début de ligne.
+- **Confort** : dialogues de saisie placés au-dessus du clavier, plus d'aperçu de lien sur un appui long, contenu hors des encoches en paysage.
+- **Tests** : `scripts/ui-qa.mjs` parcourt maintenant tous ces cas et vérifie qu'aucune fenêtre du système ne s'ouvre.
+
 ### Interface
 - Barre d'onglets flottante en verre dépoli ; sur iPad, barre centrée avec icône et libellé côte à côte.
 - Barre du haut en dégradé coucher de soleil, cartes aux ombres douces avec repère de couleur, compteurs colorés.
