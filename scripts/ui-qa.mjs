@@ -26,17 +26,30 @@ try{
   for(const [dev,engine,viewport,colorScheme] of runs){
     const browser=await engine.launch(engine===chromium?exe:{});
     try{
-      const ctx=await browser.newContext({viewport,deviceScaleFactor:2,hasTouch:true,colorScheme,locale:'fr-FR'});
+      const ctx=await browser.newContext({viewport,deviceScaleFactor:2,isMobile:true,hasTouch:true,colorScheme,locale:'fr-FR'});
       await ctx.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
       const page=await ctx.newPage(),errors=[],dialogs=[];
       page.on('pageerror',e=>errors.push(e.message));
       page.on('dialog',d=>{dialogs.push(d.type());d.dismiss().catch(()=>{})});
       const tab=async t=>{await page.evaluate(t=>location.hash='#'+t,t);await page.locator(`#v-${t}`).waitFor({state:'visible'})};
+      // Émulation mobile : l'échelle et la largeur du viewport doivent rester stables.
+      const assertViewport=async label=>{
+        const v=await page.evaluate(()=>({scale:window.visualViewport?.scale??1,width:document.documentElement.clientWidth,inner:window.innerWidth}));
+        assert.ok(Math.abs(v.scale-1)<0.02,label+' : zoom inattendu '+v.scale);
+        assert.ok(Math.abs(v.width-viewport.width)<=1 && Math.abs(v.inner-viewport.width)<=1,label+' : largeur du viewport incorrecte');
+      };
       const stat=i=>page.locator('#stats .stat').nth(i).innerText();
       const toastBtn=label=>page.locator('#toast button',{hasText:label});
 
       // Première ouverture : mot de bienvenue, quatre tuiles, puis le choix du flou
       await page.goto(origin+'/#accueil');
+      const meta=await page.locator('meta[name=viewport]').getAttribute('content');
+      for(const rule of ['width=device-width','initial-scale=1','minimum-scale=1','maximum-scale=1','user-scalable=no','viewport-fit=cover'])assert.ok(meta.replace(/\s/g,'').split(',').includes(rule),'viewport : '+rule);
+      assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).touchAction),'manipulation');
+      for(const control of await page.locator('input,textarea,select').all()){
+        assert.ok(await control.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16,'champ de saisie inférieur à 16px');
+      }
+      await assertViewport('ouverture');
       await page.locator('#stats .stat').first().waitFor();
       assert.equal(await page.locator('#stats .stat').count(),4);
       await page.locator('#hello').waitFor({state:'visible'});
@@ -53,6 +66,7 @@ try{
         await tab(t);
         assert.equal(await page.locator(`.tabs a[data-tab="${t}"]`).getAttribute('aria-current'),'page');
         await page.waitForTimeout(450);
+        await assertViewport(t);
         if(dev!=='iphone-sombre'||t==='accueil'||t==='missions'||t==='fins'){const f=`shots/${dev}-${t}.png`;await page.screenshot({path:f});shots.push({dev,t,f});}
       }
 
@@ -106,10 +120,19 @@ try{
       await page.locator('#n-cards .cv').click();
       await page.locator('#num').waitFor({state:'visible'});
       await page.locator('#numIn').fill('15');
+      await assertViewport('saisie compteur');
       await page.locator('#numYes').click();
       assert.equal(await page.locator('#n-cards .cv').innerText(),'15 / 15');
       assert.match(await page.locator('#n-cards').getAttribute('class'),/full/);
       assert.equal(await page.locator('#cntPc').innerText(),'1/13');
+
+      // La saisie d'une sauvegarde ne doit pas provoquer de zoom.
+      await page.locator('#bkRestore').click();
+      await page.locator('#bkTxt').waitFor({state:'visible'});
+      await page.locator('#bkTxt').fill('test');
+      await assertViewport('saisie sauvegarde');
+      await page.locator('#bkNo').click();
+      await assertViewport('fermeture sauvegarde');
 
       // Apparence : le choix s'applique tout de suite et tient après un rechargement
       await page.locator('[data-th="dark"]').click();
@@ -146,6 +169,7 @@ try{
       // Boutiques : filtre sans accents, compte par catégorie, liste vide et retour
       await tab('boutiques');
       await page.locator('#shopFind').fill('edition ultimate');
+      await assertViewport('filtre boutiques');
       assert.ok(await page.locator('#cloPane li[data-s]:not([hidden])').count()>0,'le filtre doit ignorer les accents');
       assert.equal(await page.locator('[data-seg="boutiques:clo"] .nb').isVisible(),true);
       await page.locator('#shopFind').fill('zzzz');
@@ -161,6 +185,7 @@ try{
       assert.ok(await page.locator('#sres [data-r]').count()>0,'la suggestion ne renvoie rien');
       assert.match(await page.locator('#sres .cntl').innerText(),/résultat/);
       await page.locator('#q').fill('lucia');
+      await assertViewport('recherche');
       assert.ok(await page.locator('#sres [data-r]').count()>0,'la recherche ne renvoie rien');
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#search').isVisible(),false);
