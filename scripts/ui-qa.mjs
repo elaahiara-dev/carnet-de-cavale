@@ -38,7 +38,7 @@ try{
         assert.ok(Math.abs(v.scale-1)<0.02,label+' : zoom inattendu '+v.scale);
         assert.ok(Math.abs(v.width-viewport.width)<=1 && Math.abs(v.inner-viewport.width)<=1,label+' : largeur du viewport incorrecte');
       };
-      const stat=i=>page.locator('#stats .stat').nth(i).innerText();
+      const stat=i=>page.locator('#stats .rg em').nth(i).innerText();
       const toastBtn=label=>page.locator('#toast button',{hasText:label});
 
       // Première ouverture : mot de bienvenue, quatre tuiles, puis le choix du flou
@@ -50,8 +50,11 @@ try{
         assert.ok(await control.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16,'champ de saisie inférieur à 16px');
       }
       await assertViewport('ouverture');
-      await page.locator('#stats .stat').first().waitFor();
-      assert.equal(await page.locator('#stats .stat').count(),4);
+      await page.locator('#stats .rg').first().waitFor();
+      assert.equal(await page.locator('#stats .rg').count(),6,'six anneaux de progression');
+      assert.equal(await page.locator('.tabs a').count(),4,'quatre onglets, sans les tenues');
+      assert.equal(await page.locator('#v-tenues').count(),0,'le générateur de tenues a disparu');
+      await page.locator('#bestMove .bm').waitFor();
       await page.locator('#hello').waitFor({state:'visible'});
       await page.waitForTimeout(450);
       {const f=`shots/${dev}-bienvenue.png`;await page.screenshot({path:f});shots.push({dev,t:'bienvenue',f});}
@@ -61,7 +64,7 @@ try{
       assert.equal(await page.evaluate(()=>document.body.classList.contains('reveal')),false);
       await page.locator('#toast').waitFor({state:'hidden'}); // le message s'efface tout seul : les aperçus qui suivent restent nets
 
-      const tabs=['accueil','missions','fins','tenues','boutiques'];
+      const tabs=['accueil','missions','fins','boutiques'];
       for(const t of tabs){
         await tab(t);
         assert.equal(await page.locator(`.tabs a[data-tab="${t}"]`).getAttribute('aria-current'),'page');
@@ -93,7 +96,7 @@ try{
       assert.equal(await past(33),false);
 
       // Une tuile de l'accueil mène au bon endroit
-      await page.locator('#stats .stat').nth(1).click();
+      await page.locator('#stats .rg').nth(2).click();
       await page.locator('#v-missions').waitFor({state:'visible'});
       assert.equal(await page.locator('[data-seg="missions:hidden"]').getAttribute('aria-pressed'),'true');
       assert.match(await page.locator('#mCount').innerText(),/^0 \/ 31/);
@@ -134,16 +137,12 @@ try{
       await page.locator('#bkNo').click();
       await assertViewport('fermeture sauvegarde');
 
-      // Apparence : le choix s'applique tout de suite et tient après un rechargement
-      await page.locator('[data-th="dark"]').click();
-      assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');
-      assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(11, 32, 35)');
+      // Toujours en mode nuit, et le mot de bienvenue ne revient pas après un rechargement
+      assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(12, 9, 18)');
       await page.reload();
-      await page.locator('#stats .stat').first().waitFor();
-      assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');
+      await page.locator('#stats .rg').first().waitFor();
       assert.equal(await page.locator('#hello').isVisible(),false,'le mot de bienvenue ne doit plus revenir');
-      await page.locator('[data-th="auto"]').click();
-      assert.equal(await page.evaluate(()=>document.documentElement.hasAttribute('data-theme')),false);
+      assert.equal(await page.locator('#ringPct').innerText().then(t=>/^\d+$/.test(t)),true,'score global affiché');
 
       // Simulateur : le rappel collé sous l'en-tête suit les réglages
       await tab('fins');
@@ -155,17 +154,6 @@ try{
       assert.ok(bar.y>=40&&bar.y<140,'le rappel de la fin prévue doit rester sous l\'en-tête');
       await page.locator('[data-o="mendez"][data-v="shoot"]').click();
 
-      // Tenues : générer, garder, supprimer puis annuler
-      await tab('tenues');
-      await page.locator('#gGo').click();
-      await page.locator('#gOut .look').waitFor();
-      await page.locator('#gSave').click();
-      assert.equal(await page.locator('#favList [data-del]').count(),1);
-      await page.locator('#favList [data-del]').click();
-      assert.equal(await page.locator('#favList [data-del]').count(),0);
-      await toastBtn('Annuler').click();
-      assert.equal(await page.locator('#favList [data-del]').count(),1);
-
       // Boutiques : filtre sans accents, compte par catégorie, liste vide et retour
       await tab('boutiques');
       await page.locator('#shopFind').fill('edition ultimate');
@@ -175,6 +163,7 @@ try{
       await page.locator('#shopFind').fill('zzzz');
       await page.locator('#shopEmpty').waitFor({state:'visible'});
       await page.locator('#shopEmpty [data-clear]').click();
+      assert.ok(await page.locator('#lookList li').count()>5,'les tenues repérées sont dans Boutiques');
       assert.equal(await page.locator('#shopFind').inputValue(),'');
       assert.equal(await page.locator('#shopEmpty').isVisible(),false);
 
@@ -204,7 +193,7 @@ try{
       assert.ok(box.y+box.height<=viewport.height&&box.x>=0&&box.x+box.width<=viewport.width,'barre d\'onglets hors écran');
       assert.deepEqual(dialogs,[],'aucune fenêtre du système ne doit s\'ouvrir');
       assert.deepEqual(errors,[]);
-      console.log(dev+' : bienvenue, onglets, missions, compteurs, apparence, simulateur, tenues, boutiques, recherche, remise à zéro OK');
+      console.log(dev+' : bienvenue, onglets, missions, compteurs, mode nuit, simulateur, boutiques et tenues repérées, recherche, remise à zéro OK');
       await ctx.close();
     }finally{await browser.close();}
   }
