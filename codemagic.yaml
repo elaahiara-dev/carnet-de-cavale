@@ -185,10 +185,12 @@ workflows:
             echo "Version invalide dans package.json : $APP_VERSION"
             exit 1
           fi
-          echo "Version iOS : $APP_VERSION ; build : $BUILD_NUMBER"
+          # Le compteur de Codemagic est reparti de zéro : on ajoute 1100 pour dépasser les builds déjà envoyés à Apple.
+          APP_BUILD=$((BUILD_NUMBER + 1100))
+          echo "Version iOS : $APP_VERSION ; build : $APP_BUILD"
           cd ios/App
           agvtool new-marketing-version "$APP_VERSION"
-          agvtool new-version -all "$BUILD_NUMBER"
+          agvtool new-version -all "$APP_BUILD"
 
       - name: Compiler l'appli (.ipa)
         script: |
