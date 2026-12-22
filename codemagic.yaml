@@ -88,6 +88,13 @@ workflows:
           fi
           PLIST=ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST" || /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$PLIST"
+          # Langue de l'appli : francais. Sans cela, l'App Store affiche « Anglais » sur la fiche.
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDevelopmentRegion fr" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :CFBundleDevelopmentRegion string fr" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Delete :CFBundleLocalizations" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations:0 string fr" "$PLIST"
+          perl -0pi -e 's/developmentRegion = en;/developmentRegion = fr;/; s/knownRegions = \(\s*en,/knownRegions = (\n\t\t\t\tfr,/' ios/App/App.xcodeproj/project.pbxproj
+          grep -A3 "developmentRegion\|knownRegions" ios/App/App.xcodeproj/project.pbxproj | head -n 10 || true
 
           # iOS 15 minimum : les Xcode recents refusent les projets qui visent iOS 14.
           perl -pi -e 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
