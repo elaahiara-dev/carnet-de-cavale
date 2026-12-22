@@ -1,18 +1,17 @@
 # Carnet de Cavale
 
-Guide de fan **non officiel** pour suivre sa cavale à Leonida : missions d'histoire, secondaires et cachées, simulateur de fin, générateur de tenues, boutiques et lieux, objectif 100 %.
+Guide de fan **non officiel** pour suivre sa cavale à Leonida : missions d'histoire, secondaires et cachées, simulateur de fin, boutiques et lieux, objectif 100 %.
 Application iPhone et iPad (Capacitor 7), 100 % hors ligne, par **elaahïara.**
 
 > Carnet de Cavale n'a aucun lien avec Rockstar Games ni Take-Two Interactive. L'appli ne contient aucune image ni aucun logo du jeu.
 
 ## Fonctionnalités
 
-- **Accueil** : progression de l'histoire, prochaine mission, points de non-retour, compteurs du 100 % (boutons ou saisie directe), sauvegarde par code. Les quatre tuiles servent de raccourcis.
+- **Ton 100 %** (accueil) : score global, anneaux par catégorie, progression de l'histoire, prochaine mission, points de non-retour, compteurs du 100 % (boutons ou saisie directe), sauvegarde par code. Les quatre tuiles servent de raccourcis.
 - **Missions** : 91 missions d'histoire par chapitre, missions secondaires et secrets, à cocher. La mission à suivre est repérée ; cocher une mission plus loin propose de cocher les précédentes.
 - **Fins** : simulateur qui prédit la fin selon la relation Jason/Lucia, leurs profils et l'épargne. La fin prévue reste affichée sous l'en-tête pendant les réglages.
-- **Tenues** : générateur de looks avec la boutique où trouver chaque pièce.
-- **Boutiques** : vêtements, chaussures, armes et garages, filtrables par enseigne, quartier ou comté (sans se soucier des accents).
-- Recherche globale avec suggestions, spoilers floutés, apparence automatique, claire ou sombre, progression stockée sur l'appareil.
+- **Boutiques** : vêtements (avec les tenues repérées en magasin), chaussures, armes et garages, filtrables par enseigne, quartier ou comté (sans se soucier des accents).
+- Recherche globale avec suggestions, spoilers floutés, mode nuit, progression stockée sur l'appareil.
 - Chaque onglet retient où l'on s'était arrêté ; toucher l'onglet ouvert remonte en haut. Les suppressions et la remise à zéro s'annulent pendant quelques secondes.
 
 ## Structure du dépôt
@@ -20,7 +19,8 @@ Application iPhone et iPad (Capacitor 7), 100 % hors ligne, par **elaahïara.**
 ```
 carnet-de-cavale/
 ├── src/
-│   └── index.html        L'appli complète (structure, styles, données, logique)
+│   ├── index.html        L'appli complète (structure, données, logique)
+│   └── app.css           Le style « Menu pause »
 ├── assets/
 │   ├── icon.png          Icône de l'appli (1024 × 1024)
 │   └── splash.png        Écran de lancement

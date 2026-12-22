@@ -1,6 +1,6 @@
 {
   "name": "carnet-de-cavale",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "private": true,
   "description": "Carnet de Cavale, guide de fan non officiel. Application iOS construite avec Capacitor.",
   "dependencies": {
@@ -11,6 +11,6 @@
   "devDependencies": {
     "@capacitor/cli": "^7.0.0",
     "@fontsource/inter": "^5.0.0",
-    "@fontsource/righteous": "^5.0.0"
+    "@fontsource/anton": "^5.0.0"
   }
 }

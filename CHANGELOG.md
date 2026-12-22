@@ -2,6 +2,16 @@
 
 ## Prochaine version
 
+### Refonte « Menu pause »
+Mêmes contenus (missions, fins, boutiques, objectif 100 %), nouvelle présentation inspirée des menus du jeu. Les sauvegardes existantes sont reprises telles quelles.
+
+- **Accueil « Ton 100 % »** : grand score d'avancement global (moyenne des catégories), barre en segments, six anneaux de progression (histoire, secondaires, secrets, fins, garages, collections) qui mènent chacun à leur liste.
+- **À faire maintenant** : la prochaine mission et la collection la plus proche de son objectif.
+- **Style** : mode nuit permanent, coucher de soleil animé, titres condensés, ligne choisie qui s'allume en blanc, cases et barres animées, repère lumineux qui glisse sous l'onglet ouvert.
+- **Générateur de tenues retiré** (on ne pouvait pas voir les tenues). Les tenues repérées en boutique et les astuces de style passent dans Boutiques › Vêtements. L'onglet Tenues disparaît : 4 onglets.
+- Réglage « Apparence » retiré (l'appli est toujours en mode nuit).
+
+
 ### Finition
 Mêmes écrans, mêmes couleurs, mêmes polices. Aucune donnée de jeu n'est modifiée et les sauvegardes existantes sont reprises telles quelles.
 

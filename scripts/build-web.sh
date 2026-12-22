@@ -6,10 +6,11 @@ cd "$(dirname "$0")/.."
 
 rm -rf www && mkdir -p www/fonts www/licences
 cp src/index.html www/index.html
+cp src/app.css www/app.css
 
 # Polices embarquées : l'appli ne se connecte à aucun serveur.
 ok=1
-for spec in "righteous:Righteous:400" "inter:Inter:400" "inter:Inter:500" "inter:Inter:600" "inter:Inter:700"; do
+for spec in "anton:Anton:400" "inter:Inter:400" "inter:Inter:500" "inter:Inter:600" "inter:Inter:700" "inter:Inter:800"; do
   pkg=${spec%%:*}; rest=${spec#*:}; fam=${rest%%:*}; w=${rest#*:}
   f=$(find "node_modules/@fontsource/$pkg" -name "$pkg-latin-$w-normal.woff2" 2>/dev/null | head -n 1 || true)
   if [ -z "$f" ]; then ok=0; break; fi
@@ -33,7 +34,7 @@ grep -q 'preferences.js' www/index.html || { echo "Erreur : scripts de stockage 
 grep -q 'fonts.googleapis' www/index.html && { echo "Erreur : il reste un lien vers Google Fonts."; exit 1; }
 
 # Textes des licences des logiciels libres embarqués.
-for pkg in @capacitor/core @capacitor/ios @capacitor/preferences @fontsource/inter @fontsource/righteous; do
+for pkg in @capacitor/core @capacitor/ios @capacitor/preferences @fontsource/inter @fontsource/anton; do
   for lic in LICENSE LICENSE.md LICENSE.txt; do
     if [ -f "node_modules/$pkg/$lic" ]; then cp "node_modules/$pkg/$lic" "www/licences/$(echo "$pkg" | tr '/@' '-_')-licence.txt"; break; fi
   done

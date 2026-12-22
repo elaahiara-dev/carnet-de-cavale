@@ -3,59 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#ff5470">
+<meta name="theme-color" content="#0c0912">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Carnet de Cavale">
 <title>Carnet de Cavale</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-/* VOICE: complice, rapide, un pote qui connaît le jeu par cœur ; jamais de pavé.
-   IDEA: le carnet de bord d'un couple en cavale à Leonida — tickets, check-lists, plans de fuite.
-   PICTURE: un coucher de soleil sur les Keys (soleil rayé, palmiers, mer) qui porte l'anneau de progression.
-   COLOUR and TYPE: rose flamant dominant, bleu lagon en soutien, jaune soleil en accent ; Righteous pour les titres, Inter pour le texte.
-   LAYOUT: appli mobile — barre du haut, une vue à la fois, barre d'onglets en bas ; colonne de 760px max sur grand écran. */
-:root{color-scheme:light dark;--pink:#ff5470;--sun:#ffb81c;--bg:#fff6f0;--card:#ffffff;--ink:#13282a;--mute:#5d6d6e;--line:#f1dccf;--pinkd:#e23a58;--teal:#0f8f88;--chip:#fff0e8;--sh:0 1px 0 #f1dccf,0 6px 18px #e9c9b833}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b2023;--card:#112d2f;--ink:#fbeee6;--mute:#a7bcba;--line:#1f4543;--pinkd:#ff7088;--teal:#2cc3b9;--chip:#173a3b;--sh:0 1px 0 #1f4543,0 6px 18px #00000040}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0b2023;--card:#112d2f;--ink:#fbeee6;--mute:#a7bcba;--line:#1f4543;--pinkd:#ff7088;--teal:#2cc3b9;--chip:#173a3b;--sh:0 1px 0 #1f4543,0 6px 18px #00000040}:root[data-theme=light]{color-scheme:light}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html{scroll-padding-top:120px;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-h1,h2,h3{font-family:Righteous,Inter,system-ui,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
-h2{font-size:clamp(26px,6vw,34px)}h3{font-size:20px}
-button{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px}
-.mute{color:var(--mute)}.small{font-size:13px}
-.sp{filter:blur(6px);cursor:pointer;border-radius:4px;transition:filter .25s;user-select:none;-webkit-user-select:none}.sp.on,body.reveal .sp{filter:none;user-select:text}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-<script>
-/* Apparence choisie dans Réglages (clair ou sombre), appliquée avant le premier affichage pour éviter un éclair de la mauvaise couleur. */
-try{var th=JSON.parse(localStorage.getItem("carnet-cavale-v1")||"{}").theme;if(th==="dark"||th==="light")document.documentElement.setAttribute("data-theme",th)}catch(e){}
-</script>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
 
-<style>
-.top{position:sticky;top:0;z-index:20;background:var(--pink);color:#fff;padding:env(safe-area-inset-top) 0 0}
-.top .wrap{display:flex;align-items:center;gap:12px;height:58px}
-.logo{display:flex;align-items:center;gap:10px;font-family:Righteous,sans-serif;font-size:22px;letter-spacing:.2px;flex:1}
-.logo svg{flex:none}
-.logo small{display:block;font:500 12px/1.2 Inter,sans-serif;opacity:.9}
-.ib{width:44px;height:44px;border-radius:12px;border:0;background:#ffffff26;display:grid;place-items:center;cursor:pointer;flex:none}
-.ib:active{background:#ffffff40}
-</style>
 <header class="top">
   <div class="wrap">
-    <div class="logo">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#ffb81c"/><rect x="1" y="19" width="32" height="2.4" fill="#ff5470"/><rect x="1" y="24" width="32" height="2" fill="#ff5470"/><rect x="1" y="28.5" width="32" height="1.6" fill="#ff5470"/><path d="M10 31c1-6 2-10 5-14M15 17c-3-1-6 0-8 2M15 17c-1-3-4-4-6-4M15 17c2-2 5-2 7-1M15 17c3 0 5 2 6 4" stroke="#12403e" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-      <div>Carnet de Cavale<small>Guide de fan non officiel</small></div>
-    </div>
+    <div class="logo"><span class="logo-k">Leonida · guide de fan</span><span class="logo-t">Carnet <i>de</i> Cavale</span></div>
     <button class="ib" id="openSearch" aria-label="Rechercher">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>
     </button>
   </div>
 </header>
@@ -63,74 +26,20 @@ try{var th=JSON.parse(localStorage.getItem("carnet-cavale-v1")||"{}").theme;if(t
 <main>
 
 <!-- ===================== ACCUEIL ===================== -->
-<style>
-.hero{position:relative;background:var(--pink);color:#fff;overflow:hidden}
-.hero svg.scene{display:block;width:100%;height:auto;max-height:300px}
-.hero .over{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px max(16px,calc(50% - 364px))}
-.hero h1{font-size:clamp(30px,8vw,46px);text-shadow:0 2px 0 #c2304b}
-.hero p{margin:6px 0 0;font-weight:500;max-width:22ch;text-shadow:0 1px 0 #c2304b}
-.ring{flex:none;width:clamp(104px,28vw,138px);aspect-ratio:1;position:relative;filter:drop-shadow(0 3px 0 #c2304b)}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:400 clamp(26px,7vw,34px)/1 Righteous,sans-serif}
-.ring b small{font:600 12px/1.3 Inter,sans-serif;opacity:.95}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:-26px 0 0;position:relative}
-.stat{background:var(--card);border-radius:14px;padding:10px 8px;text-align:center;box-shadow:var(--sh)}
-.stat b{display:block;font:400 22px/1.1 Righteous,sans-serif;color:var(--pinkd)}
-.stat span{font-size:12.5px;color:var(--mute)}
-.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh);margin:14px 0}
-.card h3{margin-bottom:8px}
-.next{display:flex;gap:12px;align-items:center}
-.next .num{flex:none;width:52px;height:52px;border-radius:14px;background:var(--teal);color:#fff;display:grid;place-items:center;font:400 22px Righteous,sans-serif}
-.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--pink);color:#fff;font-weight:600;cursor:pointer;text-decoration:none}
-.btn.alt{background:var(--chip);color:var(--ink)}
-.btn.teal{background:var(--teal)}
-.warn{list-style:none;padding:0;margin:0}
-.warn li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
-.warn li:first-child{border-top:0}
-.warn i{width:24px;height:24px;border-radius:50%;background:var(--sun);color:#13282a;display:grid;place-items:center;font:700 14px Inter;font-style:normal}
-.cnt{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.cnt:first-of-type{border-top:0}
-.cnt .bar{grid-column:1/-1;height:6px;border-radius:6px;background:var(--chip);overflow:hidden}
-.cnt .bar i{display:block;height:100%;background:var(--teal);border-radius:6px}
-.cnt .bar i.full{background:var(--sun)}
-.stp{display:flex;align-items:center;gap:4px}
-.stp button{width:40px;height:40px;border-radius:10px;border:0;background:var(--chip);cursor:pointer;font-weight:700}
-.stp output{min-width:76px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
-.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
-.set:first-of-type{border-top:0}
-.sw{position:relative;width:52px;height:32px;border-radius:20px;border:0;background:var(--line);cursor:pointer;flex:none}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
-.sw[aria-pressed=true]{background:var(--teal)}.sw[aria-pressed=true]::after{transform:translateX(20px)}
-</style>
 <section class="view" id="v-accueil" data-v="accueil">
   <div class="hero">
-    <svg class="scene" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5470"/><stop offset=".62" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ffc04a"/></linearGradient>
-        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1bb3a8"/><stop offset="1" stop-color="#0c6c69"/></linearGradient>
-        <clipPath id="sunc"><circle cx="268" cy="150" r="62"/></clipPath>
-        <g id="palm"><path d="M0 0c3-30 4-58 14-86" stroke="#123b3a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M14-86c-14-10-34-8-46 4 16-4 30-2 42 2M14-86c-6-16-24-24-40-20 14 4 26 10 36 22M14-86c10-14 30-16 44-8-16 0-28 4-40 12M14-86c16-4 34 6 40 22-12-10-26-14-38-16M14-86c2-18 14-28 28-30-8 8-14 18-24 34" fill="#123b3a"/></g>
-      </defs>
-      <rect width="400" height="230" fill="url(#sky)"/>
-      <g clip-path="url(#sunc)"><rect x="200" y="80" width="140" height="140" fill="#ffd34d"/><rect x="200" y="152" width="140" height="7" fill="#ff8a5c"/><rect x="200" y="166" width="140" height="6" fill="#ff8a5c"/><rect x="200" y="178" width="140" height="5" fill="#ff8a5c"/><rect x="200" y="188" width="140" height="4" fill="#ff8a5c"/></g>
-      <rect y="186" width="400" height="44" fill="url(#sea)"/>
-      <path d="M0 196h400M40 205h90M190 207h120M60 216h70M250 219h110" stroke="#9ff0e6" stroke-opacity=".55" stroke-width="2"/>
-      <path d="M-10 191c40-15 90-17 140-7 28 6 58 8 96 10H-10z" fill="#0f4a48"/>
-      <use href="#palm" transform="translate(26 194) scale(.52)"/>
-      <use href="#palm" transform="translate(62 196) scale(.4)"/>
-      <use href="#palm" transform="translate(318 192) scale(-.72 .72)"/>
-      <use href="#palm" transform="translate(372 196) scale(-.95 .95)"/>
-    </svg>
-    <div class="over">
-      <div><h1>Bonne cavale.</h1><p id="heroLine">Ta cavale, mission par mission.</p></div>
-      <div class="ring" role="img" id="ringBox" aria-label="Progression de l'histoire">
-        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#13282acc" stroke="#ffffff33" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#ffd34d" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 400"/></svg>
-        <b><span id="ringPct">0&nbsp;%</span><small>histoire</small></b>
-      </div>
+    <div class="sunset" aria-hidden="true"><i class="sun"></i><i class="sea"></i>
+      <svg class="palms" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice"><defs><g id="palm"><path d="M0 0c3-30 4-58 14-86" stroke="#0c0912" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M14-86c-14-10-34-8-46 4 16-4 30-2 42 2M14-86c-6-16-24-24-40-20 14 4 26 10 36 22M14-86c10-14 30-16 44-8-16 0-28 4-40 12M14-86c16-4 34 6 40 22-12-10-26-14-38-16M14-86c2-18 14-28 28-30-8 8-14 18-24 34" fill="#0c0912"/></g></defs><use href="#palm" transform="translate(20 124) scale(.62)"/><use href="#palm" transform="translate(58 126) scale(.44)"/><use href="#palm" transform="translate(330 124) scale(-.8 .8)"/><use href="#palm" transform="translate(382 128) scale(-1 1)"/></svg>
+    </div>
+    <div class="wrap over">
+      <p class="kick">Ton 100&nbsp;%</p>
+      <div class="score" role="img" id="ringBox" aria-label="Avancement global"><b id="ringPct">0</b><span>%</span></div>
+      <div class="segbar" id="scoreBar" aria-hidden="true"></div>
+      <p class="heroline" id="heroLine">Ta cavale, mission par mission.</p>
     </div>
   </div>
   <div class="wrap">
-    <div class="stats" id="stats"></div>
+    <div class="rings" id="stats"></div>
 
     <!-- Première ouverture seulement : explique le flou et laisse choisir. Disparaît dès qu'on a touché à quelque chose. -->
     <div class="card hello" id="hello" hidden>
@@ -139,10 +48,11 @@ try{var th=JSON.parse(localStorage.getItem("carnet-cavale-v1")||"{}").theme;if(t
       <div class="row eq"><button class="btn" data-hello="blur">Garder le flou</button><button class="btn alt" data-hello="all">Tout afficher</button></div>
     </div>
 
-    <div class="card">
-      <h3>Prochaine mission</h3>
+    <div class="card now">
+      <h3><span class="h-k">À faire maintenant</span>Prochaine mission</h3>
       <div id="nextBox"></div>
       <div class="nextf" id="nextF" hidden><span id="nextCh"></span><span class="bar"><i id="nextBar"></i></span><button class="lnk" id="nextSee">Voir la liste</button></div>
+      <div id="bestMove"></div>
     </div>
 
     <div class="card">
@@ -157,20 +67,18 @@ try{var th=JSON.parse(localStorage.getItem("carnet-cavale-v1")||"{}").theme;if(t
 
     <div class="card wide" id="goals">
       <h3>Objectif 100&nbsp;%<span class="pc" id="cntPc"></span></h3>
-      <p class="small mute" style="margin:0 0 4px">Ce que la liste du jeu exige (Progression › Collections). Le trophée «&nbsp;A Long Road&nbsp;» tombe à 100&nbsp;%. Les codes de triche ne marchent qu'après l'histoire. Touche un nombre pour le saisir directement.</p>
+      <p class="small mute intro">Ce que la liste du jeu exige (Progression › Collections). Le trophée «&nbsp;A Long Road&nbsp;» tombe à 100&nbsp;%. Les codes de triche ne marchent qu'après l'histoire. Touche un nombre pour le saisir directement.</p>
       <div id="counters"></div>
     </div>
 
     <div class="card" id="settings">
       <h3>Réglages</h3>
-      <div class="set"><div><b>Apparence</b><div class="small mute">Auto suit le réglage de ton appareil.</div></div></div>
-      <div class="segc" role="group" aria-label="Apparence"><button data-th="auto" aria-pressed="true">Auto</button><button data-th="light" aria-pressed="false">Clair</button><button data-th="dark" aria-pressed="false">Sombre</button></div>
       <div class="set"><div><b>Afficher tous les spoilers</b><div class="small mute">Sinon, touche un texte flouté pour le lire.</div></div><button class="sw" id="swReveal" aria-pressed="false" aria-label="Afficher tous les spoilers"></button></div>
       <div class="set"><div><b>Masquer les missions terminées</b></div><button class="sw" id="swHide" aria-pressed="false" aria-label="Masquer les missions terminées"></button></div>
       <div class="set"><div><b>Sauvegarde</b><div class="small mute" id="syncLine">Enregistrée sur cet appareil.</div></div></div>
       <p class="small mute" style="margin:0 0 10px">Pour changer d'appareil ou réinstaller l'appli, copie ton code de sauvegarde et garde-le dans tes Notes.</p>
       <div class="row eq" style="margin:0 0 8px"><button class="btn teal" id="bkCopy">Copier ma sauvegarde</button><button class="btn alt" id="bkRestore">Restaurer</button></div>
-      <div class="set"><div><b>Tout effacer</b><div class="small mute">Missions, compteurs, fins et looks.</div></div><button class="btn alt" id="resetBtn">Remettre à zéro</button></div>
+      <div class="set"><div><b>Tout effacer</b><div class="small mute">Missions, compteurs, fins et garages.</div></div><button class="btn alt" id="resetBtn">Remettre à zéro</button></div>
     </div>
 
     <div class="card" id="about">
@@ -178,52 +86,15 @@ try{var th=JSON.parse(localStorage.getItem("carnet-cavale-v1")||"{}").theme;if(t
       <p class="small" style="margin:0 0 8px">Carnet de Cavale est une appli de fan non officielle, sans lien avec Rockstar Games ni Take-Two Interactive. Les noms de lieux, de personnages, de missions, de marques et de boutiques cités appartiennent à leurs propriétaires. Les textes sont écrits pour l'appli à partir d'informations publiques, et l'appli ne contient aucune image ni aucun logo du jeu.</p>
       <p class="small" style="margin:0 0 8px"><b>Confidentialité&nbsp;:</b> aucune publicité, aucun traceur, aucune donnée collectée. L'appli iOS fonctionne sans connexion et garde ta progression sur ton appareil.</p>
       <p class="small mute" style="margin:0 0 8px">Informations recoupées dans les guides publiés depuis la sortie du jeu, le 19 novembre 2026. Certaines conditions sont encore discutées et marquées «&nbsp;à confirmer&nbsp;».</p>
-      <p class="small mute" style="margin:0"><b>Logiciels libres&nbsp;:</b> polices Inter et Righteous (SIL Open Font License 1.1) et Capacitor (licence MIT). Les textes complets des licences sont fournis avec l'appli iOS.</p>
+      <p class="small mute" style="margin:0"><b>Logiciels libres&nbsp;:</b> polices Inter et Anton (SIL Open Font License 1.1) et Capacitor (licence MIT). Les textes complets des licences sont fournis avec l'appli iOS.</p>
     </div>
   </div>
 </section>
 
 <!-- ===================== MISSIONS ===================== -->
-<style>
-.vh{padding:20px 0 6px}
-.vh p{margin:6px 0 0;color:var(--mute)}
-.seg{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none;position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:10;background:var(--bg)}
-.seg::-webkit-scrollbar{display:none}
-.seg button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-details.chap{background:var(--card);border-radius:18px;box-shadow:var(--sh);margin:12px 0;overflow:hidden}
-details.chap>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
-details.chap>summary::-webkit-details-marker{display:none}
-.chap .k{font:600 13px Inter;color:var(--pinkd)}
-.chap .nm{font:400 20px/1.15 Righteous,sans-serif}
-.chap .pc{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.chap .bar{grid-column:1/-1;height:6px;border-radius:6px;background:var(--chip);overflow:hidden}
-.chap .bar i{display:block;height:100%;background:var(--pink)}
-ul.ml{list-style:none;margin:0;padding:0 8px 8px}
-.ml li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 8px;border-top:1px solid var(--line);border-radius:10px}
-.ml li.flash{animation:fl 1.6s}
-@keyframes fl{0%,40%{background:#ffb81c55}100%{background:transparent}}
-.ck{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center}
-.ck svg{opacity:0}
-.ck[aria-pressed=true]{background:var(--teal);border-color:var(--teal)}
-.ck[aria-pressed=true] svg{opacity:1}
-.mt{font-weight:600;line-height:1.3}
-.mt .n{color:var(--mute);font-variant-numeric:tabular-nums;margin-right:4px}
-.who{display:inline-block;font:700 11.5px/1 Inter;padding:4px 6px;border-radius:6px;margin-left:6px;vertical-align:2px;background:var(--chip)}
-.who.J{color:var(--teal)}.who.L{color:var(--pinkd)}
-.ml p{margin:2px 0 0;color:var(--mute);font-size:15px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.tag{font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--chip)}
-.tag.n{background:#ff547022;color:var(--pinkd)}.tag.c{background:#ffb81c33}.tag.u{background:#12a39b22;color:var(--teal)}.tag.m{border:1.5px dashed var(--pinkd);color:var(--pinkd);background:transparent}
-body.hidedone .ml li.done{display:none}
-.codes{font:600 14px ui-monospace,Menlo,monospace;background:var(--chip);padding:2px 6px;border-radius:6px;white-space:nowrap}
-.acts{display:flex;flex-wrap:wrap;gap:6px}
-.note{font-size:14px;color:var(--mute);margin:8px 4px}
-.where{font-weight:700;color:var(--ink)}
-</style>
 <section class="view" id="v-missions" data-v="missions" hidden>
   <div class="wrap">
-    <div class="vh"><h2>Missions</h2><p>91 missions d'histoire, les missions secondaires et les missions cachées. Coche au fur et à mesure.</p></div>
+    <div class="vh"><span class="vk">Histoire · secondaires · secrets</span><h2>Missions</h2><p>91 missions d'histoire, les missions secondaires et les missions cachées. Coche au fur et à mesure.</p></div>
     <div class="seg" role="group" aria-label="Type de missions">
       <button data-seg="missions:story" aria-pressed="true">Histoire</button>
       <button data-seg="missions:side" aria-pressed="false">Secondaires</button>
@@ -237,36 +108,9 @@ body.hidedone .ml li.done{display:none}
 </section>
 
 <!-- ===================== FINS ===================== -->
-<style>
-.sim .q{display:block;font-weight:700;margin:14px 0 6px}
-.opts{display:flex;flex-wrap:wrap;gap:6px}
-.opts button{min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:14.5px}
-.opts button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
-.res{margin-top:16px;border-radius:16px;padding:16px;background:var(--ink);color:var(--bg)}
-.res .g{display:inline-block;font:700 12.5px Inter;padding:4px 8px;border-radius:8px;background:var(--sun);color:#13282a}
-.res .g.bad{background:var(--pink);color:#fff}
-.res h3{font-size:clamp(24px,6vw,30px);margin:10px 0 6px}
-.res p{margin:0}
-.res .tip{margin-top:10px;font-size:14.5px;opacity:.9}
-.res .sp{filter:blur(8px)}.res .sp.on,body.reveal .res .sp{filter:none}
-.best li{margin:6px 0}
-.endl{list-style:none;padding:0;margin:0}
-.endl>li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}
-.endl>li:first-child{border-top:0}
-.endl h4{margin:0;font:400 18px Righteous,sans-serif}
-.endl ul{margin:8px 0 0;padding-left:20px;font-size:14.5px;color:var(--mute);list-style:disc}
-.endl ul li{display:list-item;padding:2px 0;border:0}
-.lvl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
-.lvl div{background:var(--chip);border-radius:10px;padding:8px 6px;text-align:center;font-size:13px;font-weight:600}
-.lvl div b{display:block;font:400 18px Righteous,sans-serif;color:var(--pinkd)}
-.prof{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0}
-.prof div{border-radius:8px;padding:8px 2px;text-align:center;font-size:12.5px;font-weight:700;color:#13282a}
-</style>
 <section class="view" id="v-fins" data-v="fins" hidden>
   <div class="wrap">
-    <div class="vh"><h2>Fins &amp; simulateur</h2><p>Règle tes paramètres, l'appli te dit quelle fin t'attend. Le résultat reste flouté tant que tu ne touches pas.</p></div>
+    <div class="vh"><span class="vk">Simulateur</span><h2>Les fins</h2><p>Règle tes paramètres, l'appli te dit quelle fin t'attend. Le résultat reste flouté tant que tu ne touches pas.</p></div>
     <!-- Rappel de la fin prévue : reste collé sous l'en-tête pendant qu'on règle les paramètres plus bas. -->
     <div class="predbar" id="simPred"><span>Fin prévue</span><b class="g" id="predTag"></b><button type="button" class="lnk" id="predBtn">Voir le détail</button></div>
 
@@ -332,84 +176,10 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
   </div>
 </section>
 
-<!-- ===================== TENUES ===================== -->
-<style>
-.gen .opts button:not([aria-pressed=true]){background:var(--card)}
-.look{margin-top:14px;border-radius:16px;border:2px solid var(--ink);overflow:hidden}
-.look header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:var(--ink);color:var(--bg)}
-.look header b{font:400 20px Righteous,sans-serif}
-.pal{display:flex;gap:4px}.pal i{width:22px;height:22px;border-radius:50%;border:2px solid #fff8}
-.pcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line)}
-.pcs div{background:var(--card);padding:10px 12px}
-.pcs small{display:block;color:var(--mute);font-size:12.5px;font-weight:600}
-.pcs em{display:block;font-style:normal;font-size:13.5px;color:var(--teal);font-weight:600}
-.who2{padding:8px 14px;font-weight:700;background:var(--chip)}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.favs{list-style:none;margin:0;padding:0}
-.favs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.favs li:first-child{border-top:0}
-.favs button{width:44px;height:44px;border-radius:12px;border:0;background:var(--chip);cursor:pointer}
-.ll{list-style:none;margin:0;padding:0}
-.ll li{padding:12px 0;border-top:1px solid var(--line)}
-.ll li:first-child{border-top:0}
-.ll b{font-weight:700}
-.price{white-space:nowrap;font-weight:700;color:var(--pinkd)}
-</style>
-<section class="view" id="v-tenues" data-v="tenues" hidden>
-  <div class="wrap">
-    <div class="vh"><h2>Tenues</h2><p>Un générateur de looks pour Lucia, Jason ou le duo, avec la boutique où chercher chaque pièce.</p></div>
-    <div class="card gen">
-      <h3>Générateur</h3>
-      <div class="q" style="font-weight:700;margin:10px 0 6px">Pour qui&nbsp;?</div>
-      <div class="opts g3" id="gWho"></div>
-      <div class="q" style="font-weight:700;margin:14px 0 6px">Style</div>
-      <div class="opts sty" id="gSty"></div>
-      <div class="q" style="font-weight:700;margin:14px 0 6px">Budget</div>
-      <div class="opts g2 bud" id="gBud"></div>
-      <div class="row eq"><button class="btn" id="gGo">Générer un look</button><button class="btn alt" id="gSave" disabled>Garder ce look</button></div>
-      <div id="gOut"></div>
-      <p class="small mute" style="margin:10px 0 0">Les pièces sont des idées de style&nbsp;: la boutique indiquée est celle dont le rayon correspond. Les noms exacts des vêtements varient en jeu.</p>
-    </div>
-    <div class="card">
-      <h3>Mes looks gardés</h3>
-      <ul class="favs" id="favList"></ul>
-    </div>
-    <div class="card">
-      <h3>Tenues repérées en boutique</h3>
-      <ul class="ll" id="lookList"></ul>
-      <p class="small mute" style="margin:8px 0 0">Prix relevés en jeu par la communauté&nbsp;; ils peuvent varier.</p>
-    </div>
-    <div class="card">
-      <h3>Astuces de style</h3>
-      <ul>
-        <li>Pendant un braquage, la police retient ta tenue&nbsp;: garde une tenue de rechange dans le coffre.</li>
-        <li>Les maillots de bain de Lucia se composent pièce par pièce chez <b>De'luge Swimwear</b> (Ocean Beach, à l'étage).</li>
-        <li>18 salons de coiffure et 3 salons de tatouage&nbsp;: The Inked Mermaid (Key Lento), Cross My Heart Tattoos (Vice City) et Electric Fang (Stockyard, Édition Ultimate).</li>
-        <li>Les magazines de tatouages et les montres de luxe se scannent avec WAiNK et débloquent des styles (70 sur 79 pour le 100&nbsp;%).</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
 <!-- ===================== BOUTIQUES ===================== -->
-<style>
-.find{width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:0 14px;margin:4px 0 6px}
-.grp h4{margin:16px 4px 6px;font:700 13px Inter;color:var(--pinkd)}
-.sl{list-style:none;margin:0;padding:0;background:var(--card);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
-.sl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}
-.sl li:first-child{border-top:0}
-.sl li.flash{animation:fl 1.6s}
-.sl .a{grid-column:1;font-size:14px;color:var(--mute)}
-.sl .r{grid-row:1/3;grid-column:2;text-align:right;font-size:13px;font-weight:600;white-space:nowrap}
-.tier{display:inline-block;padding:3px 8px;border-radius:8px;font-size:12.5px;font-weight:700;background:var(--chip)}
-.tier.Expanded{background:#ff547022;color:var(--pinkd)}.tier.Hunting{background:#12a39b22;color:var(--teal)}.tier.Limited{background:#ffb81c33}
-.sl li.buy{grid-template-columns:44px minmax(0,1fr) auto}
-.sl li.buy .ck{grid-row:1/3}.sl li.buy .a{grid-column:2}.sl li.buy .r{grid-column:3}
-.facts{margin:4px 0;padding-left:18px}
-</style>
 <section class="view" id="v-boutiques" data-v="boutiques" hidden>
   <div class="wrap">
-    <div class="vh"><h2>Boutiques &amp; lieux</h2><p>Toutes les boutiques de Leonida, rangées par comté.</p></div>
+    <div class="vh"><span class="vk">Leonida</span><h2>Boutiques</h2><p>Toutes les boutiques, rangées par comté, et les tenues repérées en magasin.</p></div>
     <div class="seg" role="group" aria-label="Catégorie de boutiques">
       <button data-seg="boutiques:clo" aria-pressed="true">Vêtements<span class="nb" hidden></span></button>
       <button data-seg="boutiques:sho" aria-pressed="false">Chaussures<span class="nb" hidden></span></button>
@@ -429,49 +199,22 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
 </main>
 
 <!-- ===================== NAV ===================== -->
-<style>
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600}
-.tabs a svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tabs a[aria-current=page]{color:var(--pinkd)}
-.tabs a[aria-current=page] svg{stroke-width:2.6}
-</style>
 <nav class="tabs" aria-label="Sections">
-  <div class="in">
-    <a href="#accueil" data-tab="accueil"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Accueil</a>
+  <div class="in"><i class="glide" aria-hidden="true"></i>
+    <a href="#accueil" data-tab="accueil"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l5 3"/></svg>100&nbsp;%</a>
     <a href="#missions" data-tab="missions"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>Missions</a>
     <a href="#fins" data-tab="fins"><svg viewBox="0 0 24 24"><path d="M12 21V12M12 12 6 5M12 12l6-7M4 5h4M16 5h4"/></svg>Fins</a>
-    <a href="#tenues" data-tab="tenues"><svg viewBox="0 0 24 24"><path d="M12 6a2 2 0 1 1 2-2M12 6v2L3 15a1.5 1.5 0 0 0 1 3h16a1.5 1.5 0 0 0 1-3l-9-7"/></svg>Tenues</a>
     <a href="#boutiques" data-tab="boutiques"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Boutiques</a>
   </div>
 </nav>
 
 <!-- ===================== RECHERCHE & DIALOGUE ===================== -->
-<style>
-.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-.sheet[hidden]{display:none}
-.sheet .bar{display:flex;gap:8px;align-items:center;padding:10px 16px;max-width:760px;width:100%;margin:0 auto}
-.sheet input{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--pink);background:var(--card);color:var(--ink);font:inherit;font-size:17px;padding:0 14px}
-.sheet .x{min-height:48px;border:0;background:transparent;color:var(--pinkd);font-weight:700;cursor:pointer;padding:0 6px}
-.sres{flex:1;overflow-y:auto;list-style:none;margin:0 auto;padding:0 16px calc(20px + env(safe-area-inset-bottom));max-width:760px;width:100%}
-.sres li button{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:14px;padding:12px 14px;margin:6px 0;cursor:pointer;box-shadow:var(--sh)}
-.sres small{display:block;font-size:12.5px;font-weight:700;color:var(--pinkd)}
-.sres span{display:block;font-size:14px;color:var(--mute)}
-.dlg{position:fixed;inset:0;z-index:60;background:#0008;display:grid;place-items:center;padding:20px}
-.dlg[hidden]{display:none}
-.dlg>div{background:var(--card);border-radius:18px;padding:20px;max-width:360px;width:100%}
-.dlg p{margin:8px 0 16px}
-.dlg .row{justify-content:flex-end}
-#bkTxt{width:100%;min-height:120px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px/1.4 ui-monospace,Menlo,monospace;padding:10px;resize:vertical;word-break:break-all}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:70;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:600;max-width:min(92vw,420px);text-align:center;box-shadow:0 6px 20px #0004}
-</style>
 <div class="sheet" id="search" hidden role="dialog" aria-label="Recherche">
   <div class="bar"><input id="q" type="search" placeholder="Mission, boutique, secret…" aria-label="Rechercher dans l'appli" autocomplete="off" autocapitalize="off" enterkeyhint="search"><button class="x" id="closeSearch">Fermer</button></div>
   <ul class="sres" id="sres"></ul>
 </div>
 <div class="dlg" id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT">
-  <div><h3 id="dlgT">Tout remettre à zéro&nbsp;?</h3><p>Missions cochées, compteurs, fins vues et looks gardés seront effacés. Tu auras dix secondes pour annuler.</p><div class="row"><button class="btn alt" id="dlgNo">Annuler</button><button class="btn" id="dlgYes">Effacer</button></div></div>
+  <div><h3 id="dlgT">Tout remettre à zéro&nbsp;?</h3><p>Missions cochées, compteurs, fins vues et garages achetés seront effacés. Tu auras dix secondes pour annuler.</p><div class="row"><button class="btn alt" id="dlgNo">Annuler</button><button class="btn" id="dlgYes">Effacer</button></div></div>
 </div>
 <div class="dlg up" id="bk" hidden role="dialog" aria-modal="true" aria-labelledby="bkT">
   <div><h3 id="bkT">Sauvegarde</h3><p id="bkMsg"></p><textarea id="bkTxt" rows="5" aria-label="Code de sauvegarde" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><p class="small" id="bkErr" role="alert" style="color:var(--pinkd);margin:6px 0 0"></p><div class="row"><button class="btn alt" id="bkNo">Fermer</button><button class="btn" id="bkYes">Restaurer</button></div></div>
@@ -483,299 +226,7 @@ select{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px
 <div class="toast" id="toast" role="status" hidden></div>
 
 <!-- ===================== DESIGN 1.1 : couche de finition ===================== -->
-<style id="design-v11">
-/* Même identité (rose flamant, lagon, soleil ; Righteous + Inter), finition plus premium.
-   Toutes les valeurs ont un repli sans color-mix ni backdrop-filter pour iOS 15. */
-:root{--grad:linear-gradient(135deg,#ff5470 0%,#ff7a5f 55%,#ff9b4a 100%);--gradT:linear-gradient(135deg,#12a39b,#0c7f79);--glass:rgba(255,246,240,.82);--r:20px;
-  --sh:0 1px 2px rgba(19,40,42,.05),0 10px 28px -12px rgba(226,58,88,.28);--sh2:0 2px 6px rgba(19,40,42,.08),0 18px 40px -16px rgba(226,58,88,.38);--ring:rgba(241,220,207,.9)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--glass:rgba(11,32,35,.78);--sh:0 1px 0 rgba(255,255,255,.03),0 12px 30px -14px rgba(0,0,0,.6);--sh2:0 2px 0 rgba(255,255,255,.04),0 20px 44px -16px rgba(0,0,0,.7);--ring:rgba(31,69,67,.9)}}
-:root[data-theme=dark]{--glass:rgba(11,32,35,.78);--sh:0 1px 0 rgba(255,255,255,.03),0 12px 30px -14px rgba(0,0,0,.6);--sh2:0 2px 0 rgba(255,255,255,.04),0 20px 44px -16px rgba(0,0,0,.7);--ring:rgba(31,69,67,.9)}
-body{padding-bottom:calc(104px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;font-feature-settings:"cv11","ss01"}
-::selection{background:#ff547040}
-
-/* Barre du haut */
-.top{background:var(--grad);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 8px 24px -14px rgba(194,48,75,.7)}
-.logo{font-size:21px}
-.logo svg{filter:drop-shadow(0 2px 0 rgba(194,48,75,.55))}
-.ib{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.28);transition:transform .15s,background .15s}
-.ib:active{transform:scale(.92)}
-
-/* Hero */
-.hero{background:#ff5470}
-.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(to bottom,rgba(12,108,105,0),rgba(12,108,105,.35));pointer-events:none}
-.hero h1{text-shadow:0 2px 0 #c2304b,0 10px 30px rgba(194,48,75,.45);letter-spacing:.3px}
-.hero p{font-size:16.5px;max-width:19ch;text-wrap:balance}
-.ring{filter:drop-shadow(0 6px 16px rgba(19,40,42,.35))}
-#ringArc{transition:stroke-dasharray .9s cubic-bezier(.2,.8,.2,1)}
-
-/* Compteurs */
-.stats{gap:10px;margin-top:-30px;z-index:2}
-.stat{border-radius:18px;padding:12px 6px 10px;box-shadow:var(--sh);border:1px solid var(--ring);position:relative;overflow:hidden}
-.stat::before{content:"";position:absolute;left:18%;right:18%;top:0;height:3px;border-radius:0 0 4px 4px;background:#ff5470}
-.stat:nth-child(2)::before{background:#12a39b}.stat:nth-child(3)::before{background:#ffb81c}.stat:nth-child(4)::before{background:#7b6cf6}
-.stat b{font-size:23px;font-variant-numeric:tabular-nums}
-.stat span{font-weight:600;font-size:12px;letter-spacing:.1px}
-
-/* Cartes */
-.card,details.chap,.sl{border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--ring)}
-.card{padding:18px}
-.card>h3,.vh h2{display:flex;align-items:center;gap:10px}
-.card>h3::before{content:"";flex:none;width:6px;height:22px;border-radius:4px;background:var(--grad)}
-.vh{padding:24px 0 8px}
-.vh h2{font-size:clamp(28px,6.6vw,38px)}
-.vh p{font-size:15.5px;max-width:52ch}
-.next .num{width:56px;height:56px;border-radius:16px;background:var(--gradT);box-shadow:0 8px 18px -8px rgba(15,143,136,.8)}
-.warn i{box-shadow:0 3px 8px -2px rgba(255,184,28,.7)}
-
-/* Boutons et contrôles */
-.btn{border-radius:14px;background:var(--grad);box-shadow:0 8px 18px -10px rgba(226,58,88,.9);transition:transform .15s,box-shadow .15s,filter .15s}
-.btn.teal{background:var(--gradT);box-shadow:0 8px 18px -10px rgba(15,143,136,.9)}
-.btn.alt{background:var(--chip);box-shadow:none}
-.btn:active,.opts button:active,.seg button:active,.stp button:active,.favs button:active{transform:scale(.96)}
-.opts button,.seg button,.stp button{transition:transform .15s,background .2s,border-color .2s,color .2s,box-shadow .2s}
-.opts button{border-radius:14px}
-.opts button[aria-pressed=true]{background:var(--gradT);border-color:transparent;box-shadow:0 8px 16px -10px rgba(15,143,136,.95)}
-select,.find,#bkTxt{transition:border-color .2s,box-shadow .2s}
-select:focus,.find:focus,#bkTxt:focus{outline:none;border-color:#ff5470;box-shadow:0 0 0 4px rgba(255,84,112,.18)}
-.sw{transition:background .2s}
-.sw[aria-pressed=true]{background:#12a39b}
-.sw::after{transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
-
-/* Onglets internes collants, effet verre */
-.seg{background:var(--bg);background:var(--glass);-webkit-backdrop-filter:saturate(160%) blur(16px);backdrop-filter:saturate(160%) blur(16px);margin:0 -16px;padding:10px 16px;gap:8px}
-.seg button{border-radius:999px;border:1.5px solid var(--ring)}
-.seg button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 8px 18px -10px rgba(226,58,88,.95)}
-
-/* Chapitres et missions */
-details.chap>summary{padding:16px 18px}
-details.chap[open]>summary{border-bottom:1px solid var(--line)}
-.chap .bar,.cnt .bar{height:8px;border-radius:8px}
-.chap .bar i{background:linear-gradient(90deg,#ff5470,#ff9b4a,#ffb81c);border-radius:8px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.cnt .bar i{background:linear-gradient(90deg,#12a39b,#2cc3b9);transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.chap .pc{background:var(--chip);padding:4px 10px;border-radius:999px;font-size:14px}
-.ml li{transition:background .2s}
-.ml li.done .mt{opacity:.6}
-.ck{border-radius:14px;border-color:var(--ring);background:var(--bg);transition:background .2s,border-color .2s,transform .15s}
-.ck svg{transform:scale(.4);transition:opacity .15s,transform .3s cubic-bezier(.3,1.6,.5,1)}
-.ck[aria-pressed=true]{background:var(--gradT);border-color:transparent;box-shadow:0 8px 16px -10px rgba(15,143,136,.95)}
-.ck[aria-pressed=true] svg{transform:none}
-.ck:active{transform:scale(.9)}
-.who{border-radius:999px;padding:4px 8px}
-.tag{border-radius:999px;padding:4px 10px}
-
-/* Simulateur de fin */
-.res{background:radial-gradient(120% 140% at 100% 0%,rgba(255,84,112,.35),transparent 55%),linear-gradient(160deg,#173a3b,#0b2023);color:#fbeee6;border-radius:var(--r);box-shadow:var(--sh2);padding:20px}
-.lvl div,.prof div{border-radius:12px}
-
-/* Tenues */
-.look{border-radius:var(--r);border:0;box-shadow:var(--sh2)}
-.look header{background:linear-gradient(160deg,#173a3b,#0b2023);color:#fbeee6}
-.pal i{box-shadow:0 2px 6px rgba(0,0,0,.25)}
-
-/* Barre d'onglets flottante */
-.tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:0;border:1px solid var(--ring);border-radius:26px;background:var(--card);background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);box-shadow:0 18px 40px -18px rgba(19,40,42,.45)}
-.tabs .in{max-width:none;padding:6px}
-.tabs a{min-height:58px;border-radius:20px;font-size:11.5px;transition:color .2s}
-.tabs a svg{width:24px;height:24px;padding:3px 10px;box-sizing:content-box;border-radius:999px;transition:background .25s,transform .25s cubic-bezier(.3,1.5,.5,1)}
-.tabs a[aria-current=page]{color:var(--pinkd)}
-.tabs a[aria-current=page] svg{background:rgba(255,84,112,.14);transform:translateY(-1px)}
-.toast{bottom:calc(96px + env(safe-area-inset-bottom));border-radius:16px;animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
-
-/* Recherche et dialogues */
-.sheet{background:var(--bg)}
-.sheet input{border-radius:16px;border:2px solid transparent;box-shadow:0 0 0 2px #ff5470,var(--sh)}
-.sres li button{border-radius:16px;border:1px solid var(--ring);transition:transform .15s}
-.sres li button:active{transform:scale(.98)}
-.dlg{background:rgba(19,40,42,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.dlg>div{border-radius:24px;box-shadow:var(--sh2);animation:pop .28s cubic-bezier(.3,1.4,.5,1)}
-
-/* Transitions de vues */
-.view:not([hidden]){animation:rise .35s cubic-bezier(.2,.8,.2,1)}
-@keyframes rise{from{transform:translateY(8px)}to{transform:none}}
-@keyframes pop{from{opacity:0;transform:translateX(-50%) scale(.92)}to{opacity:1;transform:translateX(-50%) scale(1)}}
-.dlg>div{animation-name:popc}
-@keyframes popc{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
-
-/* iPad et grands écrans */
-@media (min-width:820px){
-  .wrap,.sheet .bar,.sres{max-width:880px}
-  .hero .over{padding:28px max(24px,calc(50% - 440px))}
-  .hero svg.scene{max-height:360px}
-  .hero p{font-size:18px}
-  .tabs{left:50%;right:auto;width:640px;transform:translateX(-50%)}
-  .tabs a{flex-direction:row;gap:6px;font-size:13px;min-height:52px}
-  .tabs a svg{padding:3px 6px}
-  #v-accueil .wrap{columns:2;column-gap:16px}
-  #v-accueil .stats{column-span:all;margin-bottom:6px}
-  #v-accueil .card{break-inside:avoid;display:inline-block;width:100%;margin:8px 0}
-}
-@media (min-width:1100px){.wrap,.sheet .bar,.sres{max-width:1000px}.hero .over{padding:28px max(24px,calc(50% - 500px))}}
-@media (hover:hover){.btn:hover{filter:brightness(1.05)}.seg button:hover,.opts button:hover{border-color:#ff5470}.tabs a:hover{color:var(--ink)}}
-@media (prefers-reduced-motion:reduce){.view:not([hidden]),.toast,.dlg>div{animation:none!important}}
-</style>
-
 <!-- ===================== FINITION : dernière couche, par-dessus le design 1.1 ===================== -->
-<style id="finition">
-/* Mêmes écrans et mêmes couleurs que le design 1.1. Cette couche range les grilles de choix et les
-   compteurs du 100 %, et ajoute les retours visuels, les états vides et le réglage d'apparence. */
-
-/* --- Base : liens, listes, appui long, encoches --- */
-/* iOS : éviter le zoom de saisie automatique sans bloquer le clavier ou la sélection. */
-input,textarea,select{font-size:16px}
-button,a,summary{touch-action:manipulation}
-a{color:var(--pinkd);font-weight:600;text-underline-offset:3px}
-a,button{-webkit-touch-callout:none}
-button,.tabs a,summary{-webkit-user-select:none;user-select:none}
-.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-.card>ul:not([class]),.card>ol{padding-left:22px;margin:8px 0 0}
-.card>ul:not([class])>li,.card>ol>li{margin:6px 0}
-.card>ul:not([class])>li::marker{color:var(--pinkd)}
-.card>ol>li::marker{color:var(--pinkd);font-weight:700}
-.card>:last-child{margin-bottom:0}
-.row.eq>.btn{flex:1 1 auto;padding:0 10px}
-.set>.btn{flex:none}
-.card>h3 .pc{margin-left:auto;font:700 14px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;background:var(--chip);padding:6px 10px;border-radius:999px;white-space:nowrap}
-.lnk{border:0;background:none;padding:10px 0 10px 6px;margin:-10px 0;color:var(--pinkd);font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap}
-
-/* --- Accueil : tuiles-raccourcis, mot de bienvenue, prochaine mission --- */
-button.stat{display:block;width:100%;font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;transition:transform .15s}
-button.stat:active{transform:scale(.95)}
-.hello{background:linear-gradient(160deg,#173a3b,#0b2023);color:#fbeee6;border-color:rgba(255,255,255,.1)}
-.hello p{margin:0 0 4px;font-size:15.5px}
-.hello .btn.alt{background:rgba(255,255,255,.14);color:#fff}
-.warn li.past{opacity:.55}
-.warn li.past i{font-size:0;box-shadow:none;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/15px no-repeat}
-.btn:disabled{opacity:.5;box-shadow:none;cursor:default}
-.next>div{flex:1}
-.next .chips{margin-top:6px}
-#nextBox .next{animation:nextIn .35s cubic-bezier(.2,.8,.2,1)}
-@keyframes nextIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
-.nextf{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
-.nextf .bar{flex:1;height:6px;border-radius:6px;background:var(--chip);overflow:hidden}
-.nextf .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#ff5470,#ff9b4a,#ffb81c);transition:width .6s cubic-bezier(.2,.8,.2,1)}
-
-/* --- Accueil : compteurs du 100 % (titre et nombre, barre, puis note et boutons) --- */
-.cnt{display:block;padding:13px 0 12px}
-.ct{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ct b{line-height:1.25}
-.cv{flex:none;border:0;background:var(--chip);border-radius:999px;min-height:34px;padding:0 12px;font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;transition:transform .15s,background .2s}
-.cv:active{transform:scale(.94)}
-.cnt.full .cv{background:var(--sun);color:#13282a}
-.cnt .bar{margin:9px 0 8px}
-.cb{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.cb>.small{flex:1;line-height:1.35}
-.stp{flex:none}
-.stp button{width:44px;height:40px;border-radius:12px;font-size:17px}
-.stp button.ten{font-size:13.5px}
-
-/* --- Accueil : réglage d'apparence --- */
-.segc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:var(--chip);margin:0 0 12px}
-.segc button{min-height:40px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:14.5px;cursor:pointer;transition:background .2s,box-shadow .2s}
-.segc button[aria-pressed=true]{background:var(--card);color:var(--pinkd);font-weight:700;box-shadow:0 1px 3px rgba(19,40,42,.2),0 0 0 1px var(--ring)}
-
-/* --- Missions : interrupteur rapide, chevron, chapitre bouclé, mission à suivre --- */
-.mtools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-height:44px;margin:0 0 2px}
-.chipsw{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px 0 10px;border-radius:999px;border:1.5px solid var(--ring);background:var(--card);font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
-.chipsw i{position:relative;flex:none;width:30px;height:18px;border-radius:10px;background:var(--line);transition:background .2s}
-.chipsw i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
-.chipsw[aria-pressed=true] i{background:#12a39b}
-.chipsw[aria-pressed=true] i::after{transform:translateX(12px)}
-details.chap>summary{grid-template-columns:minmax(0,1fr) auto auto}
-details.chap>summary::after{content:"";grid-row:1;grid-column:3;align-self:center;width:9px;height:9px;margin:-4px 3px 0 0;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);border-radius:1px;transform:rotate(45deg);transition:transform .25s;opacity:.75}
-details.chap[open]>summary::after{transform:translateY(4px) rotate(225deg)}
-details.chap.full .pc{background:var(--sun);color:#13282a}
-.ml li>.ck{align-self:start}
-.ml li>div{align-self:center}
-.ml li.next{background:linear-gradient(90deg,rgba(255,84,112,.1),rgba(255,84,112,0) 75%)}
-.ml li.next .mt::after{content:"À suivre";display:inline-block;margin-left:8px;padding:4px 8px;border-radius:999px;background:var(--pink);color:#fff;font:700 11.5px/1 Inter,sans-serif;vertical-align:2px}
-body.hidedone .ml li.done.show{display:grid}
-body.hidedone details.chap.full>.ml::after{content:"Tout est coché ici.";display:block;padding:14px 10px 8px;color:var(--mute);font-size:14.5px}
-
-/* --- Choix rangés en grille (Fins, Tenues) et listes déroulantes --- */
-.opts.g2,.opts.g3,.opts.sty{display:grid;gap:8px}
-.opts.g2,.opts.sty{grid-template-columns:repeat(2,minmax(0,1fr))}
-.opts.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.opts.g2 button,.opts.g3 button,.opts.sty button{min-height:48px;padding:8px 6px;line-height:1.25}
-.opts.rel button,.opts.sty button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;text-align:left;padding:10px 12px}
-.opts.rel b{font:400 20px/1 Righteous,sans-serif;color:var(--pinkd)}
-.opts.rel small{font-size:13px;font-weight:600}
-.opts.rel button[aria-pressed=true] b{color:#fff}
-.two{gap:8px}
-select{-webkit-appearance:none;appearance:none;min-height:48px;padding:0 28px 0 12px;border-radius:14px;font-weight:500;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none' stroke='%237d8b8c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
-
-/* --- Fins : rappel collant de la fin prévue, retour visuel quand elle change --- */
-.predbar{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:10;display:flex;align-items:center;gap:10px;min-height:52px;margin:0 -16px;padding:6px 16px;background:var(--bg);background:var(--glass);-webkit-backdrop-filter:saturate(160%) blur(16px);backdrop-filter:saturate(160%) blur(16px);font-weight:600;font-size:15px}
-.predbar .g{font:700 12.5px/1 Inter,sans-serif;padding:7px 10px;border-radius:999px;background:var(--sun);color:#13282a;white-space:nowrap}
-.predbar .g.bad{background:var(--pink);color:#fff}
-.predbar .lnk{margin-left:auto}
-.predbar.chg .g{animation:tagPop .45s cubic-bezier(.3,1.5,.5,1)}
-@keyframes tagPop{from{transform:scale(.7)}to{transform:none}}
-.res.chg{animation:resIn .45s cubic-bezier(.2,.8,.2,1)}
-@keyframes resIn{from{opacity:.4;transform:scale(.98)}to{opacity:1;transform:none}}
-
-/* --- Tenues : pastilles de palette, apparition du look --- */
-.dots{display:flex;gap:4px}
-.dots i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.8),0 1px 3px rgba(0,0,0,.3)}
-.look{animation:lookIn .4s cubic-bezier(.2,.8,.2,1)}
-@keyframes lookIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
-.favs .pal{margin-top:6px}
-.favs .pal i{width:16px;height:16px;border-width:1.5px}
-
-/* --- Boutiques : résultat du filtre, compte par catégorie, liste vide --- */
-.find{margin-bottom:4px}
-.finfo{margin:0 4px 2px;min-height:26px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.seg .nb{display:inline-block;min-width:22px;margin-left:6px;padding:3px 6px;border-radius:999px;background:var(--chip);color:var(--ink);font-size:12px;line-height:1;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
-.seg button[aria-pressed=true] .nb{background:rgba(255,255,255,.3);color:#fff}
-.empty{text-align:center;padding:24px 12px 8px}
-.empty b{display:block;font:400 20px/1.2 Righteous,sans-serif;margin-bottom:6px}
-.empty p{margin:0 0 12px;color:var(--mute)}
-.empty .row{justify-content:center;margin-top:0}
-
-/* --- Recherche : un seul anneau, suggestions à toucher, nombre de résultats --- */
-.sheet input:focus{outline:none;box-shadow:0 0 0 2px #ff5470,0 0 0 6px rgba(255,84,112,.18),var(--sh)}
-.sres .hint{padding:14px 4px}
-.sres .hint p{margin:0 0 10px}
-.sres .sugg{display:flex;flex-wrap:wrap;gap:8px}
-.sres .sugg button{display:inline-flex;align-items:center;width:auto;min-height:40px;margin:0;padding:0 14px;border-radius:999px;border:1.5px solid var(--ring);background:var(--card);box-shadow:none;font-weight:600}
-.sres .cntl{padding:8px 4px 2px;font-size:13px;font-weight:600}
-
-/* --- Message du bas avec bouton (Annuler…), dialogues de saisie placés au-dessus du clavier --- */
-.toast:not([hidden]){display:flex;align-items:center;gap:12px;width:max-content}
-.toast span{flex:1;text-align:left}
-.toast button{flex:none;min-height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--pink);color:#fff;font-weight:700;cursor:pointer}
-.dlg.up{place-items:start center;padding-top:max(16vh,calc(env(safe-area-inset-top) + 64px))}
-.dlg input{width:100%;min-height:52px;margin:4px 0 2px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 20px Inter,system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
-.dlg input:focus{outline:none;border-color:#ff5470;box-shadow:0 0 0 4px rgba(255,84,112,.18)}
-#numMsg{margin:6px 0 10px}
-
-/* --- Barre d'onglets : hors des encoches en paysage --- */
-.tabs{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right))}
-
-/* --- Plus petit iPhone (320 px de large) --- */
-@media (max-width:340px){
-  .stat b{font-size:20px}
-  .stat span{font-size:11px;white-space:nowrap}
-  .two,.opts[data-f=sav]{grid-template-columns:minmax(0,1fr)}
-  .opts[data-f=sav] br{display:none}
-}
-
-/* --- iPad et grands écrans --- */
-@media (min-width:820px){
-  .tabs{left:50%;right:auto}
-  #v-accueil .wrap{columns:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
-  #v-accueil .card{display:block;width:auto}
-  #v-accueil .stats,#v-accueil .hello,#v-accueil .card.wide{grid-column:1/-1}
-  .row.eq{max-width:520px}
-  #counters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
-  #counters .cnt:nth-child(2){border-top:0}
-  .opts.g2{max-width:480px}
-  .opts.g3{max-width:640px}
-  .opts.rel,.opts.bud{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}
-  .opts.sty{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .opts br{display:none}
-}
-</style>
-
 <script>
 {
 /* ---------------- DONNÉES ---------------- */
@@ -989,34 +440,6 @@ const SAFE=[["Maison de Jason","Key Lento","Chap. 1"],["Starlet Motel","Port Gel
 const CNT=[["cards","Sets de cartes à collectionner",15,18],["waink","Lieux scannés avec WAiNK",100,112],["flam","Flamants roses à cocaïne",100,125],["styles","Styles découverts",70,79],["under","Découvertes sous-marines",33,33],["mags","Magazines, livres et BD",30,34],["medit","Méditations",15,18],["kenton","Sets de trésors de Kenton",5,7],["play","Playlists uniques",2,2],["stunts","Cascades",300,397],["veh","Modèles de véhicules scannés",200,277],["weap","Armes standard découvertes",50,50],["anim","Animaux étudiés",100,255]];
 const CNTNOTE={flam:"50 détruits : code du flamant gonflable.",stunts:"50 cascades : code de la nitro illimitée.",medit:"La première, chez Jason, n'existe qu'au chapitre 1.",play:"The Sniper of La Perle et The Vault Radio.",cards:"480 cartes en 18 sets ; 3 sets donnent un trophée."};
 
-// Tenues
-// pièces : [nom, budget 0-2, boutique]
-const STY=[
- {id:"heist",t:"Braquage discret",pal:[["Nuit","#1e2627"],["Anthracite","#3b4045"],["Kaki","#56694f"]],
-  L:{top:[["Sweat à capuche uni",1,"Mid"],["Coupe-vent zippé",1,"This / That"],["Tee-shirt délavé",0,"Hamlet Thrift"]],bot:[["Cargo ajusté",1,"Mid"],["Jean brut",0,"Aline's Thrift Store"],["Legging technique",1,"Alpha Sports"]],sho:[["Baskets basses",1,"WHS"],["Bottines à lacets",2,"Callus"],["Baskets en toile",0,"Flip Flop House"]],acc:[["Cagoule et gants",0,"une friperie"],["Bandana noué",0,"Bargain World"]]},
-  J:{top:[["Sweat à capuche épais",1,"Mid"],["Chemise de travail",0,"Hamlet Thrift"],["Blouson bomber",1,"This / That"]],bot:[["Pantalon cargo",1,"Mid"],["Jean droit",0,"Aline's Thrift Store"],["Pantalon de survêt",1,"Alpha Sports"]],sho:[["Boots de chantier",0,"WHS"],["Baskets montantes",1,"Podium Sports"]],acc:[["Cagoule et gants",0,"une friperie"],["Casquette sans logo",0,"Bargain World"]]}},
- {id:"night",t:"Nuit en club",pal:[["Rose flamant","#ff5470"],["Noir","#141414"],["Or","#d8a93b"]],
-  L:{top:[["Top bandeau à strass",2,"Nola"],["Bustier satiné",2,"Nola"],["Crop top à paillettes",1,"Drip Drops"]],bot:[["Jupe longue fendue",2,"Nola"],["Mini-jupe en cuir",1,"Slinger"],["Pantalon large fluide",2,"Ferruccio Tucci"]],sho:[["Escarpins à bride",2,"Callus"],["Sandales à talons",1,"WHS"]],acc:[["Joncs dorés",2,"Ferruccio Tucci"],["Créoles XXL",1,"Drip Drops"]]},
-  J:{top:[["Chemise en soie ouverte",2,"Ferruccio Tucci"],["Polo en maille",1,"Suburban"],["Chemise imprimée",1,"Slinger"]],bot:[["Pantalon à pince",2,"Nola"],["Jean noir slim",1,"Slinger"]],sho:[["Mocassins",2,"Callus"],["Baskets blanches",1,"Podium Sports"]],acc:[["Chaîne dorée",1,"Drip Drops"],["Montre de luxe",2,"Ferruccio Tucci"]]}},
- {id:"beach",t:"Plage & Keys",pal:[["Lagon","#13b3a8"],["Sable","#f2d7a7"],["Corail","#ff7a59"]],
-  L:{top:[["Haut de maillot",2,"De'luge Swimwear"],["Débardeur côtelé",0,"Leroy's"],["Chemise en lin nouée",1,"Waves"]],bot:[["Bas de maillot",2,"De'luge Swimwear"],["Short en jean",0,"Nifty Threads Island Wear"],["Paréo",0,"Billie's Key Lento Gift Shop"]],sho:[["Tongs",0,"Flip Flop House"],["Sandales tressées",2,"Callus"]],acc:[["Lunettes de soleil",0,"Sunshine Sally's"],["Chapeau de paille",0,"Key Lento Kahuna"]]},
-  J:{top:[["Chemise hawaïenne",0,"Key Lento Kahuna"],["Débardeur blanc",0,"Leroy's"],["Chemise en lin brodée",2,"De'luge Swimwear"]],bot:[["Short de bain",1,"Larry's Lagoon"],["Bermuda cargo",0,"Nifty Threads Island Wear"]],sho:[["Tongs",0,"Flip Flop House"],["Espadrilles",1,"WHS"]],acc:[["Casquette délavée",0,"Washed Ashore Souvenirs"],["Lunettes miroir",0,"Gifts A GoGo"]]}},
- {id:"street",t:"Streetwear",pal:[["Indigo","#2b3f8f"],["Blanc","#f4f1ea"],["Orange vif","#ff8a1f"]],
-  L:{top:[["Crop top graphique",1,"Slinger"],["Veste en jean oversize",1,"Urban Legendz"],["Corset en denim",1,"Slinger"]],bot:[["Jean baggy",1,"Drip Drops"],["Cargo parachute",1,"Urban Legendz"],["Short cycliste",1,"Suburban"]],sho:[["Baskets épaisses",1,"Podium Sports"],["Baskets montantes",0,"WHS"]],acc:[["Bandana",0,"Bargain World"],["Casquette brodée",1,"Drip Drops"]]},
-  J:{top:[["Tee-shirt oversize",1,"Slinger"],["Veste varsity",0,"Aline's Thrift Store"],["Sweat graphique",1,"Urban Legendz"]],bot:[["Jean large",1,"Drip Drops"],["Short de basket",1,"Endzone"]],sho:[["Baskets rétro",1,"Podium Sports"],["Baskets montantes",0,"WHS"]],acc:[["Bob",1,"Drip Drops"],["Chaîne fine",1,"Drip Drops"]]}},
- {id:"boss",t:"Chic & business",pal:[["Crème","#efe5d2"],["Vert sauge","#7b8f6a"],["Bordeaux","#7a1f2b"]],
-  L:{top:[["Blazer structuré",2,"Ferruccio Tucci"],["Chemisier en soie",2,"Nola"]],bot:[["Pantalon tailleur",2,"Ferruccio Tucci"],["Jupe crayon",2,"Nola"]],sho:[["Escarpins pointus",2,"Callus"],["Mules à talon",2,"Callus"]],acc:[["Sac structuré",2,"Ferruccio Tucci"],["Montre fine",2,"Ferruccio Tucci"]]},
-  J:{top:[["Costume deux pièces",2,"Ferruccio Tucci"],["Blazer droit",2,"Nola"],["Chemise blanche",1,"Suburban"]],bot:[["Pantalon à pli",2,"Nola"],["Chino ajusté",1,"Suburban"]],sho:[["Richelieus en cuir",2,"Callus"],["Mocassins",2,"Callus"]],acc:[["Montre de luxe",2,"Ferruccio Tucci"],["Pochette de costume",2,"Ferruccio Tucci"]]}},
- {id:"sport",t:"Sport",pal:[["Rose vif","#ff3d7f"],["Noir","#151515"],["Turquoise","#21c7bd"]],
-  L:{top:[["Maillot de foot",1,"Eris"],["Brassière de sport",1,"Alpha Sports"],["Veste de survêt",1,"Endzone"]],bot:[["Legging",1,"Alpha Sports"],["Jogging",1,"Endzone"]],sho:[["Running",1,"Podium Sports"],["Baskets de training",0,"WHS"]],acc:[["Casquette de sport",1,"Endzone"],["Sac banane",1,"Alpha Sports"]]},
-  J:{top:[["Maillot de football américain",2,"Endzone"],["Tee-shirt technique",1,"Alpha Sports"]],bot:[["Short de sport",1,"Alpha Sports"],["Jogging",1,"Endzone"]],sho:[["Running",1,"Podium Sports"]],acc:[["Bandeau",0,"Alpha Sports"],["Casquette",1,"Endzone"]]}},
- {id:"retro",t:"Rétro années 80",pal:[["Pêche","#ffb08a"],["Menthe","#9fe3cf"],["Blanc cassé","#f6efe3"]],
-  L:{top:[["Blouse à épaulettes",0,"Aline's Thrift Store"],["Body échancré",1,"Vice Style"]],bot:[["Jean taille haute",0,"Dr Froogal"],["Short en éponge",0,"Vice Style"]],sho:[["Sandales compensées",1,"WHS"],["Baskets en toile",0,"Flip Flop House"]],acc:[["Lunettes aviateur",0,"Coastal Souvenirs"],["Créoles",0,"Dr Froogal"]]},
-  J:{top:[["Chemise à fleurs",0,"Aline's Thrift Store"],["Veste de costume pastel",1,"Vice Style"],["Débardeur blanc",0,"Hamlet Thrift"]],bot:[["Pantalon en lin",1,"Vice Style"],["Jean délavé",0,"Dr Froogal"]],sho:[["Mocassins sans chaussettes",2,"Callus"],["Espadrilles",0,"Flip Flop House"]],acc:[["Lunettes aviateur",0,"Coastal Souvenirs"],["Montre dorée",1,"Dr Froogal"]]}},
- {id:"swamp",t:"Campagne & marais",pal:[["Olive","#5f6b3c"],["Brun","#6b4b2e"],["Orange chasse","#ff7a1a"]],
-  L:{top:[["Chemise à carreaux nouée",0,"Bargain World"],["Débardeur",0,"Hamlet Thrift"]],bot:[["Jean usé",0,"Bargain World"],["Short en jean",0,"Hamlet Thrift"]],sho:[["Bottes de cow-boy",1,"WHS"],["Bottes en caoutchouc",0,"Bargain World"]],acc:[["Casquette de pêcheur",0,"Bargain World"],["Bandana",0,"Bargain World"]]},
-  J:{top:[["Tenue de travail",0,"Big Shots (armurerie de Hamlet)"],["Chemise de chasse",1,"une armurerie de chasse"]],bot:[["Pantalon de travail",0,"Bargain World"],["Jean usé",0,"Hamlet Thrift"]],sho:[["Bottes de chasse",1,"WHS"]],acc:[["Casquette de pêche",0,"Bargain World"],["Gilet orange",1,"une armurerie de chasse"]]}}];
-const SLOTS=[["top","Haut"],["bot","Bas"],["sho","Chaussures"],["acc","Accessoire"]];
 const LOOKS=[
  ["Tenue Ferruccio Tucci Finery","Tenue complète de luxe pour Jason, chez Ferruccio Tucci.","2 899 $"],
  ["Tenue Stock 305","Chez Stock 305, à Stockyard (Édition Ultimate).","1 400 $"],
@@ -1114,6 +537,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const sp=(t,cls="")=>`<span class="sp ${cls}" role="button" tabindex="0" aria-label="Spoiler, touche pour révéler">${t}</span>`;
 const CHECK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const ck=(k,id,label)=>`<button class="ck" data-k="${k}" data-id="${esc(id)}" aria-pressed="${!!S[k][id]}" aria-label="${esc(label)}">${CHECK}</button>`;
+// Compteur qui défile jusqu'à sa valeur (comme un score de fin de mission).
+function animNum(el,v){
+  const from=+el.dataset.v||0;el.dataset.v=v;
+  if(from===v||matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=v;return}
+  const t0=performance.now(),d=700;
+  const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(v-from)*e);if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
 const money=n=>n.toLocaleString("fr-FR").replace(/ /g," ")+" $";
 const WHO={J:"Jason",L:"Lucia",JL:"Jason + Lucia"};
 const whoTag=w=>w?`<span class="who ${w==="JL"?"":w}">${WHO[w]}</span>`:"";
@@ -1190,36 +621,7 @@ function renderEnds(){
   $("#endList").innerHTML=ENDS.map(e=>`<li id="f-${e.id}">${ck("end",e.id,"Fin vue")}<div><span class="tag ${e.ok?"u":"n"}">${esc(e.g)}</span><h4 style="margin-top:6px">${sp(esc(e.t))}</h4><p style="margin:4px 0 0">${sp(esc(e.o))}</p><ul>${e.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></li>`).join("");
 }
 
-/* ---------------- TENUES ---------------- */
-let G={who:"L",sty:"night",bud:3,cur:null};
-const BUD=[[0,"Petit budget"],[1,"Moyen"],[2,"Luxe"],[3,"Peu importe"]];
-function renderGenOpts(){
-  $("#gWho").innerHTML=[["L","Lucia"],["J","Jason"],["D","Duo assorti"]].map(([v,l])=>`<button data-g="who" data-v="${v}" aria-pressed="${G.who===v}">${l}</button>`).join("");
-  const dots=cols=>`<span class="dots" aria-hidden="true">${cols.map(c=>`<i style="background:${c}"></i>`).join("")}</span>`;
-  $("#gSty").innerHTML=STY.map(s=>`<button data-g="sty" data-v="${s.id}" aria-pressed="${G.sty===s.id}">${dots(s.pal.map(c=>c[1]))}${esc(s.t)}</button>`).join("")+`<button data-g="sty" data-v="any" aria-pressed="${G.sty==="any"}">${dots(["#ff5470","#12a39b","#ffb81c"])}Surprise</button>`;
-  $("#gBud").innerHTML=BUD.map(([v,l])=>`<button data-g="bud" data-v="${v}" aria-pressed="${G.bud===v}">${l}</button>`).join("");
-}
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-function pickPiece(pool,bud){const f=bud===3?pool:pool.filter(p=>p[1]===bud);return pick(f.length?f:pool)}
-function genFor(st,who,pal){
-  return SLOTS.map(([k,lab],i)=>{const p=pickPiece(st[who][k],G.bud);const col=k==="top"?pal[0][0].toLowerCase():k==="bot"?pal[1][0].toLowerCase():"";return {lab,n:p[0]+(col?" · "+col:""),shop:p[2]}});
-}
-function generate(){
-  const st=G.sty==="any"?pick(STY):STY.find(s=>s.id===G.sty);
-  const pal=[...st.pal].sort(()=>Math.random()-.5);
-  const who=G.who==="D"?["L","J"]:[G.who];
-  G.cur={sty:st.t,pal:pal.map(p=>p[1]),parts:who.map(w=>({w,items:genFor(st,w,pal)}))};
-  showLook();$("#gSave").disabled=false;
-  const r=$("#gOut").getBoundingClientRect(),low=innerHeight-118;
-  if(r.bottom>low)window.scrollBy({top:Math.min(r.bottom-low,r.top-130),behavior:smooth()});
-}
-function showLook(){
-  const c=G.cur;if(!c){$("#gOut").innerHTML="";return}
-  $("#gOut").innerHTML=`<div class="look"><header><b>${esc(c.sty)}</b><span class="pal">${c.pal.map(h=>`<i style="background:${esc(h)}"></i>`).join("")}</span></header>${c.parts.map(p=>`${c.parts.length>1?`<div class="who2">${p.w==="L"?"Lucia":"Jason"}</div>`:""}<div class="pcs">${p.items.map(it=>`<div><small>${esc(it.lab)}</small>${esc(it.n)}<em>${esc(it.shop)}</em></div>`).join("")}</div>`).join("")}</div>`;
-}
-function renderFavs(){
-  $("#favList").innerHTML=S.favs.length?S.favs.map((f,i)=>`<li><div><b>${esc(f.sty)}</b> <span class="small mute">· ${f.parts.map(p=>p.w==="L"?"Lucia":"Jason").join(" + ")}</span><div class="small mute">${esc(f.parts.map(p=>p.items.map(x=>x.n+" ("+x.shop+")").join(", ")).join(" | "))}</div>${f.pal.length?`<span class="pal" aria-hidden="true">${f.pal.map(h=>`<i style="background:${esc(h)}"></i>`).join("")}</span>`:""}</div><button data-del="${i}" aria-label="Supprimer ce look"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/></svg></button></li>`).join(""):`<li class="mute" style="grid-template-columns:1fr">Aucun look gardé pour l'instant. Génère-en un et touche «&nbsp;Garder ce look&nbsp;».</li>`;
-}
+/* ---------------- TENUES REPÉRÉES (onglet Boutiques) ---------------- */
 function renderLooks(){
   $("#lookList").innerHTML=LOOKS.map((l,i)=>`<li id="k${i}"><b>${esc(l[0])}</b>${l[2]?` <span class="price">${esc(l[2])}</span>`:""}<div class="small mute">${esc(l[1])}</div></li>`).join("");
 }
@@ -1227,7 +629,7 @@ function renderLooks(){
 /* ---------------- BOUTIQUES ---------------- */
 const byCounty=(rows,fn)=>{const o={};rows.forEach(r=>{(o[r.cty]=o[r.cty]||[]).push(r)});return Object.keys(o).map(k=>`<div class="grp"><h4>Comté de ${esc(k)}</h4><ul class="sl">${o[k].map(fn).join("")}</ul></div>`).join("")};
 function renderShops(){
-  $("#cloPane").innerHTML=CLO.map((g,gi)=>`<section class="grp" data-grp><h4 style="font-size:15px;color:var(--ink)">${esc(g.g)} · ${g.l.length}</h4><ul class="sl">${g.l.map((s,i)=>`<li id="c${gi}-${i}" data-s="${esc(norm(s.join(" ")+" "+g.g))}"><b>${esc(s[0])}</b><span class="a">${esc(s[1]||"Emplacement à préciser")} · ${esc(s[2])}</span><span class="r">${PRICE[s[0]]?esc(PRICE[s[0]]):""}</span></li>`).join("")}</ul></section>`).join("")+`<p class="note">67 boutiques de vêtements au total. Certaines Ammu-Nation et garages de mods vendent aussi des vêtements.</p>`;
+  $("#cloPane").innerHTML=CLO.map((g,gi)=>`<section class="grp" data-grp><h4 style="font-size:15px;color:var(--ink)">${esc(g.g)} · ${g.l.length}</h4><ul class="sl">${g.l.map((s,i)=>`<li id="c${gi}-${i}" data-s="${esc(norm(s.join(" ")+" "+g.g))}"><b>${esc(s[0])}</b><span class="a">${esc(s[1]||"Emplacement à préciser")} · ${esc(s[2])}</span><span class="r">${PRICE[s[0]]?esc(PRICE[s[0]]):""}</span></li>`).join("")}</ul></section>`).join("")+`<p class="note">67 boutiques de vêtements au total. Certaines Ammu-Nation et garages de mods vendent aussi des vêtements.</p><div class="card"><h3>Tenues repérées en boutique</h3><ul class="ll" id="lookList"></ul><p class="small mute" style="margin:8px 0 0">Prix relevés en jeu par la communauté&nbsp;; ils peuvent varier.</p></div><div class="card"><h3>Astuces de style</h3><ul><li>Pendant un braquage, la police retient ta tenue&nbsp;: garde une tenue de rechange dans le coffre.</li><li>Les maillots de bain de Lucia se composent pièce par pièce chez <b>De'luge Swimwear</b> (Ocean Beach, à l'étage).</li><li>18 salons de coiffure et 3 salons de tatouage&nbsp;: The Inked Mermaid (Key Lento), Cross My Heart Tattoos (Vice City) et Electric Fang (Stockyard, Édition Ultimate).</li><li>Les magazines de tatouages et les montres de luxe se scannent avec WAiNK et débloquent des styles (70 sur 79 pour le 100&nbsp;%).</li></ul></div>`;
   $("#shoPane").innerHTML=`<ul class="sl" style="margin-top:12px">${SHO.map((s,i)=>`<li id="h${i}" data-s="${esc(norm(s.join(" ")))}"><b>${esc(s[0])}</b><span class="a">${esc(s[1])} · ${esc(s[2])}</span><span class="r mute">${esc((SHOTYPE[s[0]]||"").split(":")[0])}</span></li>`).join("")}</ul><div class="card"><h3>Quelle enseigne&nbsp;?</h3><ul class="facts">${Object.entries(SHOTYPE).map(([k,v])=>`<li><b>${esc(k)}</b> — ${esc(v.split(": ")[1]||v)}</li>`).join("")}</ul></div>`;
   $("#gunPane").innerHTML=byCounty(GUN.map(g=>({n:g[0],t:g[1],cty:g[2],a:g[3]})),(g,i)=>`<li id="g-${esc(g.n.replace(/\W+/g,""))}-${esc(g.cty)}" data-s="${esc(norm(g.n+" "+g.a+" "+g.cty+" "+TIERFR[g.t]))}"><b>${esc(g.n)}</b><span class="a">${esc(g.a||"Comté de "+g.cty)}</span><span class="r"><span class="tier ${g.t}">${TIERFR[g.t]}</span></span></li>`)+`<div class="card"><h3>Les 4 types d'armurerie</h3><ul class="facts"><li><b>Limitée</b>&nbsp;: la toute première (chap. 1).</li><li><b>Standard</b>&nbsp;: armes, munitions et équipement courants&nbsp;; tous les prêteurs sur gages.</li><li><b>Étendue</b>&nbsp;: les seules avec mitrailleuses, fusils de sniper, lance-grenades et lance-roquettes.</li><li><b>Chasse</b>&nbsp;: armes et équipement de chasse.</li></ul><p class="small mute" style="margin:6px 0 0">Chaque Ammu-Nation vend au moins une variante d'arme unique.</p></div>`;
   const spent=GAR.reduce((a,g)=>a+(S.gar[g[0]]?g[3]:0),0);
@@ -1276,13 +678,20 @@ function setCnt(k,v){
 }
 let lastNx=null; // prochaine mission affichée sur l'accueil : la carte n'est redessinée que si elle change
 function updateStats(){
-  const done=MIS.filter(m=>S.done[m[0]]).length,pct=Math.round(done/91*100);
-  $("#ringPct").textContent=pct+" %";
-  $("#ringArc").setAttribute("stroke-dasharray",(pct/100*314.16).toFixed(1)+" 400");$("#ringArc").setAttribute("stroke-opacity",done?1:0);
-  $("#ringBox").setAttribute("aria-label","Histoire terminée à "+pct+" %");
+  const done=MIS.filter(m=>S.done[m[0]]).length;
   const secN=SEC.filter(s=>S.sec[s.id]).length,endN=ENDS.filter(e=>S.end[e.id]).length,garN=GAR.filter(g=>S.gar[g[0]]).length;
-  // Les quatre tuiles servent aussi de raccourcis : data-go = vue:sous-onglet:repère.
-  $("#stats").innerHTML=[[done+"/91","missions","missions:story"],[secN+"/"+SEC.length,"secrets","missions:hidden"],[endN+"/8","fins vues","fins::endCard"],[garN+"/8","garages","boutiques:car:garCard"]].map(([b,l,to])=>`<button class="stat" data-go="${to}" aria-label="${b} ${l} : ouvrir"><b>${b}</b><span>${l}</span></button>`).join("");
+  const sideAll=SIDE.reduce((a,g)=>a+g.i.length,0)+OPT.reduce((a,g)=>a+g.i.length,0),sideN=Object.keys(S.side).length;
+  const colNeed=CNT.reduce((a,c)=>a+c[2],0),colN=CNT.reduce((a,c)=>a+Math.min(S.cnt[c[0]]||0,c[2]),0);
+  // Une ligne par catégorie : [nombre, total, libellé, raccourci]. Le score global est la moyenne des catégories.
+  const CAT=[[done,91,"Histoire","missions:story"],[sideN,sideAll,"Secondaires","missions:side"],[secN,SEC.length,"Secrets","missions:hidden"],[endN,8,"Fins vues","fins::endCard"],[garN,8,"Garages","boutiques:car:garCard"],[colN,colNeed,"Collections","accueil::goals"]];
+  const pct=Math.round(CAT.reduce((a,c)=>a+c[0]/c[1],0)/CAT.length*100);
+  const pe=$("#ringPct");animNum(pe,pct);
+  $("#ringBox").setAttribute("aria-label","Avancement global : "+pct+" %");
+  $("#scoreBar").innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<Math.round(pct/5)?"on":""}" style="--i:${i}"></i>`).join("");
+  $("#stats").innerHTML=CAT.map(([n,t,l,to],i)=>{const r=t?n/t:0,full=n>=t;return `<button class="rg${full?" full":""}" data-go="${to}" style="--i:${i}" aria-label="${l} : ${n} sur ${t}. Ouvrir"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="tr"/><circle cx="22" cy="22" r="18" class="ar" pathLength="100" style="stroke-dasharray:${(r*100).toFixed(1)} 100${r?"":";opacity:0"}"/></svg><b>${Math.round(r*100)}<small>%</small></b><span>${l}</span><em>${n}/${t}</em></button>`}).join("");
+  // Le meilleur coup : la collection la plus proche de son objectif (comme « l'action la plus rentable »).
+  const close=CNT.map(c=>({c,v:S.cnt[c[0]]||0})).filter(x=>x.v<x.c[2]).sort((a,b)=>(b.v/b.c[2])-(a.v/a.c[2])||(a.c[2]-a.v)-(b.c[2]-b.v))[0];
+  $("#bestMove").innerHTML=close?`<button class="bm" data-go="accueil::n-${close.c[0]}"><span class="bk">Le plus proche du 100&nbsp;%</span><b>${esc(close.c[1])}</b><span class="bl">Il t'en manque ${close.c[2]-close.v} pour l'objectif (${close.v}/${close.c[2]})</span><span class="ba" aria-hidden="true">›</span></button>`:`<p class="bm ok">Toutes les collections ont atteint leur objectif.</p>`;
   const nx=MIS.find(m=>!S.done[m[0]]);
   $("#heroLine").textContent=done===0?"Ta cavale, mission par mission.":done===91?"Histoire bouclée. Reste le 100 %.":"Chapitre "+chOf(nx[0])+" en cours.";
   if(lastNx!==(nx?nx[0]:0)){
@@ -1318,14 +727,11 @@ function paintTools(){
 function applyPrefs(){
   document.body.classList.toggle("reveal",!!S.reveal);document.body.classList.toggle("hidedone",!!S.hide);
   $("#swReveal").setAttribute("aria-pressed",!!S.reveal);$("#swHide").setAttribute("aria-pressed",!!S.hide);$("#hideQuick").setAttribute("aria-pressed",!!S.hide);
-  // Apparence : « auto » laisse faire l'appareil, sinon on force le thème clair ou sombre.
-  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",S.theme);
-  $$("[data-th]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.th===S.theme));
 }
-function renderAll(){lastNx=null;renderStory();renderSide();renderHidden();renderSim();renderEnds();renderGenOpts();renderFavs();renderLooks();renderShops();renderCounters();updateStats();applyPrefs();filterShops();}
+function renderAll(){lastNx=null;renderStory();renderSide();renderHidden();renderSim();renderEnds();renderShops();renderLooks();renderCounters();updateStats();applyPrefs();filterShops();}
 
 /* ---------------- NAVIGATION ---------------- */
-const VIEWS=["accueil","missions","fins","tenues","boutiques"];
+const VIEWS=["accueil","missions","fins","boutiques"];
 const smooth=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
 let cur="accueil";const pos={}; // onglet affiché, et hauteur où l'on s'était arrêté dans chaque onglet
 function show(v){
@@ -1333,7 +739,11 @@ function show(v){
   if(v!==cur){pos[cur]=window.scrollY;cur=v}
   $$(".view").forEach(s=>s.hidden=s.dataset.v!==v);
   $$(".tabs a").forEach(a=>{if(a.dataset.tab===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  placeGlide();
 }
+// Le repère lumineux de la barre d'onglets glisse sous l'onglet ouvert.
+function placeGlide(){const a=$(`.tabs a[data-tab="${cur}"]`),g=$(".tabs .glide");if(!a||!g)return;g.style.width=a.offsetWidth+"px";g.style.transform=`translateX(${a.offsetLeft}px)`}
+addEventListener("resize",placeGlide);
 function setSeg(key){
   const [v,g]=key.split(":");
   $$(`[data-seg^="${v}:"]`).forEach(b=>{
@@ -1375,8 +785,7 @@ function buildIdx(){
   GUN.forEach(g=>IDX.push({k:"Armurerie · "+TIERFR[g[1]],t:g[0],d:g[3]||"Comté de "+g[2],s:norm(g.join(" ")+" armes ammu-nation"),v:"boutiques",g:"gun",id:"g-"+g[0].replace(/\W+/g,"")+"-"+g[2]}));
   MOD.forEach((m,i)=>IDX.push({k:"Garage de mods",t:m[0],d:m[1]+" · "+m[2],s:norm(m.join(" ")+" mods tuning"),v:"boutiques",g:"car",id:"d"+i}));
   GAR.forEach(g=>IDX.push({k:"Garage à acheter",t:g[1],d:g[2]+" · "+money(g[3]),s:norm(g[1]+" "+g[2]+" garage"),v:"boutiques",g:"car",id:"r-"+g[0]}));
-  LOOKS.forEach((l,i)=>IDX.push({k:"Look",t:l[0],d:l[2]||"",s:norm(l[0]+" "+l[1]+" tenue look"),v:"tenues",id:"k"+i}));
-  STY.forEach(s=>IDX.push({k:"Style de tenue",t:s.t,d:"Ouvre le générateur",s:norm(s.t+" tenue style"),v:"tenues",sty:s.id}));
+  LOOKS.forEach((l,i)=>IDX.push({k:"Tenue en boutique",t:l[0],d:l[2]||"",s:norm(l[0]+" "+l[1]+" tenue look vetements"),v:"boutiques",g:"clo",id:"k"+i}));
   CNT.forEach(([k,n])=>IDX.push({k:"Collection 100 %",t:n,d:"",s:norm(n+" 100 collection"),v:"accueil",id:"n-"+k}));
 }
 const SUGG=["Nola","Mendez","bunker","7304","Capri","garage"]; // idées à toucher quand le champ est vide
@@ -1412,22 +821,15 @@ document.addEventListener("click",e=>{
   if(o){S.sim[o.dataset.o]=isNaN(+o.dataset.v)?o.dataset.v:+o.dataset.v;save();renderSim();return}
   const sg=t.closest("[data-seg]");
   if(sg){setSeg(sg.dataset.seg);return}
-  const gb=t.closest("[data-g]");
-  if(gb){const f=gb.dataset.g;G[f]=f==="bud"?+gb.dataset.v:gb.dataset.v;renderGenOpts();return}
   const c=t.closest("[data-c]");
   if(c){setCnt(c.dataset.c,(S.cnt[c.dataset.c]||0)+ +c.dataset.d);return}
   const cv=t.closest("[data-cv]");
   if(cv){openNum(cv.dataset.cv);return}
-  const d=t.closest("[data-del]");
-  if(d){const i=+d.dataset.del,old=S.favs[i];S.favs.splice(i,1);save();renderFavs();
-    toast("Look supprimé.",{label:"Annuler",fn:()=>{S.favs.splice(Math.min(i,S.favs.length),0,old);save();renderFavs()}});return}
   const r=t.closest("[data-r]");
-  if(r){const x=IDX[+r.dataset.r];closeSearch();if(x.sty){G.sty=x.sty;renderGenOpts();go("tenues")}else go(x.v,x.g,x.id);return}
+  if(r){const x=IDX[+r.dataset.r];closeSearch();go(x.v,x.g,x.id);return}
   // Raccourcis (tuiles de l'accueil, « Voir la liste »…) : data-go = vue:sous-onglet:repère.
   const g=t.closest("[data-go]");
   if(g){const [v,seg,id]=g.dataset.go.split(":");go(v,seg,id);return}
-  const th=t.closest("[data-th]");
-  if(th){S.theme=th.dataset.th;save();applyPrefs();return}
   const h=t.closest("[data-hello]");
   if(h){S.reveal=h.dataset.hello==="all";save();applyPrefs();toast("C'est noté. Ça se change dans Réglages.");return}
   const q=t.closest("[data-q]");
@@ -1442,8 +844,6 @@ document.addEventListener("keydown",e=>{
 $("#pj").addEventListener("change",e=>{S.sim.pj=+e.target.value;save();renderSim()});
 $("#pl").addEventListener("change",e=>{S.sim.pl=+e.target.value;save();renderSim()});
 $("#predBtn").addEventListener("click",()=>$("#simRes").scrollIntoView({block:"center",behavior:smooth()}));
-$("#gGo").addEventListener("click",generate);
-$("#gSave").addEventListener("click",()=>{if(!G.cur)return;S.favs.unshift(JSON.parse(JSON.stringify(G.cur)));S.favs=S.favs.slice(0,40);save();renderFavs();$("#gSave").disabled=true;$("#gSave").textContent="Look gardé";setTimeout(()=>{$("#gSave").textContent="Garder ce look"},1500)});
 $("#swReveal").addEventListener("click",()=>{S.reveal=!S.reveal;save();applyPrefs()});
 const toggleHide=()=>{S.hide=!S.hide;save();applyPrefs()};
 $("#swHide").addEventListener("click",toggleHide);
@@ -1452,7 +852,7 @@ $("#resetBtn").addEventListener("click",()=>{$("#dlg").hidden=false;$("#dlgNo").
 $("#dlgNo").addEventListener("click",()=>{$("#dlg").hidden=true});
 $("#dlgYes").addEventListener("click",()=>{
   // On garde l'ancienne progression en mémoire le temps du message, pour pouvoir annuler. L'apparence choisie est conservée.
-  const old=S;S=blank();S.theme=old.theme;save();$("#dlg").hidden=true;G.cur=null;showLook();renderAll();
+  const old=S;S=blank();save();$("#dlg").hidden=true;renderAll();
   toast("Tout est remis à zéro.",{label:"Annuler",ms:10000,fn:()=>{S=old;save();renderAll();toast("Progression retrouvée.")}});
 });
 // Message bref en bas d'écran. act={label,fn,ms} ajoute un bouton (Annuler, Tout cocher…) et laisse plus de temps pour le toucher.
@@ -1508,7 +908,7 @@ $("#bkNo").addEventListener("click",()=>{$("#bk").hidden=true});
 $("#bkYes").addEventListener("click",()=>{
   const d=readCode($("#bkTxt").value);
   if(!d){$("#bkErr").textContent="Ce code n'est pas valide. Vérifie qu'il commence par "+PFX+" et qu'il est complet.";return}
-  const old=S;S=d;save();$("#bk").hidden=true;G.cur=null;showLook();renderAll();
+  const old=S;S=d;save();$("#bk").hidden=true;renderAll();
   toast("Progression restaurée.",{label:"Annuler",ms:10000,fn:()=>{S=old;save();renderAll();toast("Restauration annulée.")}});
 });
 $("#openSearch").addEventListener("click",openSearch);
