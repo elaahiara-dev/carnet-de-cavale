@@ -89,7 +89,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .h-k{display:block;font:700 10.5px Inter,sans-serif;letter-spacing:.2em;color:var(--pink);margin-bottom:4px}
 .intro{margin:-2px 0 8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.row.eq>*{flex:1 1 0}
-.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:10px;border:0;background:#fff;color:#0c0912;font:800 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;text-decoration:none;transition:transform .12s,filter .2s}
+/* Un bouton n'est jamais plus étroit que son texte : s'il manque de place, il passe à la ligne. */
+.btn{white-space:nowrap;min-width:max-content;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:10px;border:0;background:#fff;color:#0c0912;font:800 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;text-decoration:none;transition:transform .12s,filter .2s}
 .btn:active{transform:scale(.97)}
 .btn.alt{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
 .btn.teal{background:var(--grad);color:#fff}
@@ -139,6 +140,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 /* réglages */
 .set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .set:first-of-type{border-top:0}
+.set>.btn{flex:none;padding:0 14px}
+.set .small,.intro{text-wrap:pretty}
 .sw{position:relative;width:54px;height:32px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.1);cursor:pointer;flex:none;transition:background .25s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:5px;background:#fff;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
 .sw[aria-pressed=true]{background:var(--grad);border-color:transparent}.sw[aria-pressed=true]::after{transform:translateX(22px)}
@@ -277,9 +280,9 @@ select{width:100%;min-height:46px;border-radius:9px;border:1px solid var(--line)
 .dlg h3{font-size:24px}
 .dlg textarea,.dlg input{width:100%;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px Inter,sans-serif;padding:10px 12px}
 .dlg input{font:400 30px Anton,sans-serif;text-align:center;min-height:60px}
-.toast{position:fixed;left:50%;bottom:calc(var(--tab) + 22px + env(safe-area-inset-bottom));z-index:80;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:min(92vw,480px);padding:12px 16px;border-radius:12px;background:#fff;color:#0c0912;font-weight:600;font-size:14px;box-shadow:0 14px 40px -10px #000;animation:toast .35s cubic-bezier(.3,1.4,.5,1)}
+.toast{position:fixed;left:50%;bottom:calc(var(--tab) + 22px + env(safe-area-inset-bottom));z-index:80;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:min(92vw,480px);padding:12px 16px;border-radius:12px;background:#fff;color:#0c0912;font-weight:600;font-size:14px;box-shadow:0 14px 40px -10px #000;animation:toast .35s cubic-bezier(.3,1.4,.5,1)}
 @keyframes toast{from{opacity:0;transform:translate(-50%,16px)}}
-.toast button{border:0;background:#0c0912;color:#fff;border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.toast button{border:0;background:#0c0912;color:#fff;border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer;white-space:nowrap;flex:none}
 
 /* ---------- iPad ---------- */
 @media (min-width:760px){

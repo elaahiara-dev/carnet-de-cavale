@@ -1,6 +1,11 @@
 # Historique des versions
 
-## Prochaine version
+## 1.2.1
+
+- Correction : « Copier ma sauvegarde », « Remettre à zéro » et « Tout cocher » ne débordent plus de leur bouton.
+- Contrôle automatique des débordements de texte sur 10 tailles d'écran (`scripts/ui-fit.mjs`).
+
+## Version 1.2.0
 
 ### Refonte « Menu pause »
 Mêmes contenus (missions, fins, boutiques, objectif 100 %), nouvelle présentation inspirée des menus du jeu. Les sauvegardes existantes sont reprises telles quelles.
