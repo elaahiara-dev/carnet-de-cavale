@@ -16,7 +16,7 @@ mkdirSync('shots',{recursive:true});
 // Mesure le texte réel (Range) et le compare à l'intérieur de la case, avec au moins 4 px de marge de chaque côté.
 const audit=()=>{
   const bad=[],W=document.documentElement.clientWidth;
-  const boxes='button,select,.tag,.who,.g,.tier,.nb,.codes,.lvl div,.prof div,.tabs a,.card,.sl li,.ml li,.toast,.dlg>div,.rg,.score';
+  const boxes='button,select,.tag,.who,.g,.tier,.nb,.codes,.lvl div,.prof div,.tabs a,.card,.sl li,.ml li,.toast,.dlg>div,.rg,.score,.fanfare>div';
   if(document.documentElement.scrollWidth>W+1)bad.push('la page défile sur le côté');
   const shown=e=>e.checkVisibility?e.checkVisibility():e.offsetParent!==null;
   for(const el of document.querySelectorAll(boxes)){
@@ -65,7 +65,8 @@ try{
         await check(s||t);
         if(w===375)await page.screenshot({path:`shots/fit-${(s||t).replace(':','-')}.png`,fullPage:true});
       }
-      if(t==='missions'){await click('[data-seg="missions:story"]');await click('#m20 .ck');await check('message après une mission');}
+      if(t==='missions'){await click('[data-seg="missions:story"]');await click('#m20 .ck');await check('message après une mission');
+        for(const c of [1,3,4]){await page.evaluate(c=>{const t={1:22,3:59,4:84}[c],a={1:1,3:34,4:60}[c];for(let i=a;i<=t;i++){const k=document.querySelector('#m'+i+' .ck');if(k.getAttribute('aria-pressed')==='true')k.click();}for(let i=1;i<=t;i++){const k=document.querySelector('#m'+i+' .ck');if(k.getAttribute('aria-pressed')!=='true')k.click();}},c);await page.locator('#fanfare').waitFor({state:'visible'});await check('chapitre '+c+' bouclé');await click('#fanfare');}}
       if(t==='fins')for(const o of await page.locator('#v-fins .opts button').all()){if(await o.count()){await o.evaluate(e=>e.click());await check('fins, choix');}}
       if(t==='boutiques'){await page.locator('#shopFind').fill('zzzz');await check('filtre vide');}
     }
