@@ -27,9 +27,10 @@
 
 <!-- ===================== ACCUEIL ===================== -->
 <section class="view" id="v-accueil" data-v="accueil">
-  <div class="hero">
-    <div class="sunset" aria-hidden="true"><i class="sun"></i><i class="sea"></i>
-      <svg class="palms" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice"><defs><g id="palm"><path d="M0 0c3-30 4-58 14-86" stroke="#0c0912" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M14-86c-14-10-34-8-46 4 16-4 30-2 42 2M14-86c-6-16-24-24-40-20 14 4 26 10 36 22M14-86c10-14 30-16 44-8-16 0-28 4-40 12M14-86c16-4 34 6 40 22-12-10-26-14-38-16M14-86c2-18 14-28 28-30-8 8-14 18-24 34" fill="#0c0912"/></g></defs><use href="#palm" transform="translate(20 124) scale(.62)"/><use href="#palm" transform="translate(58 126) scale(.44)"/><use href="#palm" transform="translate(330 124) scale(-.8 .8)"/><use href="#palm" transform="translate(382 128) scale(-1 1)"/></svg>
+  <div class="hero" id="hero">
+    <div class="sunset" aria-hidden="true"><i class="stars"></i><i class="sun"></i><i class="sea"></i>
+      <svg class="palms l" viewBox="0 0 120 120"><defs><g id="palm"><path d="M0 0c3-30 4-58 14-86" stroke="#0c0912" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M14-86c-14-10-34-8-46 4 16-4 30-2 42 2M14-86c-6-16-24-24-40-20 14 4 26 10 36 22M14-86c10-14 30-16 44-8-16 0-28 4-40 12M14-86c16-4 34 6 40 22-12-10-26-14-38-16M14-86c2-18 14-28 28-30-8 8-14 18-24 34" fill="#0c0912"/></g></defs><use href="#palm" transform="translate(20 124) scale(.62)"/><use href="#palm" transform="translate(58 126) scale(.44)"/></svg>
+      <svg class="palms r" viewBox="280 0 120 120"><use href="#palm" transform="translate(330 124) scale(-.8 .8)"/><use href="#palm" transform="translate(382 128) scale(-1 1)"/></svg>
     </div>
     <div class="wrap over">
       <p class="kick">Ton 100&nbsp;%</p>
@@ -39,14 +40,13 @@
     </div>
   </div>
   <div class="wrap">
-    <div class="rings" id="stats"></div>
-
     <!-- Première ouverture seulement : explique le flou et laisse choisir. Disparaît dès qu'on a touché à quelque chose. -->
     <div class="card hello" id="hello" hidden>
       <h3>Bienvenue à Leonida</h3>
       <p>Coche tes missions au fil de la cavale, l'appli fait les comptes. Les spoilers sont floutés&nbsp;: touche un texte flouté pour le lire.</p>
       <div class="row eq"><button class="btn" data-hello="blur">Garder le flou</button><button class="btn alt" data-hello="all">Tout afficher</button></div>
     </div>
+    <div class="rings" id="stats"></div>
 
     <div class="card now">
       <h3><span class="h-k">À faire maintenant</span>Prochaine mission</h3>
@@ -60,7 +60,7 @@
       <ul class="warn">
         <li data-m="20"><i>!</i><div><b>Tourist Trap</b> (chap. 1) est un point de non-retour&nbsp;: tu perds l'accès à la maison de Jason et le cash en poche. Dépose ton argent sur BuckMe avant.</div></li>
         <li data-m="33"><i>!</i><div><b>Checking Out</b> (chap. 2) ferme le motel pour de bon. Sauvegarde avant, idéalement avec 15&nbsp;000&nbsp;$ ou plus.</div></li>
-        <li data-m="90"><i>!</i><div>Avant <b>Protective Custody</b> (chap. 5), fais une sauvegarde manuelle&nbsp;: c'est là que se joue ta fin.</div></li>
+        <li data-m="90"><i>!</i><div>Avant la <b>mission 90</b> (chap. 5), fais une sauvegarde manuelle&nbsp;: c'est là que se joue ta fin.</div></li>
         <li><i>♥</i><div>La fin dépend de la relation Jason/Lucia, de leurs profils criminels et de l'épargne familiale. Prépare-les dès le chapitre 1 (onglet <a href="#fins">Fins</a>).</div></li>
       </ul>
     </div>
@@ -225,8 +225,9 @@
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<!-- ===================== DESIGN 1.1 : couche de finition ===================== -->
-<!-- ===================== FINITION : dernière couche, par-dessus le design 1.1 ===================== -->
+<!-- Bandeau plein écran quand un chapitre est bouclé. Se ferme tout seul ou d'un toucher. -->
+<div class="fanfare" id="fanfare" role="status" hidden></div>
+
 <script>
 {
 /* ---------------- DONNÉES ---------------- */
@@ -533,7 +534,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 // Minuscules sans accents : sert à la recherche et au filtre des boutiques.
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 // Échappe le HTML. Au passage, espace insécable de la typographie française : avant « : ; ? ! % $ », dans les guillemets et dans les milliers.
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])).replace(/ ([:;?!»%$])/g,"&nbsp;$1").replace(/« /g,"«&nbsp;").replace(/(\d) (?=\d{3}(?!\d))/g,"$1&nbsp;");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])).replace(/ ([:;?!»%$])/g,"&nbsp;$1").replace(/« /g,"«&nbsp;").replace(/(\d) (?=\d{3}(?!\d)|(?:h|min|km|places?)(?![\wÀ-ÿ]))/g,"$1&nbsp;");
 const sp=(t,cls="")=>`<span class="sp ${cls}" role="button" tabindex="0" aria-label="Spoiler, touche pour révéler">${t}</span>`;
 const CHECK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const ck=(k,id,label)=>`<button class="ck" data-k="${k}" data-id="${esc(id)}" aria-pressed="${!!S[k][id]}" aria-label="${esc(label)}">${CHECK}</button>`;
@@ -686,9 +687,10 @@ function updateStats(){
   const CAT=[[done,91,"Histoire","missions:story"],[sideN,sideAll,"Secondaires","missions:side"],[secN,SEC.length,"Secrets","missions:hidden"],[endN,8,"Fins vues","fins::endCard"],[garN,8,"Garages","boutiques:car:garCard"],[colN,colNeed,"Collections","accueil::goals"]];
   const pct=Math.round(CAT.reduce((a,c)=>a+c[0]/c[1],0)/CAT.length*100);
   const pe=$("#ringPct");animNum(pe,pct);
+  $("#hero").style.setProperty("--p",pct/100); // le soleil se lève à mesure que le score monte
   $("#ringBox").setAttribute("aria-label","Avancement global : "+pct+" %");
   $("#scoreBar").innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<Math.round(pct/5)?"on":""}" style="--i:${i}"></i>`).join("");
-  $("#stats").innerHTML=CAT.map(([n,t,l,to],i)=>{const r=t?n/t:0,full=n>=t;return `<button class="rg${full?" full":""}" data-go="${to}" style="--i:${i}" aria-label="${l} : ${n} sur ${t}. Ouvrir"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="tr"/><circle cx="22" cy="22" r="18" class="ar" pathLength="100" style="stroke-dasharray:${(r*100).toFixed(1)} 100${r?"":";opacity:0"}"/></svg><b>${Math.round(r*100)}<small>%</small></b><span>${l}</span><em>${n}/${t}</em></button>`}).join("");
+  $("#stats").innerHTML=CAT.map(([n,t,l,to],i)=>{const r=t?n/t:0,full=n>=t;return `<button class="rg${full?" full":""}" data-go="${to}" style="--i:${i}" aria-label="${l} : ${n} sur ${t}. Ouvrir"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="tr"/><circle cx="22" cy="22" r="18" class="ar" pathLength="100" style="stroke-dasharray:${(r*100).toFixed(1)} 100${r?"":";opacity:0"}"/></svg><b>${Math.round(r*100)}<small>%</small></b><span>${l}</span><em>${n}/${t.toLocaleString("fr-FR")}</em></button>`}).join("");
   // Le meilleur coup : la collection la plus proche de son objectif (comme « l'action la plus rentable »).
   const close=CNT.map(c=>({c,v:S.cnt[c[0]]||0})).filter(x=>x.v<x.c[2]).sort((a,b)=>(b.v/b.c[2])-(a.v/a.c[2])||(a.c[2]-a.v)-(b.c[2]-b.v))[0];
   $("#bestMove").innerHTML=close?`<button class="bm" data-go="accueil::n-${close.c[0]}"><span class="bk">Le plus proche du 100&nbsp;%</span><b>${esc(close.c[1])}</b><span class="bl">Il t'en manque ${close.c[2]-close.v} pour l'objectif (${close.v}/${close.c[2]})</span><span class="ba" aria-hidden="true">›</span></button>`:`<p class="bm ok">Toutes les collections ont atteint leur objectif.</p>`;
@@ -788,7 +790,7 @@ function buildIdx(){
   LOOKS.forEach((l,i)=>IDX.push({k:"Tenue en boutique",t:l[0],d:l[2]||"",s:norm(l[0]+" "+l[1]+" tenue look vetements"),v:"boutiques",g:"clo",id:"k"+i}));
   CNT.forEach(([k,n])=>IDX.push({k:"Collection 100 %",t:n,d:"",s:norm(n+" 100 collection"),v:"accueil",id:"n-"+k}));
 }
-const SUGG=["Nola","Mendez","bunker","7304","Capri","garage"]; // idées à toucher quand le champ est vide
+const SUGG=["Nola","bunker","phare","Kenton","Capri","garage"]; // idées à toucher quand le champ est vide (jamais un code ni un élément de la fin)
 function doSearch(){
   const q=norm($("#q").value.trim());
   const out=$("#sres");
@@ -839,7 +841,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{
   if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("sp")){e.preventDefault();e.target.classList.add("on")}
   if(e.key==="Enter"&&e.target.id==="numIn"){e.preventDefault();$("#numYes").click()}
-  if(e.key==="Escape"){if(!$("#search").hidden)closeSearch();for(const id of ["dlg","bk","num"])$("#"+id).hidden=true}
+  if(e.key==="Escape"){if(!$("#search").hidden)closeSearch();hideFanfare();for(const id of ["dlg","bk","num"])$("#"+id).hidden=true}
 });
 $("#pj").addEventListener("change",e=>{S.sim.pj=+e.target.value;save();renderSim()});
 $("#pl").addEventListener("change",e=>{S.sim.pl=+e.target.value;save();renderSim()});
@@ -879,9 +881,18 @@ function afterMission(n){
     return;
   }
   const c=CHAP.find(c=>n>=c.a&&n<=c.b);
-  if(MIS.every(m=>S.done[m[0]]))toast("Histoire bouclée. Reste le 100 %.");
-  else if(MIS.every(m=>m[0]<c.a||m[0]>c.b||S.done[m[0]]))toast("Chapitre "+c.n+" bouclé.");
+  if(MIS.every(m=>S.done[m[0]]))fanfare("Histoire bouclée","91 sur 91","Reste le 100 %.");
+  else if(MIS.every(m=>m[0]<c.a||m[0]>c.b||S.done[m[0]]))fanfare("Chapitre "+c.n+" bouclé",c.t,(c.b-c.a+1)+" missions cochées");
 }
+// Bandeau de fin de chapitre.
+let fanT=null;
+function hideFanfare(){clearTimeout(fanT);$("#fanfare").hidden=true}
+function fanfare(top,title,sub){
+  hideToast();
+  const el=$("#fanfare");el.innerHTML=`<div><small>${esc(top)}</small><b>${esc(title)}</b><span>${esc(sub)}</span></div>`;
+  el.hidden=false;clearTimeout(fanT);fanT=setTimeout(hideFanfare,2800);
+}
+$("#fanfare").addEventListener("click",hideFanfare);
 // Saisie directe d'un compteur du 100 %.
 let numK=null;
 function openNum(k){

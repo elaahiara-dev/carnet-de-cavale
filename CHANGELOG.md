@@ -1,6 +1,22 @@
 # Historique des versions
 
-## Prochaine version
+## 1.3.0
+
+Mêmes contenus, même style « Menu pause », sauvegardes reprises telles quelles.
+
+- **Accueil** : le soleil se lève à mesure que le score monte (à moitié dans l'eau à 0 %, entier à 100 %), étoiles, reflet sur la mer et palmiers qui bougent. Le score ne se confond plus avec le soleil.
+- **Première ouverture** : le choix du flou est visible tout de suite, au-dessus des anneaux.
+- **Chapitre bouclé** : grand bandeau animé à la place du petit message.
+- **0 spoil** : la recherche ne propose plus un code secret ni un personnage lié à la fin ; l'accueil ne nomme plus la mission 90.
+- **iPad** : accueil en vraie grille (plus de trous ni de cartes décalées), palmiers entiers, missions, boutiques et fins sur deux colonnes.
+- **Corrections** : flèche des chapitres à sa place, espace entre le nom de la mission et le personnage, suggestions de recherche à leur largeur, moins de mots seuls en fin de texte, boutons d'au moins 44 px.
+
+## 1.2.1
+
+- Correction : « Copier ma sauvegarde », « Remettre à zéro » et « Tout cocher » ne débordent plus de leur bouton.
+- Contrôle automatique des débordements de texte sur 10 tailles d'écran (`scripts/ui-fit.mjs`).
+
+## Version 1.2.0
 
 ### Refonte « Menu pause »
 Mêmes contenus (missions, fins, boutiques, objectif 100 %), nouvelle présentation inspirée des menus du jeu. Les sauvegardes existantes sont reprises telles quelles.

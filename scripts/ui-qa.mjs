@@ -188,6 +188,31 @@ try{
       assert.match(await stat(0),/^2\/91/);
       assert.equal(await page.locator('#n-cards .cv').innerText(),'15 / 15');
 
+      // Chapitre bouclé : le bandeau s'affiche, se ferme d'un toucher, et le soleil suit le score
+      const sun=()=>page.evaluate(()=>+getComputedStyle(document.getElementById('hero')).getPropertyValue('--p'));
+      const sunBefore=await sun();
+      await page.evaluate(()=>{for(let i=1;i<=22;i++){const c=document.querySelector('#m'+i+' .ck');if(c.getAttribute('aria-pressed')!=='true')c.click();}});
+      await page.locator('#fanfare').waitFor({state:'visible'});
+      assert.match(await page.locator('#fanfare').innerText(),/Chapitre 1 bouclé/i);
+      await page.waitForTimeout(800);
+      {const f=`shots/${dev}-chapitre.png`;await page.screenshot({path:f});shots.push({dev,t:'chapitre',f});}
+      await page.locator('#fanfare').click({position:{x:10,y:10}});
+      assert.equal(await page.locator('#fanfare').isVisible(),false);
+      assert.ok(await sun()>sunBefore,'le soleil doit monter avec le score');
+      // Aucun code secret parmi les suggestions de recherche
+      await page.locator('#openSearch').click();
+      assert.doesNotMatch(await page.locator('#sres .sugg').innerText(),/\d{3,}|mendez/i);
+      await page.locator('#closeSearch').click();
+      // La flèche d'un chapitre tient sur la ligne du titre, à droite du compteur
+      await tab('missions');
+      assert.ok(await page.locator('.chap summary').first().evaluate(el=>getComputedStyle(el,'::after').gridRowStart==='1'),'flèche du chapitre mal placée');
+      // iPad : les cartes de l'accueil sont alignées sur deux colonnes
+      if(dev==='ipad'){
+        await tab('accueil');
+        const a=await page.locator('.card.now').boundingBox(),b=await page.locator('.card.now + .card').boundingBox(),c=await page.locator('#settings').boundingBox();
+        assert.ok(Math.abs(a.y-b.y)<1&&b.x>a.x+a.width&&Math.abs(a.x-c.x)<1,'cartes de l\'accueil mal alignées sur iPad');
+      }
+
       // La barre d'onglets reste dans l'écran
       const box=await page.locator('.tabs').boundingBox();
       assert.ok(box.y+box.height<=viewport.height&&box.x>=0&&box.x+box.width<=viewport.width,'barre d\'onglets hors écran');
