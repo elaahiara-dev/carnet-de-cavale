@@ -20,6 +20,9 @@
     <button class="ib" id="openSearch" aria-label="Rechercher">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>
     </button>
+    <button class="ib" id="openPrefs" aria-label="Réglages">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg>
+    </button>
   </div>
 </header>
 
@@ -46,23 +49,29 @@
       <p>Coche tes missions au fil de la cavale, l'appli fait les comptes. Les spoilers sont floutés&nbsp;: touche un texte flouté pour le lire.</p>
       <div class="row eq"><button class="btn" data-hello="blur">Garder le flou</button><button class="btn alt" data-hello="all">Tout afficher</button></div>
     </div>
-    <div class="rings" id="stats"></div>
-
     <div class="card now">
-      <h3><span class="h-k">À faire maintenant</span>Prochaine mission</h3>
+      <h3>Prochaine mission</h3>
       <div id="nextBox"></div>
       <div class="nextf" id="nextF" hidden><span id="nextCh"></span><span class="bar"><i id="nextBar"></i></span><button class="lnk" id="nextSee">Voir la liste</button></div>
       <div id="bestMove"></div>
     </div>
 
-    <div class="card">
+    <div class="rings" id="stats"></div>
+
+    <div class="card before">
       <h3>Avant de foncer</h3>
       <ul class="warn">
-        <li data-m="20"><i>!</i><div><b>Tourist Trap</b> (chap. 1) est un point de non-retour&nbsp;: tu perds l'accès à la maison de Jason et le cash en poche. Dépose ton argent sur BuckMe avant.</div></li>
-        <li data-m="33"><i>!</i><div><b>Checking Out</b> (chap. 2) ferme le motel pour de bon. Sauvegarde avant, idéalement avec 15&nbsp;000&nbsp;$ ou plus.</div></li>
-        <li data-m="90"><i>!</i><div>Avant la <b>mission 90</b> (chap. 5), fais une sauvegarde manuelle&nbsp;: c'est là que se joue ta fin.</div></li>
+        <li data-m="20"><i>!</i><div><span class="cd"></span><b>Tourist Trap</b> (chap. 1) est un point de non-retour&nbsp;: tu perds l'accès à la maison de Jason et le cash en poche. Dépose ton argent sur BuckMe avant.</div></li>
+        <li data-m="33"><i>!</i><div><span class="cd"></span><b>Checking Out</b> (chap. 2) ferme le motel pour de bon. Sauvegarde avant, idéalement avec 15&nbsp;000&nbsp;$ ou plus.</div></li>
+        <li data-m="90"><i>!</i><div><span class="cd"></span>Avant la <b>mission 90</b> (chap. 5), fais une sauvegarde manuelle&nbsp;: c'est là que se joue ta fin.</div></li>
         <li><i>♥</i><div>La fin dépend de la relation Jason/Lucia, de leurs profils criminels et de l'épargne familiale. Prépare-les dès le chapitre 1 (onglet <a href="#fins">Fins</a>).</div></li>
       </ul>
+    </div>
+
+    <div class="card missc wide" id="missCard">
+      <h3>À ne pas rater<span class="pc" id="missPc"></span></h3>
+      <p class="small mute intro">Ce qui peut disparaître si tu avances trop vite dans l'histoire.</p>
+      <ul class="missl" id="missList"></ul>
     </div>
 
     <div class="card wide" id="goals">
@@ -70,37 +79,20 @@
       <p class="small mute intro">Ce que la liste du jeu exige (Progression › Collections). Le trophée «&nbsp;A Long Road&nbsp;» tombe à 100&nbsp;%. Les codes de triche ne marchent qu'après l'histoire. Touche un nombre pour le saisir directement.</p>
       <div id="counters"></div>
     </div>
-
-    <div class="card" id="settings">
-      <h3>Réglages</h3>
-      <div class="set"><div><b>Afficher tous les spoilers</b><div class="small mute">Sinon, touche un texte flouté pour le lire.</div></div><button class="sw" id="swReveal" aria-pressed="false" aria-label="Afficher tous les spoilers"></button></div>
-      <div class="set"><div><b>Masquer les missions terminées</b></div><button class="sw" id="swHide" aria-pressed="false" aria-label="Masquer les missions terminées"></button></div>
-      <div class="set"><div><b>Sauvegarde</b><div class="small mute" id="syncLine">Enregistrée sur cet appareil.</div></div></div>
-      <p class="small mute" style="margin:0 0 10px">Pour changer d'appareil ou réinstaller l'appli, copie ton code de sauvegarde et garde-le dans tes Notes.</p>
-      <div class="row eq" style="margin:0 0 8px"><button class="btn teal" id="bkCopy">Copier ma sauvegarde</button><button class="btn alt" id="bkRestore">Restaurer</button></div>
-      <div class="set"><div><b>Tout effacer</b><div class="small mute">Missions, compteurs, fins et garages.</div></div><button class="btn alt" id="resetBtn">Remettre à zéro</button></div>
-    </div>
-
-    <div class="card" id="about">
-      <h3>À propos</h3>
-      <p class="small" style="margin:0 0 8px">Carnet de Cavale est une appli de fan non officielle, sans lien avec Rockstar Games ni Take-Two Interactive. Les noms de lieux, de personnages, de missions, de marques et de boutiques cités appartiennent à leurs propriétaires. Les textes sont écrits pour l'appli à partir d'informations publiques, et l'appli ne contient aucune image ni aucun logo du jeu.</p>
-      <p class="small" style="margin:0 0 8px"><b>Confidentialité&nbsp;:</b> aucune publicité, aucun traceur, aucune donnée collectée. L'appli iOS fonctionne sans connexion et garde ta progression sur ton appareil.</p>
-      <p class="small mute" style="margin:0 0 8px">Informations recoupées dans les guides publiés depuis la sortie du jeu, le 19 novembre 2026. Certaines conditions sont encore discutées et marquées «&nbsp;à confirmer&nbsp;».</p>
-      <p class="small mute" style="margin:0"><b>Logiciels libres&nbsp;:</b> polices Inter et Anton (SIL Open Font License 1.1) et Capacitor (licence MIT). Les textes complets des licences sont fournis avec l'appli iOS.</p>
-    </div>
   </div>
 </section>
 
 <!-- ===================== MISSIONS ===================== -->
 <section class="view" id="v-missions" data-v="missions" hidden>
   <div class="wrap">
-    <div class="vh"><span class="vk">Histoire · secondaires · secrets</span><h2>Missions</h2><p>91 missions d'histoire, les missions secondaires et les missions cachées. Coche au fur et à mesure.</p></div>
+    <div class="vh"><h2>Missions</h2><p>Coche au fur et à mesure, l'appli fait les comptes.</p></div>
     <div class="seg" role="group" aria-label="Type de missions">
       <button data-seg="missions:story" aria-pressed="true">Histoire</button>
       <button data-seg="missions:side" aria-pressed="false">Secondaires</button>
       <button data-seg="missions:hidden" aria-pressed="false">Cachées &amp; secrets</button>
     </div>
     <div class="mtools"><span class="small mute" id="mCount" role="status"></span><button class="chipsw" id="hideQuick" aria-pressed="false"><i></i>Masquer les terminées</button></div>
+    <button class="bm" id="resume" hidden></button>
     <div data-pane="missions:story" id="storyPane"></div>
     <div data-pane="missions:side" id="sidePane" hidden></div>
     <div data-pane="missions:hidden" id="hiddenPane" hidden></div>
@@ -110,11 +102,19 @@
 <!-- ===================== FINS ===================== -->
 <section class="view" id="v-fins" data-v="fins" hidden>
   <div class="wrap">
-    <div class="vh"><span class="vk">Simulateur</span><h2>Les fins</h2><p>Règle tes paramètres, l'appli te dit quelle fin t'attend. Le résultat reste flouté tant que tu ne touches pas.</p></div>
+    <div class="vh"><h2>Les fins</h2><p>Ta relation, tes profils et ton épargne décident de la suite.</p></div>
+    <!-- Rideau : tant qu'on ne l'a pas ouvert, rien ici ne raconte la fin. -->
+    <div class="card gate" id="gate">
+      <h3>Derrière ce rideau, la fin du jeu</h3>
+      <p>Le simulateur et la liste des 8 fins citent les choix de la dernière mission.</p>
+      <p>Si tu n'y es pas encore, prépare juste trois choses&nbsp;:</p>
+      <ul class="prep"><li><b>4/4</b>La relation au maximum</li><li><b>Pro</b>Les deux profils Pro ou Endurci</li><li><b>2&nbsp;M$</b>Sur l'épargne familiale</li></ul>
+      <button class="btn teal" id="gateBtn">Ouvrir quand même</button>
+    </div>
     <!-- Rappel de la fin prévue : reste collé sous l'en-tête pendant qu'on règle les paramètres plus bas. -->
-    <div class="predbar" id="simPred"><span>Fin prévue</span><b class="g" id="predTag"></b><button type="button" class="lnk" id="predBtn">Voir le détail</button></div>
+    <div class="predbar endz" id="simPred"><span>Fin prévue</span><b class="g" id="predTag"></b><button type="button" class="lnk" id="predBtn">Voir le détail</button></div>
 
-    <div class="card sim" id="sim">
+    <div class="card sim endz" id="sim">
       <h3>Quelle fin vais-je avoir&nbsp;?</h3>
       <div class="q">Relation Jason / Lucia</div>
       <div class="opts g2 rel" data-f="rel"></div>
@@ -132,7 +132,7 @@
       <div class="res" id="simRes" aria-live="polite"></div>
     </div>
 
-    <div class="card">
+    <div class="card endz">
       <h3>Check-list de la meilleure fin</h3>
       <ol class="best">
         <li>Relation au maximum&nbsp;: <b>4/4 Hot Together</b> au début de <i>Protective Custody</i>.</li>
@@ -144,10 +144,11 @@
       </ol>
     </div>
 
-    <div class="card" id="endCard">
+    <div class="card endz" id="endCard">
       <h3>Les 8 fins<span class="pc" id="endPc"></span></h3>
       <p class="small mute" style="margin:0 0 6px">Coche celles que tu as vues. Noms et dénouements floutés.</p>
       <ul class="endl" id="endList"></ul>
+      <button class="lnk" id="gateClose">Refermer le rideau</button>
     </div>
 
     <div class="card">
@@ -179,7 +180,7 @@
 <!-- ===================== BOUTIQUES ===================== -->
 <section class="view" id="v-boutiques" data-v="boutiques" hidden>
   <div class="wrap">
-    <div class="vh"><span class="vk">Leonida</span><h2>Boutiques</h2><p>Toutes les boutiques, rangées par comté, et les tenues repérées en magasin.</p></div>
+    <div class="vh"><h2>Boutiques</h2><p>Chaque enseigne avec toutes ses adresses, et les tenues repérées en magasin.</p></div>
     <div class="seg" role="group" aria-label="Catégorie de boutiques">
       <button data-seg="boutiques:clo" aria-pressed="true">Vêtements<span class="nb" hidden></span></button>
       <button data-seg="boutiques:sho" aria-pressed="false">Chaussures<span class="nb" hidden></span></button>
@@ -212,6 +213,27 @@
 <div class="sheet" id="search" hidden role="dialog" aria-label="Recherche">
   <div class="bar"><input id="q" type="search" placeholder="Mission, boutique, secret…" aria-label="Rechercher dans l'appli" autocomplete="off" autocapitalize="off" enterkeyhint="search"><button class="x" id="closeSearch">Fermer</button></div>
   <ul class="sres" id="sres"></ul>
+</div>
+<div class="sheet" id="prefs" hidden role="dialog" aria-modal="true" aria-labelledby="prefsT">
+  <div class="bar"><h3 id="prefsT">Réglages</h3><button class="x" id="closePrefs">Fermer</button></div>
+  <div class="pbody">
+    <div class="card" id="settings">
+      <div class="set"><div><b>Afficher tous les spoilers</b><div class="small mute">Sinon, touche un texte flouté pour le lire.</div></div><button class="sw" id="swReveal" aria-pressed="false" aria-label="Afficher tous les spoilers"></button></div>
+      <div class="set"><div><b>Masquer les missions terminées</b></div><button class="sw" id="swHide" aria-pressed="false" aria-label="Masquer les missions terminées"></button></div>
+      <div class="set"><div><b>Sauvegarde</b><div class="small mute" id="syncLine">Enregistrée sur cet appareil.</div></div></div>
+      <p class="small mute" style="margin:0 0 10px">Pour changer d'appareil ou réinstaller l'appli, copie ton code de sauvegarde et garde-le dans tes Notes.</p>
+      <div class="row eq" style="margin:0 0 8px"><button class="btn teal" id="bkCopy">Copier ma sauvegarde</button><button class="btn alt" id="bkRestore">Restaurer</button></div>
+      <div class="set"><div><b>Tout effacer</b><div class="small mute">Missions, compteurs, fins et garages.</div></div><button class="btn alt" id="resetBtn">Remettre à zéro</button></div>
+    </div>
+
+    <div class="card" id="about">
+      <h3>À propos</h3>
+      <p class="small" style="margin:0 0 8px">Carnet de Cavale est une appli de fan non officielle, sans lien avec Rockstar Games ni Take-Two Interactive. Les noms de lieux, de personnages, de missions, de marques et de boutiques cités appartiennent à leurs propriétaires. Les textes sont écrits pour l'appli à partir d'informations publiques, et l'appli ne contient aucune image ni aucun logo du jeu.</p>
+      <p class="small" style="margin:0 0 8px"><b>Confidentialité&nbsp;:</b> aucune publicité, aucun traceur, aucune donnée collectée. L'appli iOS fonctionne sans connexion et garde ta progression sur ton appareil.</p>
+      <p class="small mute" style="margin:0 0 8px">Informations recoupées dans les guides publiés depuis la sortie du jeu, le 19 novembre 2026. Certaines conditions sont encore discutées et marquées «&nbsp;à confirmer&nbsp;».</p>
+      <p class="small mute" style="margin:0"><b>Logiciels libres&nbsp;:</b> polices Inter et Anton (SIL Open Font License 1.1) et Capacitor (licence MIT). Les textes complets des licences sont fournis avec l'appli iOS.</p>
+    </div>
+  </div>
 </div>
 <div class="dlg" id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT">
   <div><h3 id="dlgT">Tout remettre à zéro&nbsp;?</h3><p>Missions cochées, compteurs, fins vues et garages achetés seront effacés. Tu auras dix secondes pour annuler.</p><div class="row"><button class="btn alt" id="dlgNo">Annuler</button><button class="btn" id="dlgYes">Effacer</button></div></div>
@@ -455,21 +477,24 @@ const LOOKS=[
  ["Corset en denim indigo","Chez Slinger.",""],
  ["Maillots de bain à composer","Hauts et bas vendus séparément chez De'luge Swimwear, à l'étage.",""]];
 
+// Ce qu'on peut manquer : [liste, identifiant, nom, précision, chapitre]. Les cases sont les mêmes que dans l'onglet Missions.
+const MISS=[["side","s1-0","Get Shirley's Rum","Mission de Shirley",1],["side","s1-1","Steal the Scooter","Mission de Shirley",1],["sec","parrot","Le perroquet de Shirley","Three Sheets Liquor, Key Lento",1],["miss","medit1","La méditation du balcon","Chez Jason",1],["side","s8-2","Race Against Yago","Mission de Yago",3],["side","o3-1","This is a Free Call From…","Mission optionnelle",4]];
+
 /* ---------------- ÉTAT & SAUVEGARDE ---------------- */
 const KEY="carnet-cavale-v1",OLDKEY="codex-leonida-v1",PFX="CAVALE1:";
-const blank=()=>({done:{},side:{},sec:{},end:{},gar:{},cnt:{},favs:[],reveal:false,hide:false,theme:"auto",sim:{rel:4,broke:0,pj:0,pl:0,sav:2,mendez:"shoot",br:"swim",exit:1,tw:"defend"},t:0});
+const blank=()=>({done:{},side:{},sec:{},end:{},gar:{},miss:{},ends:false,cnt:{},favs:[],reveal:false,hide:false,theme:"auto",sim:{rel:4,broke:0,pj:0,pl:0,sav:2,mendez:"shoot",br:"swim",exit:1,tw:"defend"},t:0});
 const isObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
 // Remet toute sauvegarde (locale, native, compte ou code collé) dans un format sûr.
 function clean(d){
   if(!isObj(d))return null;
   const o=blank();
-  for(const k of ["done","side","sec","end","gar"])if(isObj(d[k]))for(const [i,v] of Object.entries(d[k]))if(v===true&&i.length<40)o[k][i]=true;
+  for(const k of ["done","side","sec","end","gar","miss"])if(isObj(d[k]))for(const [i,v] of Object.entries(d[k]))if(v===true&&i.length<40)o[k][i]=true;
   if(isObj(d.cnt))for(const [i,v] of Object.entries(d.cnt))if(Number.isFinite(v)&&v>=0&&v<100000)o.cnt[i]=Math.floor(v);
   if(Array.isArray(d.favs))o.favs=d.favs.filter(f=>isObj(f)&&typeof f.sty==="string"&&Array.isArray(f.parts)).slice(0,40).map(f=>({
     sty:f.sty.slice(0,60),
     pal:(Array.isArray(f.pal)?f.pal:[]).filter(h=>typeof h==="string"&&/^#[0-9a-f]{3,8}$/i.test(h)).slice(0,4),
     parts:f.parts.filter(isObj).slice(0,2).map(q=>({w:q.w==="J"?"J":"L",items:(Array.isArray(q.items)?q.items:[]).filter(isObj).slice(0,6).map(x=>({lab:String(x.lab||"").slice(0,30),n:String(x.n||"").slice(0,90),shop:String(x.shop||"").slice(0,60)}))}))}));
-  o.reveal=d.reveal===true;o.hide=d.hide===true;
+  o.reveal=d.reveal===true;o.hide=d.hide===true;o.ends=d.ends===true;
   o.theme=d.theme==="light"||d.theme==="dark"?d.theme:"auto"; // absent des anciennes sauvegardes : auto
   if(isObj(d.sim))for(const k of Object.keys(o.sim))if(typeof d.sim[k]===typeof o.sim[k])o.sim[k]=d.sim[k];
   o.t=Number.isFinite(d.t)?d.t:0;
@@ -536,7 +561,7 @@ const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/
 // Échappe le HTML. Au passage, espace insécable de la typographie française : avant « : ; ? ! % $ », dans les guillemets et dans les milliers.
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])).replace(/ ([:;?!»%$])/g,"&nbsp;$1").replace(/« /g,"«&nbsp;").replace(/(\d) (?=\d{3}(?!\d)|(?:h|min|km|places?)(?![\wÀ-ÿ]))/g,"$1&nbsp;");
 const sp=(t,cls="")=>`<span class="sp ${cls}" role="button" tabindex="0" aria-label="Spoiler, touche pour révéler">${t}</span>`;
-const CHECK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const CHECK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const ck=(k,id,label)=>`<button class="ck" data-k="${k}" data-id="${esc(id)}" aria-pressed="${!!S[k][id]}" aria-label="${esc(label)}">${CHECK}</button>`;
 // Compteur qui défile jusqu'à sa valeur (comme un score de fin de mission).
 function animNum(el,v){
@@ -551,6 +576,8 @@ const WHO={J:"Jason",L:"Lucia",JL:"Jason + Lucia"};
 const whoTag=w=>w?`<span class="who ${w==="JL"?"":w}">${WHO[w]}</span>`:"";
 
 /* ---------------- MISSIONS ---------------- */
+// Les puces du chapitre 5 racontent la fin : elles sont floutées comme le reste.
+const chipsOf=m=>(m[4]||[]).map(([k,t])=>`<span class="tag ${k}">${chOf(m[0])===5?sp(esc(t)):esc(t)}</span>`).join("");
 function renderStory(){
   const cur=chOf((MIS.find(m=>!S.done[m[0]])||MIS[90])[0]);
   $("#storyPane").innerHTML=CHAP.map(c=>{
@@ -558,7 +585,7 @@ function renderStory(){
     const rows=list.map(m=>{
       const late=c.n>=4,name=c.n===5?sp(esc(m[1])):esc(m[1]);
       const desc=late?sp(esc(m[3])):esc(m[3]);
-      const chips=(m[4]||[]).map(([k,t])=>`<span class="tag ${k}">${esc(t)}</span>`).join("");
+      const chips=chipsOf(m);
       return `<li id="m${m[0]}" class="${S.done[m[0]]?"done":""}">${ck("done",m[0],"Mission "+m[0]+" terminée")}<div><div class="mt"><span class="n">${m[0]}</span>${name}${whoTag(m[2])}</div><p>${desc}</p>${chips?`<div class="chips">${chips}</div>`:""}</div></li>`;
     }).join("");
     return `<details class="chap" data-ch="${c.n}" ${c.n===cur?"open":""}><summary><span><span class="k">Chapitre ${c.n} · ${list.length} missions</span><br><span class="nm">${c.n===5?sp(esc(c.t)):esc(c.t)}</span></span><span class="pc" data-pc="${c.n}"></span><span class="bar"><i data-bar="${c.n}"></i></span></summary><ul class="ml">${rows}</ul></details>`;
@@ -629,13 +656,23 @@ function renderLooks(){
 
 /* ---------------- BOUTIQUES ---------------- */
 const byCounty=(rows,fn)=>{const o={};rows.forEach(r=>{(o[r.cty]=o[r.cty]||[]).push(r)});return Object.keys(o).map(k=>`<div class="grp"><h4>Comté de ${esc(k)}</h4><ul class="sl">${o[k].map(fn).join("")}</ul></div>`).join("")};
+// Une ligne par enseigne, avec toutes ses adresses rangées par comté. Chaque adresse garde son repère pour la recherche.
+function brandRows(list,pre,extra,right){
+  const by=new Map();
+  list.forEach((s,i)=>{if(!by.has(s[0]))by.set(s[0],[]);by.get(s[0]).push([i,s])});
+  return [...by].map(([name,l])=>{
+    const cty={};l.forEach(([i,s])=>{(cty[s[2]]=cty[s[2]]||[]).push([i,s[1]])});
+    const adr=Object.entries(cty).map(([k,a])=>`<span class="al"><i>${esc(k)}</i> ${a.map(([i,q])=>`<span class="ad" id="${pre}${i}" data-a="${esc(norm(q+" "+k))}">${esc(q||"quartier à préciser")}</span>`).join(", ")}</span>`).join("");
+    return `<li data-s="${esc(norm(l.map(([,s])=>s.join(" ")).join(" ")+" "+extra))}"><b>${esc(name)}${l.length>1?` <small>${l.length} adresses</small>`:""}</b><div class="a">${adr}</div><span class="r">${esc(right(name))}</span></li>`;
+  }).join("");
+}
 function renderShops(){
-  $("#cloPane").innerHTML=CLO.map((g,gi)=>`<section class="grp" data-grp><h4 style="font-size:15px;color:var(--ink)">${esc(g.g)} · ${g.l.length}</h4><ul class="sl">${g.l.map((s,i)=>`<li id="c${gi}-${i}" data-s="${esc(norm(s.join(" ")+" "+g.g))}"><b>${esc(s[0])}</b><span class="a">${esc(s[1]||"Emplacement à préciser")} · ${esc(s[2])}</span><span class="r">${PRICE[s[0]]?esc(PRICE[s[0]]):""}</span></li>`).join("")}</ul></section>`).join("")+`<p class="note">67 boutiques de vêtements au total. Certaines Ammu-Nation et garages de mods vendent aussi des vêtements.</p><div class="card"><h3>Tenues repérées en boutique</h3><ul class="ll" id="lookList"></ul><p class="small mute" style="margin:8px 0 0">Prix relevés en jeu par la communauté&nbsp;; ils peuvent varier.</p></div><div class="card"><h3>Astuces de style</h3><ul><li>Pendant un braquage, la police retient ta tenue&nbsp;: garde une tenue de rechange dans le coffre.</li><li>Les maillots de bain de Lucia se composent pièce par pièce chez <b>De'luge Swimwear</b> (Ocean Beach, à l'étage).</li><li>18 salons de coiffure et 3 salons de tatouage&nbsp;: The Inked Mermaid (Key Lento), Cross My Heart Tattoos (Vice City) et Electric Fang (Stockyard, Édition Ultimate).</li><li>Les magazines de tatouages et les montres de luxe se scannent avec WAiNK et débloquent des styles (70 sur 79 pour le 100&nbsp;%).</li></ul></div>`;
-  $("#shoPane").innerHTML=`<ul class="sl" style="margin-top:12px">${SHO.map((s,i)=>`<li id="h${i}" data-s="${esc(norm(s.join(" ")))}"><b>${esc(s[0])}</b><span class="a">${esc(s[1])} · ${esc(s[2])}</span><span class="r mute">${esc((SHOTYPE[s[0]]||"").split(":")[0])}</span></li>`).join("")}</ul><div class="card"><h3>Quelle enseigne&nbsp;?</h3><ul class="facts">${Object.entries(SHOTYPE).map(([k,v])=>`<li><b>${esc(k)}</b> — ${esc(v.split(": ")[1]||v)}</li>`).join("")}</ul></div>`;
+  $("#cloPane").innerHTML=CLO.map((g,gi)=>`<section class="grp" data-grp><h4 style="font-size:15px;color:var(--ink);letter-spacing:.05em">${esc(g.g)} · ${g.l.length} adresses</h4><ul class="sl">${brandRows(g.l,"c"+gi+"-",g.g,n=>PRICE[n]||"")}</ul></section>`).join("")+`<p class="note">67 boutiques de vêtements au total. Certaines Ammu-Nation et garages de mods vendent aussi des vêtements.</p><div class="card"><h3>Tenues repérées en boutique</h3><ul class="ll" id="lookList"></ul><p class="small mute" style="margin:8px 0 0">Prix relevés en jeu par la communauté&nbsp;; ils peuvent varier.</p></div><div class="card"><h3>Astuces de style</h3><ul><li>Pendant un braquage, la police retient ta tenue&nbsp;: garde une tenue de rechange dans le coffre.</li><li>Les maillots de bain de Lucia se composent pièce par pièce chez <b>De'luge Swimwear</b> (Ocean Beach, à l'étage).</li><li>18 salons de coiffure et 3 salons de tatouage&nbsp;: The Inked Mermaid (Key Lento), Cross My Heart Tattoos (Vice City) et Electric Fang (Stockyard, Édition Ultimate).</li><li>Les magazines de tatouages et les montres de luxe se scannent avec WAiNK et débloquent des styles (70 sur 79 pour le 100&nbsp;%).</li></ul></div>`;
+  $("#shoPane").innerHTML=`<ul class="sl shoes" style="margin-top:12px">${brandRows(SHO,"h","",n=>(SHOTYPE[n]||"").split(":")[0])}</ul><div class="card"><h3>Quelle enseigne&nbsp;?</h3><ul class="facts">${Object.entries(SHOTYPE).map(([k,v])=>`<li><b>${esc(k)}</b> — ${esc(v.split(": ")[1]||v)}</li>`).join("")}</ul></div>`;
   $("#gunPane").innerHTML=byCounty(GUN.map(g=>({n:g[0],t:g[1],cty:g[2],a:g[3]})),(g,i)=>`<li id="g-${esc(g.n.replace(/\W+/g,""))}-${esc(g.cty)}" data-s="${esc(norm(g.n+" "+g.a+" "+g.cty+" "+TIERFR[g.t]))}"><b>${esc(g.n)}</b><span class="a">${esc(g.a||"Comté de "+g.cty)}</span><span class="r"><span class="tier ${g.t}">${TIERFR[g.t]}</span></span></li>`)+`<div class="card"><h3>Les 4 types d'armurerie</h3><ul class="facts"><li><b>Limitée</b>&nbsp;: la toute première (chap. 1).</li><li><b>Standard</b>&nbsp;: armes, munitions et équipement courants&nbsp;; tous les prêteurs sur gages.</li><li><b>Étendue</b>&nbsp;: les seules avec mitrailleuses, fusils de sniper, lance-grenades et lance-roquettes.</li><li><b>Chasse</b>&nbsp;: armes et équipement de chasse.</li></ul><p class="small mute" style="margin:6px 0 0">Chaque Ammu-Nation vend au moins une variante d'arme unique.</p></div>`;
   const spent=GAR.reduce((a,g)=>a+(S.gar[g[0]]?g[3]:0),0);
   $("#carPane").innerHTML=`<div class="card" id="garCard"><h3>Garages à acheter</h3><p class="small mute" style="margin:0 0 6px">Dans l'appli Vice City Real Estate, après Daily Driver (chap. 2). 1 place chacun. Les 8 donnent le trophée «&nbsp;Little Boxes&nbsp;».</p><ul class="sl" style="box-shadow:none">${GAR.map(g=>`<li class="buy" id="r-${g[0]}" data-s="${esc(norm(g[1]+" "+g[2]))}">${ck("gar",g[0],"Acheté : "+g[1])}<b>${esc(g[1])}</b><span class="a">${esc(g[2])}</span><span class="r">${money(g[3])}</span></li>`).join("")}</ul><p style="margin:10px 0 0"><b id="garSum">${money(spent)}</b> <span class="mute">dépensés sur 160&nbsp;000&nbsp;$</span></p></div>
-  <div class="grp"><h4>Garages offerts (histoire et éditions)</h4><ul class="sl">${GARFREE.map(g=>`<li data-s="${esc(norm(g.join(" ")))}"><b>${esc(g[0])}</b><span class="a">${esc(g[1])}</span></li>`).join("")}</ul></div>
+  <div class="grp"><h4>Garages offerts (histoire et éditions)</h4><ul class="sl">${GARFREE.map(g=>`<li data-s="${esc(norm(g.join(" ")))}"><b>${esc(g[0])}</b><span class="a">${g[1].includes("chap. 5")?sp(esc(g[1])):esc(g[1])}</span></li>`).join("")}</ul></div>
   <div class="grp"><h4>Planques (offertes par l'histoire)</h4><ul class="sl">${SAFE.map(g=>`<li data-s="${esc(norm(g.join(" ")))}"><b>${esc(g[0])}</b><span class="a">${esc(g[1])}</span><span class="r">${esc(g[2])}</span></li>`).join("")}</ul></div>
   <div class="grp"><h4>Garages de mods · 14</h4><ul class="sl">${MOD.map((m,i)=>`<li id="d${i}" data-s="${esc(norm(m.join(" ")))}"><b>${esc(m[0])}</b><span class="a">${esc(m[1])} · ${esc(m[2])}</span><span class="r">${m[3]?'<span class="tier Limited">Ultimate</span>':""}</span></li>`).join("")}</ul></div>
   <div class="card"><h3>À savoir</h3><ul class="facts"><li>On ne peut acheter ni maison, ni appartement, ni commerce&nbsp;: seulement des garages.</li><li>Pas de concession&nbsp;: les voitures des showrooms se volent, elles ne s'achètent pas.</li><li>19 Pay 'n' Spray pour réparer et repeindre (4 à Mariana, 10 à Vice-Dale, 1 à Leonard, 2 à Kelly, 2 à Lummox).</li><li>Une clé bleue sur l'icône d'un garage de mods veut dire qu'il est spécialisé dans ta voiture.</li><li>Abonnés GTA+&nbsp;: −10&nbsp;% dans les garages de mods.</li></ul></div>`;
@@ -644,6 +681,7 @@ function filterShops(){
   // Plusieurs mots possibles, sans tenir compte des accents ni des majuscules.
   const raw=$("#shopFind").value.trim(),words=norm(raw).split(/\s+/).filter(Boolean),on=words.length>0;
   $$("#v-boutiques li[data-s]").forEach(li=>{li.hidden=on&&!words.every(w=>li.dataset.s.includes(w))});
+  $$("#v-boutiques .ad").forEach(a=>a.classList.toggle("hit",on&&words.some(w=>a.dataset.a.includes(w)))); // l'adresse cherchée ressort dans sa ligne
   $$("#v-boutiques .grp").forEach(g=>{const l=$$("li[data-s]",g);if(l.length)g.hidden=l.every(x=>x.hidden)});
   // Tant qu'un filtre est actif : nombre de résultats sur chaque sous-onglet, et message si la catégorie ouverte est vide.
   let here=0;const other=[];
@@ -661,7 +699,7 @@ function filterShops(){
 /* ---------------- ACCUEIL ---------------- */
 function renderCounters(){
   // Un compteur : titre et nombre (à toucher pour saisir), barre, puis note et boutons − / + / +10.
-  $("#counters").innerHTML=CNT.map(([k,n,need,tot])=>{const v=S.cnt[k]||0,ok=v>=need;return `<div class="cnt${ok?" full":""}" id="n-${k}"><div class="ct"><b>${esc(n)}</b><button class="cv" data-cv="${k}" aria-label="${esc(n)} : ${v} sur ${need}. Saisir le nombre">${v} / ${need}</button></div><div class="bar"><i class="${ok?"full":""}" style="width:${Math.min(100,v/need*100)}%"></i></div><div class="cb"><span class="small mute">Objectif ${need}${tot!==need?" sur "+tot:""}${CNTNOTE[k]?" · "+esc(CNTNOTE[k]):""}</span><div class="stp"><button data-c="${k}" data-d="-1" aria-label="Retirer 1">−</button><button data-c="${k}" data-d="1" aria-label="Ajouter 1">+</button>${need>=50?`<button class="ten" data-c="${k}" data-d="10" aria-label="Ajouter 10">+10</button>`:""}</div></div></div>`}).join("");
+  $("#counters").innerHTML=CNT.map(([k,n,need,tot])=>{const v=S.cnt[k]||0,ok=v>=need;return `<div class="cnt${ok?" full":""}" id="n-${k}"><div class="ct"><b>${esc(n)}</b><button class="cv" data-cv="${k}" aria-label="${esc(n)} : ${v} sur ${need}. Saisir le nombre">${v} / ${need}</button></div><div class="cb"><div class="bar"><i class="${ok?"full":""}" style="--v:${Math.min(100,v/need*100)}%"></i></div><div class="stp"><button data-c="${k}" data-d="-1" aria-label="Retirer 1 : ${esc(n)}">−</button><button data-c="${k}" data-d="1" aria-label="Ajouter 1 : ${esc(n)}">+</button>${need>=50?`<button class="ten" data-c="${k}" data-d="10" aria-label="Ajouter 10 : ${esc(n)}">+10</button>`:""}</div></div>${tot!==need||CNTNOTE[k]?`<span class="small mute">${[tot!==need?tot+" dans le jeu.":"",CNTNOTE[k]?esc(CNTNOTE[k]):""].filter(Boolean).join(" ")}</span>`:""}</div>`}).join("");
   paintGoals();
 }
 const paintGoals=()=>{$("#cntPc").textContent=CNT.filter(c=>(S.cnt[c[0]]||0)>=c[2]).length+"/"+CNT.length};
@@ -673,11 +711,19 @@ function setCnt(k,v){
   S.cnt[k]=v;save();
   const row=document.getElementById("n-"+k),bar=$(".bar i",row),btn=$(".cv",row),ok=v>=c[2];
   btn.textContent=v+" / "+c[2];btn.setAttribute("aria-label",c[1]+" : "+v+" sur "+c[2]+". Saisir le nombre");
-  bar.style.width=Math.min(100,v/c[2]*100)+"%";bar.classList.toggle("full",ok);row.classList.toggle("full",ok);
+  bar.style.setProperty("--v",Math.min(100,v/c[2]*100)+"%");bar.classList.toggle("full",ok);row.classList.toggle("full",ok);
   paintGoals();
   if(was<c[2]&&ok)toast("Objectif atteint : "+c[1]+".");
 }
 let lastNx=null; // prochaine mission affichée sur l'accueil : la carte n'est redessinée que si elle change
+function renderMiss(){
+  $("#missList").innerHTML=MISS.map(([k,id,t,w,c])=>`<li data-c="${c}" class="${S[k][id]?"done":""}">${ck(k,id,t)}<div><b>${esc(t)}</b><span class="small mute">${esc(w)}</span></div><span class="tag when"></span></li>`).join("");
+}
+// Le rideau de l'onglet Fins s'ouvre à la demande, avec « Afficher tous les spoilers », ou une fois l'histoire finie.
+function paintGate(){
+  const auto=S.reveal||MIS.every(m=>S.done[m[0]]);
+  document.body.classList.toggle("endsok",S.ends||auto);$("#gateClose").hidden=auto;
+}
 function updateStats(){
   const done=MIS.filter(m=>S.done[m[0]]).length;
   const secN=SEC.filter(s=>S.sec[s.id]).length,endN=ENDS.filter(e=>S.end[e.id]).length,garN=GAR.filter(g=>S.gar[g[0]]).length;
@@ -695,10 +741,10 @@ function updateStats(){
   const close=CNT.map(c=>({c,v:S.cnt[c[0]]||0})).filter(x=>x.v<x.c[2]).sort((a,b)=>(b.v/b.c[2])-(a.v/a.c[2])||(a.c[2]-a.v)-(b.c[2]-b.v))[0];
   $("#bestMove").innerHTML=close?`<button class="bm" data-go="accueil::n-${close.c[0]}"><span class="bk">Le plus proche du 100&nbsp;%</span><b>${esc(close.c[1])}</b><span class="bl">Il t'en manque ${close.c[2]-close.v} pour l'objectif (${close.v}/${close.c[2]})</span><span class="ba" aria-hidden="true">›</span></button>`:`<p class="bm ok">Toutes les collections ont atteint leur objectif.</p>`;
   const nx=MIS.find(m=>!S.done[m[0]]);
-  $("#heroLine").textContent=done===0?"Ta cavale, mission par mission.":done===91?"Histoire bouclée. Reste le 100 %.":"Chapitre "+chOf(nx[0])+" en cours.";
+  $("#heroLine").textContent=done===0?"Ta cavale, mission par mission.":done===91?"Histoire bouclée. Reste le 100 %.":"Chapitre "+chOf(nx[0])+" en cours, "+done+" missions sur 91.";
   if(lastNx!==(nx?nx[0]:0)){
     lastNx=nx?nx[0]:0;
-    const chips=nx?(nx[4]||[]).map(([k,t])=>`<span class="tag ${k}">${esc(t)}</span>`).join(""):"";
+    const chips=nx?chipsOf(nx):"";
     $("#nextBox").innerHTML=nx?`<div class="next"><span class="num">${nx[0]}</span><div><b>${chOf(nx[0])===5?sp(esc(nx[1])):esc(nx[1])}</b>${whoTag(nx[2])}<div class="small mute">${chOf(nx[0])>=4?sp(esc(nx[3])):esc(nx[3])}</div>${chips?`<div class="chips">${chips}</div>`:""}</div><button class="btn teal" data-k="done" data-id="${nx[0]}" aria-pressed="false">Fait</button></div>`:`<div class="next"><div><b>Toutes les missions sont cochées.</b><div class="small mute">Va voir les fins que tu n'as pas encore débloquées.</div></div><button class="btn teal" data-go="fins::endCard">Les fins</button></div>`;
   }
   // Pied de la carte : avancement du chapitre en cours et accès direct à la mission dans la liste.
@@ -714,7 +760,16 @@ function updateStats(){
   $$(".ml li.next").forEach(x=>x.classList.remove("next"));
   const li=nx&&document.getElementById("m"+nx[0]);if(li)li.classList.add("next");
   // Un avertissement de l'accueil s'estompe une fois sa mission passée (data-m = numéro de la mission).
-  $$(".warn li[data-m]").forEach(w=>w.classList.toggle("past",!!S.done[w.dataset.m]));
+  $$(".warn li[data-m]").forEach(w=>{
+    const m=+w.dataset.m,left=MIS.filter(x=>x[0]<m&&!S.done[x[0]]).length;
+    w.classList.toggle("past",!!S.done[m]);w.classList.toggle("soon",left<=5);
+    $(".cd",w).textContent=left===0?"C'est la prochaine mission":left===1?"Dans 1 mission":"Dans "+left+" missions";
+  });
+  // À ne pas rater : le chapitre concerné, et s'il est déjà derrière toi.
+  const now=nx?chOf(nx[0]):6;
+  $$("#missList li").forEach((l,i)=>{const [k,id,,,c]=MISS[i];l.classList.toggle("done",!!S[k][id]);l.classList.toggle("here",c===now);$(".when",l).textContent=c<now?"Chap. "+c+" passé":c===now?"Maintenant":"Chap. "+c});
+  $("#missPc").textContent=MISS.filter(([k,id])=>S[k][id]).length+"/"+MISS.length;
+  paintGate();
   $("#endPc").textContent=endN+"/8";
   const gs=$("#garSum");if(gs)gs.textContent=money(GAR.reduce((a,g)=>a+(S.gar[g[0]]?g[3]:0),0));
   paintTools();
@@ -723,14 +778,17 @@ function updateStats(){
 let mseg="story";
 function paintTools(){
   const sideAll=SIDE.reduce((a,g)=>a+g.i.length,0)+OPT.reduce((a,g)=>a+g.i.length,0);
+  const nx=MIS.find(m=>!S.done[m[0]]),rs=$("#resume");
+  rs.hidden=mseg!=="story"||!nx||nx[0]<4; // tout au début, la mission à suivre est déjà à l'écran
+  if(nx){rs.dataset.go="missions:story:m"+nx[0];rs.innerHTML=`<span class="bk">Reprendre</span><b>Mission ${nx[0]}${chOf(nx[0])===5?"":" · "+esc(nx[1])}</b><span class="ba" aria-hidden="true">›</span>`}
   const [d,n,w]=mseg==="story"?[MIS.filter(m=>S.done[m[0]]).length,91,"cochées"]:mseg==="side"?[Object.keys(S.side).length,sideAll,"cochées"]:[SEC.filter(s=>S.sec[s.id]).length,SEC.length,"trouvés"];
   $("#mCount").textContent=d+" / "+n+" "+w;
 }
 function applyPrefs(){
   document.body.classList.toggle("reveal",!!S.reveal);document.body.classList.toggle("hidedone",!!S.hide);
-  $("#swReveal").setAttribute("aria-pressed",!!S.reveal);$("#swHide").setAttribute("aria-pressed",!!S.hide);$("#hideQuick").setAttribute("aria-pressed",!!S.hide);
+  $("#swReveal").setAttribute("aria-pressed",!!S.reveal);$("#swHide").setAttribute("aria-pressed",!!S.hide);$("#hideQuick").setAttribute("aria-pressed",!!S.hide);paintGate();
 }
-function renderAll(){lastNx=null;renderStory();renderSide();renderHidden();renderSim();renderEnds();renderShops();renderLooks();renderCounters();updateStats();applyPrefs();filterShops();}
+function renderAll(){lastNx=null;renderStory();renderSide();renderHidden();renderSim();renderEnds();renderShops();renderLooks();renderCounters();renderMiss();updateStats();applyPrefs();filterShops();}
 
 /* ---------------- NAVIGATION ---------------- */
 const VIEWS=["accueil","missions","fins","boutiques"];
@@ -766,6 +824,7 @@ function go(v,seg,id){
   const el=id?document.getElementById(id):null;
   if(!el){window.scrollTo(0,0);return}
   if(v==="boutiques"&&$("#shopFind").value){$("#shopFind").value="";filterShops()} // un filtre en cours pourrait cacher la cible
+  if(v==="fins"&&!document.body.classList.contains("endsok")){window.scrollTo(0,0);return} // rideau fermé : on reste devant
   const d=el.closest("details");if(d)d.open=true;
   el.hidden=false;el.classList.add("show"); // « show » : reste visible même si « Masquer les missions terminées » est activé
   requestAnimationFrame(()=>{el.scrollIntoView({block:el.offsetHeight>innerHeight*.5?"start":"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")});
@@ -781,7 +840,7 @@ function buildIdx(){
   OPT.forEach((g,gi)=>g.i.forEach((t,i)=>IDX.push({k:"Optionnelle",t,d:g.c?"Chapitre "+g.c:g.t,s:norm(t),v:"missions",g:"side",id:"o"+gi+"-"+i})));
   SEC.forEach(s=>IDX.push({k:"Secret",t:s.t,d:s.w,s:norm(s.t+" "+s.w+" "+(s.code||"")),v:"missions",g:"hidden",id:"x-"+s.id}));
   EGGS.forEach((e,i)=>IDX.push({k:"Easter egg",t:e[0],d:e[1],s:norm(e[0]+" "+e[1]),v:"missions",g:"hidden",id:"e"+i}));
-  ENDS.forEach(e=>IDX.push({k:"Fin · "+e.g,t:"Fin (spoiler)",d:e.c.join(" · "),s:norm(e.t+" "+e.c.join(" ")+" fin ending"),v:"fins",id:"f-"+e.id}));
+  ENDS.forEach(e=>IDX.push({k:"Fin · "+e.g,t:"Fin (spoiler)",d:"À voir dans l'onglet Fins",s:norm(e.t+" "+e.c.join(" ")+" fin ending"),v:"fins",id:"f-"+e.id}));
   CLO.forEach((g,gi)=>g.l.forEach((s,i)=>IDX.push({k:"Vêtements · "+g.g,t:s[0],d:[s[1],s[2]].filter(Boolean).join(" · "),s:norm(s.join(" ")+" vetements "+g.g),v:"boutiques",g:"clo",id:"c"+gi+"-"+i})));
   SHO.forEach((s,i)=>IDX.push({k:"Chaussures",t:s[0],d:s[1]+" · "+s[2],s:norm(s.join(" ")+" chaussures"),v:"boutiques",g:"sho",id:"h"+i}));
   GUN.forEach(g=>IDX.push({k:"Armurerie · "+TIERFR[g[1]],t:g[0],d:g[3]||"Comté de "+g[2],s:norm(g.join(" ")+" armes ammu-nation"),v:"boutiques",g:"gun",id:"g-"+g[0].replace(/\W+/g,"")+"-"+g[2]}));
@@ -815,8 +874,7 @@ document.addEventListener("click",e=>{
   if(t.closest("[data-toast]")){const fn=toastFn;hideToast();if(fn)fn();return}
   const b=t.closest("[data-k]");
   if(b){const k=b.dataset.k,id=b.dataset.id;S[k][id]=!S[k][id];if(!S[k][id])delete S[k][id];save();
-    $$(`[data-k="${k}"][data-id="${CSS.escape(id)}"]`).forEach(x=>{if(!x.classList.contains("btn"))x.setAttribute("aria-pressed",!!S[k][id])});
-    const li=b.closest("li");if(li&&!b.classList.contains("btn"))li.classList.toggle("done",!!S[k][id]);
+    $$(`[data-k="${k}"][data-id="${CSS.escape(id)}"]`).forEach(x=>{if(x.classList.contains("btn"))return;x.setAttribute("aria-pressed",!!S[k][id]);const li=x.closest("li");if(li)li.classList.toggle("done",!!S[k][id])});
     if(b.classList.contains("btn")){const row=document.getElementById("m"+id);if(row){row.classList.add("done");$(".ck",row).setAttribute("aria-pressed","true")}}
     updateStats();if(k==="done"&&S.done[id])afterMission(+id);return}
   const o=t.closest("[data-o]");
@@ -841,7 +899,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{
   if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("sp")){e.preventDefault();e.target.classList.add("on")}
   if(e.key==="Enter"&&e.target.id==="numIn"){e.preventDefault();$("#numYes").click()}
-  if(e.key==="Escape"){if(!$("#search").hidden)closeSearch();hideFanfare();for(const id of ["dlg","bk","num"])$("#"+id).hidden=true}
+  if(e.key==="Escape"){if(!$("#search").hidden)closeSearch();else if([...$$(".dlg")].every(x=>x.hidden))closePrefs();hideFanfare();for(const id of ["dlg","bk","num"])$("#"+id).hidden=true}
 });
 $("#pj").addEventListener("change",e=>{S.sim.pj=+e.target.value;save();renderSim()});
 $("#pl").addEventListener("change",e=>{S.sim.pl=+e.target.value;save();renderSim()});
@@ -854,7 +912,7 @@ $("#resetBtn").addEventListener("click",()=>{$("#dlg").hidden=false;$("#dlgNo").
 $("#dlgNo").addEventListener("click",()=>{$("#dlg").hidden=true});
 $("#dlgYes").addEventListener("click",()=>{
   // On garde l'ancienne progression en mémoire le temps du message, pour pouvoir annuler. L'apparence choisie est conservée.
-  const old=S;S=blank();save();$("#dlg").hidden=true;renderAll();
+  const old=S;S=blank();save();$("#dlg").hidden=true;closePrefs();renderAll();
   toast("Tout est remis à zéro.",{label:"Annuler",ms:10000,fn:()=>{S=old;save();renderAll();toast("Progression retrouvée.")}});
 });
 // Message bref en bas d'écran. act={label,fn,ms} ajoute un bouton (Annuler, Tout cocher…) et laisse plus de temps pour le toucher.
@@ -919,9 +977,17 @@ $("#bkNo").addEventListener("click",()=>{$("#bk").hidden=true});
 $("#bkYes").addEventListener("click",()=>{
   const d=readCode($("#bkTxt").value);
   if(!d){$("#bkErr").textContent="Ce code n'est pas valide. Vérifie qu'il commence par "+PFX+" et qu'il est complet.";return}
-  const old=S;S=d;save();$("#bk").hidden=true;renderAll();
+  const old=S;S=d;save();$("#bk").hidden=true;closePrefs();renderAll();
   toast("Progression restaurée.",{label:"Annuler",ms:10000,fn:()=>{S=old;save();renderAll();toast("Restauration annulée.")}});
 });
+function closePrefs(){if($("#prefs").hidden)return;$("#prefs").hidden=true;$("#openPrefs").focus({preventScroll:true})}
+$("#openPrefs").addEventListener("click",()=>{$("#prefs").hidden=false;$("#closePrefs").focus()});
+$("#closePrefs").addEventListener("click",closePrefs);
+$("#gateBtn").addEventListener("click",()=>{ // le rideau remonte, puis la fin apparaît
+  const g=$("#gate");g.classList.add("up");
+  setTimeout(()=>{g.classList.remove("up");S.ends=true;save();paintGate();window.scrollTo(0,0)},smooth()==="auto"?0:420);
+});
+$("#gateClose").addEventListener("click",()=>{S.ends=false;save();paintGate();window.scrollTo(0,0)});
 $("#openSearch").addEventListener("click",openSearch);
 $("#closeSearch").addEventListener("click",closeSearch);
 $("#q").addEventListener("input",doSearch);

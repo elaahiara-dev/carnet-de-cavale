@@ -109,6 +109,16 @@ try{
       await page.locator('.tabs a[data-tab="missions"]').click();
       await page.waitForFunction(()=>window.scrollY===0);
 
+      // À ne pas rater : la même case que dans l'onglet Missions, dans les deux sens, et sans fausser le score
+      await tab('accueil');
+      await page.locator('#missList .ck').first().click();
+      assert.match(await page.locator('#missPc').innerText(),/^1\/6/);
+      await tab('missions');await page.locator('[data-seg="missions:side"]').click();
+      assert.equal(await page.locator('#s1-0 .ck').getAttribute('aria-pressed'),'true');
+      await page.locator('#s1-0 .ck').click();
+      assert.match(await page.evaluate(()=>document.querySelector('#missPc').textContent),/^0\/6/);
+      await page.locator('[data-seg="missions:story"]').click();
+
       // « Masquer les terminées » depuis l'onglet Missions
       await page.locator('#hideQuick').click();
       assert.equal(await page.locator('#m1').isVisible(),false);
@@ -130,12 +140,16 @@ try{
       assert.equal(await page.locator('#cntPc').innerText(),'1/13');
 
       // La saisie d'une sauvegarde ne doit pas provoquer de zoom.
+      await page.locator('#openPrefs').click();
+      await page.locator('#prefs').waitFor({state:'visible'});
       await page.locator('#bkRestore').click();
       await page.locator('#bkTxt').waitFor({state:'visible'});
       await page.locator('#bkTxt').fill('test');
       await assertViewport('saisie sauvegarde');
       await page.locator('#bkNo').click();
       await assertViewport('fermeture sauvegarde');
+      await page.locator('#closePrefs').click();
+      assert.equal(await page.locator('#prefs').isVisible(),false);
 
       // Toujours en mode nuit, et le mot de bienvenue ne revient pas après un rechargement
       assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(12, 9, 18)');
@@ -146,6 +160,12 @@ try{
 
       // Simulateur : le rappel collé sous l'en-tête suit les réglages
       await tab('fins');
+      // 0 spoil : le rideau cache le simulateur et les fins tant qu'on ne l'a pas ouvert
+      assert.equal(await page.locator('#sim').isVisible(),false,'le simulateur doit rester derrière le rideau');
+      assert.equal(await page.locator('#endCard').isVisible(),false,'les fins doivent rester derrière le rideau');
+      assert.doesNotMatch(await page.locator('#v-fins').innerText(),/mendez|tom[aá]s|sur le pont|dans la tour/i,'un spoiler est lisible devant le rideau');
+      await page.locator('#gateBtn').click();
+      await page.locator('#sim').waitFor({state:'visible'});
       const before=await page.locator('#predTag').innerText();
       await page.locator('[data-o="mendez"][data-v="deal"]').click();
       assert.notEqual(await page.locator('#predTag').innerText(),before);
@@ -160,6 +180,9 @@ try{
       await assertViewport('filtre boutiques');
       assert.ok(await page.locator('#cloPane li[data-s]:not([hidden])').count()>0,'le filtre doit ignorer les accents');
       assert.equal(await page.locator('[data-seg="boutiques:clo"] .nb').isVisible(),true);
+      await page.locator('#shopFind').fill('slinger');
+      assert.equal(await page.locator('#cloPane li[data-s]:not([hidden])').count(),1,'une seule ligne par enseigne');
+      assert.equal(await page.locator('#cloPane li[data-s]:not([hidden]) .ad').count(),6,'les six adresses de Slinger');
       await page.locator('#shopFind').fill('zzzz');
       await page.locator('#shopEmpty').waitFor({state:'visible'});
       await page.locator('#shopEmpty [data-clear]').click();
@@ -181,6 +204,7 @@ try{
 
       // Tout effacer, puis annuler : la progression revient
       await tab('accueil');
+      await page.locator('#openPrefs').click();
       await page.locator('#resetBtn').click();
       await page.locator('#dlgYes').click();
       assert.match(await stat(0),/^0\/91/);
@@ -209,7 +233,7 @@ try{
       // iPad : les cartes de l'accueil sont alignées sur deux colonnes
       if(dev==='ipad'){
         await tab('accueil');
-        const a=await page.locator('.card.now').boundingBox(),b=await page.locator('.card.now + .card').boundingBox(),c=await page.locator('#settings').boundingBox();
+        const a=await page.locator('.card.now').boundingBox(),b=await page.locator('.card.before').boundingBox(),c=await page.locator('#missCard').boundingBox();
         assert.ok(Math.abs(a.y-b.y)<1&&b.x>a.x+a.width&&Math.abs(a.x-c.x)<1,'cartes de l\'accueil mal alignées sur iPad');
       }
 

@@ -50,8 +50,11 @@ try{
     const check=async s=>{for(const b of await page.evaluate(audit))all.push(w+' px · '+s+' · '+b);};
     const click=s=>page.evaluate(s=>document.querySelector(s).click(),s);
     await check('bienvenue');
+    await page.evaluate(()=>location.hash='#fins');await page.locator('#gate').waitFor({state:'visible'});await check('rideau des fins');await page.evaluate(()=>location.hash='#accueil');
     await click('[data-hello="all"]');await check('accueil');
+    await click('#openPrefs');await check('réglages');
     if(w===375||w===320){await page.locator('#settings').scrollIntoViewIfNeeded();await page.locator('#settings').screenshot({path:`shots/reglages-${w}.png`});}
+    await click('#closePrefs');
     // Compteurs au maximum : les nombres les plus longs
     for(const i of await page.locator('#counters .cv').all()){await i.evaluate(e=>e.click());await check('saisie compteur');await page.locator('#numIn').fill('9999');await click('#numYes');}
     await check('compteurs au maximum');

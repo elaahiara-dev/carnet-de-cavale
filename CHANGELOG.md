@@ -1,5 +1,19 @@
 # Historique des versions
 
+## 1.4.0
+
+Même style « Menu pause », mêmes contenus, sauvegardes reprises telles quelles.
+
+- **Accueil** : la prochaine mission passe en premier, juste sous le score ; le soleil ne touche plus le « % ».
+- **À ne pas rater** (nouveau) : les six choses manquables réunies, avec leur chapitre. Les cases sont les mêmes que dans Missions.
+- **Avant de foncer** : compte à rebours en missions avant chaque point de non-retour ; les avertissements passés disparaissent.
+- **0 spoil** : un rideau cache le simulateur et les 8 fins tant qu'on ne l'a pas ouvert ; puces du chapitre 5 floutées ; la recherche ne cite plus les conditions des fins.
+- **Réglages** : bouton dans la barre du haut, dans leur propre panneau.
+- **Missions** : bouton « Reprendre » qui mène à la mission en cours.
+- **Boutiques** : une ligne par enseigne avec toutes ses adresses ; l'adresse filtrée ressort en jaune.
+- **Objectif 100 %** : compteurs plus compacts, segments remplis à la bonne taille.
+- **Lisibilité** : texte sombre sur les boutons rose et orange, cases plus faciles à toucher.
+
 ## 1.3.0
 
 Mêmes contenus, même style « Menu pause », sauvegardes reprises telles quelles.
