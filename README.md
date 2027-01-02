@@ -22,7 +22,7 @@ carnet-de-cavale/
 │   ├── index.html        L'appli complète (structure, données, logique)
 │   └── app.css           Le style « Menu pause »
 ├── assets/
-│   ├── icon.png          Icône de l'appli (1024 × 1024)
+│   ├── icon.png          Icône de l'appli (1024 × 1024) ; icon-sombre et icon-teintee : versions iOS
 │   └── splash.png        Écran de lancement
 ├── scripts/
 │   ├── build-web.sh      Construit www/ (polices et stockage natif embarqués)

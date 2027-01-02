@@ -2,10 +2,10 @@
   "appId": "com.elaahiara.carnetcavale",
   "appName": "Carnet de Cavale",
   "webDir": "www",
-  "backgroundColor": "#ff5470",
+  "backgroundColor": "#0c0912",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#ff5470",
+    "backgroundColor": "#0c0912",
     "scrollEnabled": true,
     "zoomEnabled": false
   }

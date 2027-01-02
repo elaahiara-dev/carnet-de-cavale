@@ -1,5 +1,11 @@
 # Historique des versions
 
+## 1.4.1
+
+- **Icône** : nouvelle icône (cabriolet face au coucher de soleil), avec ses versions sombre et teintée pour iOS.
+- **Écran de lancement** : fond de nuit, comme l'appli (plus d'éclair rose à l'ouverture).
+- **iPhone Duo** : l'appli occupe tout l'écran, plié, déplié, à l'horizontale ou en deux fenêtres ; rien ne passe sous la colonne de l'heure et de la caméra.
+
 ## 1.4.0
 
 Même style « Menu pause », mêmes contenus, sauvegardes reprises telles quelles.

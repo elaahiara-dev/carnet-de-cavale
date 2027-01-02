@@ -43,7 +43,7 @@ const audit=()=>{
 const all=[];
 const browser=await(exe?chromium.launch({executablePath:exe}):webkit.launch());
 try{
-  for(const [w,h] of [[320,568],[360,780],[375,812],[390,844],[402,874],[430,932],[440,956],[744,1133],[820,1180],[1180,820]]){
+  for(const [w,h] of [[320,568],[360,780],[375,812],[390,844],[402,874],[430,932],[440,956],[382,678],[466,678],[669,951],[951,669],[744,1133],[820,1180],[1180,820]]){
     const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'fr-FR',reducedMotion:'reduce'});
     const page=await ctx.newPage();
     await page.goto(url+'#accueil');await page.locator('#stats .rg').first().waitFor();await page.evaluate(()=>document.fonts.ready);

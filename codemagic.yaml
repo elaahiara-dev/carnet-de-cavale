@@ -30,6 +30,15 @@ workflows:
             exit 1
           fi
 
+      - name: iPhone Duo (Xcode 27.1 ou plus récent)
+        script: |
+          # Compilée avec le SDK iOS 27.1, l'appli occupe tout l'écran de l'iPhone Duo, plié ou déplié.
+          SDK=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "SDK iOS : $SDK"
+          if [ "$(printf '%s\n' 27.1 "$SDK" | sort -V | head -n 1)" != "27.1" ]; then
+            echo "ATTENTION : SDK $SDK. L'appli marchera, mais sans tout l'écran de l'iPhone Duo. Choisis Xcode 27.1 ou plus récent dans codemagic.yaml."
+          fi
+
       - name: Installer les dépendances
         script: npm install --no-audit --no-fund
 
@@ -79,8 +88,10 @@ workflows:
           ICONSET=ios/App/App/Assets.xcassets/AppIcon.appiconset
           rm -f "$ICONSET"/*.png
           cp assets/icon.png "$ICONSET/AppIcon-1024.png"
+          cp assets/icon-sombre.png "$ICONSET/AppIcon-sombre.png"
+          cp assets/icon-teintee.png "$ICONSET/AppIcon-teintee.png"
           cat > "$ICONSET/Contents.json" <<'JSON'
-          {"images":[{"filename":"AppIcon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
+          {"images":[{"filename":"AppIcon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"},{"appearances":[{"appearance":"luminosity","value":"dark"}],"filename":"AppIcon-sombre.png","idiom":"universal","platform":"ios","size":"1024x1024"},{"appearances":[{"appearance":"luminosity","value":"tinted"}],"filename":"AppIcon-teintee.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
           JSON
           SPLASH=ios/App/App/Assets.xcassets/Splash.imageset
           if [ -d "$SPLASH" ]; then
