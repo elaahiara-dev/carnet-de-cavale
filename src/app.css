@@ -387,5 +387,5 @@ select{width:100%;min-height:46px;border-radius:9px;border:1px solid var(--line)
 /* Écrans étroits : « Fin prévue » passe au-dessus, la fin et le lien restent sur une seule ligne. */
 @media (max-width:480px){.predbar{display:grid;grid-template-columns:auto auto;gap:2px 8px;padding:10px 14px 8px}.predbar span:not(.g){grid-column:1/-1;justify-self:start}.predbar .g{justify-self:start}}
 /* Très petits écrans */
-@media (max-width:350px){.tabs a{font-size:10px;letter-spacing:.03em}.opts.rel{grid-template-columns:1fr 1fr}}
+@media (max-width:350px){.predbar{padding-left:11px;padding-right:11px}.predbar .g{font-size:12.5px;padding:3px 7px}.predbar .lnk{font-size:13.5px}.tabs a{font-size:10px;letter-spacing:.03em}.opts.rel{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
